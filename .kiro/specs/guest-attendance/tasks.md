@@ -49,27 +49,27 @@ This plan implements guest attendance per the design: guests as person records w
   - [x] 5.2 Implement guest session state: `role` and `personId` from login, navigation gating to day plan and calendar only, own-color-only editing on the housemates page, no access to saved dishes or statistics, and date navigation clamped to today onward. _Requirements: 4.1, 4.9, 4.11, 4.12, 4.13, 4.14_
   - [x] 5.3 Update `LoginPage` for the guest flow: guest password logs in without housemate selection, landing on the day plan. _Requirements: 3.6_
 
-- [ ] 6. DayPlanPage guest UI (checkpoint)
+- [x] 6. DayPlanPage guest UI (checkpoint)
 
   - [x] 6.1 Build the `GuestSelectionModal` component: existing guests list (loaded from `GET /api/guests` when the modal opens) with color dots, add-new form with name and optional password field (live length hint, client-side 12-character minimum), wired to the guest and day-guest endpoints. _Requirements: 1.1, 1.2, 1.3, 1.4, 3.3_
   - [x] 6.2 Render guest rows below the housemate rows: `HousemateAvatar`, name, chef button, X remove button, and no three-state toggle; add the add-guest icon next to the attendance section title. _Requirements: 1.1, 1.3, 1.5, 1.6, 1.7_ (in a guest session the icon adds the guest to the day directly, only the own guest row is editable, and housemate toggles are disabled; comments, history and nudges receive housemates and attending guests, and the new-comment slot only shows for a person on the day's list)
-  - [ ] 6.3 bUnit tests: guest row renders without V/? buttons and with X and chef buttons; modal lists existing guests and creates new ones; eating-in count includes guests. _Requirements: 1.2, 1.5, 1.6, 1.7, 5.1_
-  - [ ] 6.4 Hide dish editing, dinner-time editing, and the saved dish controls in `DishPanel` for guest sessions so the dish shows read-only (the API already rejects these changes from guests), with bUnit tests. _Requirements: 4.8_
+  - [x] 6.3 bUnit tests: guest row renders without V/? buttons and with X and chef buttons; modal lists existing guests and creates new ones; eating-in count includes guests. _Requirements: 1.2, 1.5, 1.6, 1.7, 5.1_
+  - [x] 6.4 Hide dish editing, dinner-time editing, and the saved dish controls in `DishPanel` for guest sessions so the dish shows read-only (the API already rejects these changes from guests), with bUnit tests. _Requirements: 4.8_
 
-- [ ] 7. HousematesPage Guests section (checkpoint)
+- [x] 7. HousematesPage Guests section (checkpoint)
 
   - [x] 7.1 Add the "Guests" section below housemates: rows with avatar, name, rename, color (ColorPickerModal), reorder, delete, per-guest statistics link, and an add button, reusing existing housemate controls pointed at the guest endpoints. _Requirements: 2.1, 2.2, 2.6, 2.7_
-  - [ ] 7.2 bUnit tests for the section: rendering, rename, color change with conflict, reorder, and stats link navigation. _Requirements: 2.1, 2.2, 2.6_
+  - [x] 7.2 bUnit tests for the section: rendering, rename, color change with conflict, reorder, and stats link navigation. _Requirements: 2.1, 2.2, 2.6_
 
-- [ ] 8. Calendar and nudges (checkpoint)
+- [x] 8. Calendar and nudges (checkpoint)
 
   - [x] 8.1 Show guest color dots on `CalendarPage` (colors come from the extended calendar response) and hide past days in guest mode. _Requirements: 5.3, 4.12_
   - [x] 8.2 Extend `NudgeModal` recipients to active persons (housemates and guests, minus sender), and allow guest sessions to send and receive nudges via the existing person-keyed push subscription flow. _Requirements: 5.4, 5.5, 5.6_
-  - [ ] 8.3 Integration tests: nudge from a guest to a housemate and from a housemate to a guest; recipient set equals attending persons minus sender. _Requirements: 5.4, 5.5, 5.6_
+  - [x] 8.3 Integration tests: nudge from a guest to a housemate and from a housemate to a guest; recipient set equals attending persons minus sender. _Requirements: 5.4, 5.5, 5.6_
 
 - [ ] 9. Statistics (checkpoint)
 
-  - [ ] 9.1 Update `DishStatisticsHandler` and `HousemateStatisticsHandler` person filters to include non-deleted guests, and add range-visibility: a guest appears in a range only with at least one attendance record inside it; deleted guests never appear. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
+  - [x] 9.1 Update `DishStatisticsHandler` and `HousemateStatisticsHandler` person filters to include non-deleted guests, and add range-visibility: a guest appears in a range only with at least one attendance record inside it; deleted guests never appear. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
   - [ ] 9.2 FsCheck property tests P11 (aggregation parity) and P12 (range visibility and deleted exclusion) with 100+ iterations. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
 - [ ] 10. Remaining property-based and regression tests (checkpoint)

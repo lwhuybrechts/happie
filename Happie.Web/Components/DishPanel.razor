@@ -46,7 +46,7 @@
                     </svg>
                 </button>
             }
-            else
+            else if (!IsGuestSession)
             {
                 <button class="dish-panel__edit-btn" @onclick="StartEdit" aria-label="@Localizer["DishPanel_Edit"]">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -243,6 +243,10 @@
     [Parameter]
     public EventCallback<string?> OnDishChanged { get; set; }
 
+    /// <summary>Whether the active session is a guest session. Guests see the dish read-only.</summary>
+    [Parameter]
+    public bool IsGuestSession { get; set; }
+
     /// <summary>Reference to the SavedDishModal rendered outside the swipe carousel.</summary>
     [Parameter]
     public SavedDishModal? SavedDishModalRef { get; set; }
@@ -371,6 +375,9 @@
 
     private async Task StartEdit()
     {
+        if (IsGuestSession)
+            return;
+
         _editValue = _committedValue;
         _editTimeValue = GetStoredTimeValue();
         _showError = false;

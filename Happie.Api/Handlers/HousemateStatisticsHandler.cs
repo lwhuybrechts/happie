@@ -215,10 +215,8 @@ public class HousemateStatisticsHandler : IHousemateStatisticsHandler
         DateOnly from,
         DateOnly to)
     {
-        // Build a lookup of non-deleted housemates.
-        var nonDeletedHousemates = allHousemates
-            .Where(x => !x.IsDeleted)
-            .ToList();
+        // Non-deleted housemates plus guests with attendance inside the range.
+        var nonDeletedHousemates = StatisticsPersonFilter.GetVisiblePersons(allHousemates, allAttendance, from, to);
 
         var nonDeletedHousemateIds = nonDeletedHousemates
             .Select(x => x.Id)

@@ -90,9 +90,7 @@ public class DishStatisticsHandler : IDishStatisticsHandler
 
         // Cooking shares: count chef days per non-deleted housemate on this dish's cooking days within [from, to].
         var cookingDaysInRangeSet = cookingDaysInRange.ToHashSet();
-        var nonDeletedHousemates = allHousemates
-            .Where(x => !x.IsDeleted)
-            .ToList();
+        var nonDeletedHousemates = StatisticsPersonFilter.GetVisiblePersons(allHousemates, allAttendance, from, to);
 
         var chefDaysByHousemate = allAttendance
             .Where(x => x.IsChef && cookingDaysInRangeSet.Contains(x.Date))
@@ -148,8 +146,8 @@ public class DishStatisticsHandler : IDishStatisticsHandler
             return new DishTimelineResult([], null);
 
         // Build lookup of non-deleted housemates.
-        var housemateById = allHousemates
-            .Where(x => !x.IsDeleted)
+        var housemateById = StatisticsPersonFilter
+            .GetVisiblePersons(allHousemates, allAttendance, timelineFrom, timelineTo)
             .ToDictionary(x => x.Id);
 
         // Filter links to only those for the target dish.

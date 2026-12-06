@@ -44,6 +44,7 @@
                                Dish="@_prevDayPlan.Dish"
                                Attendance="@_prevDayPlan.Attendance"
                                ActingHousemateId="@_activeHousemateId"
+                               IsGuestSession="@ActiveHousemateService.IsGuest"
                                OnDishChanged="@(_ => Task.CompletedTask)" />
 
                     <AttendanceSection Date="@_prevDate.ToString("yyyy-MM-dd")"
@@ -97,6 +98,7 @@
                                Dish="@_dayPlan.Dish"
                                Attendance="@_dayPlan.Attendance"
                                ActingHousemateId="@_activeHousemateId"
+                               IsGuestSession="@ActiveHousemateService.IsGuest"
                                SavedDishModalRef="@_savedDishModal"
                                OnDishChanged="OnDishChangedAsync" />
 
@@ -131,6 +133,7 @@
                                Dish="@_nextDayPlan.Dish"
                                Attendance="@_nextDayPlan.Attendance"
                                ActingHousemateId="@_activeHousemateId"
+                               IsGuestSession="@ActiveHousemateService.IsGuest"
                                OnDishChanged="@(_ => Task.CompletedTask)" />
 
                     <AttendanceSection Date="@_nextDate.ToString("yyyy-MM-dd")"
