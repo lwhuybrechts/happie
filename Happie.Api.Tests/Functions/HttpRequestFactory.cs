@@ -20,4 +20,12 @@ internal static class HttpRequestFactory
 
         return context.Request;
     }
+
+    /// <summary>Creates an HTTP request without a body and with the given query string values.</summary>
+    internal static HttpRequest CreateWithQuery(params (string Key, string Value)[] query)
+    {
+        var context = new DefaultHttpContext();
+        context.Request.QueryString = QueryString.Create(query.Select(x => new KeyValuePair<string, string?>(x.Key, x.Value)));
+        return context.Request;
+    }
 }
