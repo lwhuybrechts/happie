@@ -73,7 +73,7 @@ flowchart TD
 | DELETE | `/api/days/{date}/guests/{guestId}` | housemate, guest (self) | Remove guest; deletes record and comment |
 | PUT | `/api/days/{date}/guests/{guestId}/chef` | housemate, guest (self) | Toggle chef/helping status |
 
-`GET /api/days/{date}` and `GET /api/days` (the calendar/days list) are unchanged in shape; the response already carries attendance, comments, and per-person colors, extended to guests. `GuestDto` (name, color, id, hasPassword) is added to the day plan response so the client can render the Guest Selection Modal without an extra call.
+`GET /api/days/{date}` and `GET /api/days` (the calendar/days list) are unchanged in shape; the response already carries attendance, comments, and per-person colors, extended to guests. The day plan response gains `guestAttendance` (the attending guests, same shape as `attendance`) and `attendance` lists housemates only. The full guest list is not part of the day plan: guest sessions would see non-attending guests, and most requests do not need it. The client loads it from `GET /api/guests` (housemate only) when the Guest Selection Modal opens, caches it like saved dishes, and refreshes the cache after every guest mutation.
 
 Housemate endpoints (`GET/POST/PUT/DELETE /api/housemates*`) reject guest tokens because only the list `GET` declares the `AllowGuests` policy; the mutation methods declare nothing, so the default policy (not a guest) applies and guest sessions get 403.
 

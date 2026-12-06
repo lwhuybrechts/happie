@@ -69,7 +69,7 @@ public class DayHandler : IDayHandler
         var attendanceByHousemateId = attendanceRecords.ToDictionary(x => x.HousemateId);
 
         var attendance = allHousemates
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.Kind == PersonKind.Housemate)
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
             .Select(x =>
@@ -82,6 +82,15 @@ public class DayHandler : IDayHandler
                     : false;
                 return new AttendanceDto(x.Id, x.Name, x.Color, status, isChef);
             })
+            .ToList();
+
+        // Build the attendance entries of the active guests that attend on this date.
+        var guestAttendance = allHousemates
+            .Where(x => !x.IsDeleted && x.Kind == PersonKind.Guest)
+            .OrderBy(x => x.SortOrder)
+            .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+            .Where(x => attendanceByHousemateId.TryGetValue(x.Id, out var guestRecord) && guestRecord.Status == AttendanceStatus.EatingIn)
+            .Select(x => new AttendanceDto(x.Id, x.Name, x.Color, AttendanceStatus.EatingIn, attendanceByHousemateId[x.Id].IsChef))
             .ToList();
 
         // Build dish DTO.
@@ -137,7 +146,7 @@ public class DayHandler : IDayHandler
             })
             .ToList();
 
-        return new DayPlanResponse(date, dishDto, attendance, commentDtos, historyDtos);
+        return new DayPlanResponse(date, dishDto, attendance, commentDtos, historyDtos, guestAttendance);
     }
 
     /// <inheritdoc/>

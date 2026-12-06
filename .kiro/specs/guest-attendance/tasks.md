@@ -22,13 +22,13 @@ This plan implements guest attendance per the design: guests as person records w
   - [x] 1.11 Update steering for the authentication changes: add an authorization section to `api-conventions.md`, align its options rules with Key Vault secret-name constants, and add the JwtBearer and policies line to the Authentication Flow in `project-context.md`. _Requirements: 4.13_
   - [x] 1.12 Correct the documented Sentry DSN source: the API reads `Sentry:Dsn`, which in Azure comes from the Key Vault secret `Sentry--Dsn` (the Key Vault provider maps `--` to `:`), not from a `SentryDsn` secret. Update `infrastructure.md`, the secrets table in `project-context.md`, and the `SentryOptions` XML comment. _Requirements: 4.13_
 
-- [ ] 2. Guest profile API (checkpoint)
+- [x] 2. Guest profile API (checkpoint)
 
   - [x] 2.1 Create `IGuestHandler`/`GuestHandler`: list active guests, create guest (name 1–50 trimmed, auto-assign unused palette color unique among active persons, password ≥ 12 characters rejected when equal to any household or guest password), rename, change color (409 `COLOR_CONFLICT` on conflict), reorder, and hard/soft delete branched on linked attendance records and comments. _Requirements: 1.4, 2.2, 2.3, 2.4, 2.7, 3.2, 3.3, 3.4_
   - [x] 2.2 Create `GuestsFunction` with `GET /api/guests`, `POST /api/guests`, `PUT /api/guests/{guestId}`, `POST /api/guests/reorder`, `DELETE /api/guests/{guestId}`, using `RouteParser` and `RequestValidator` only, delegating to `GuestHandler`. _Requirements: 2.1, 2.2, 2.3, 2.4, 2.7_
   - [x] 2.3 Register handler, mapper, and repositories in `Program.cs`; verify the login flow still returns only housemates for household sessions. _Requirements: 3.6_
 
-- [ ] 3. Guest sessions and permission enforcement (checkpoint)
+- [x] 3. Guest sessions and permission enforcement (checkpoint)
 
   - [x] 3.1 Extend `LoginHandler` to fall back to guest password matching when no household matches, and issue a JWT with `personId` and `role=guest` claims scoped to the guest's household; return the guest profile with an empty housemate list. _Requirements: 3.1, 3.5, 3.6_
   - [x] 3.2 Extend `FunctionsAuthorizationMiddleware` guest handling (already claims-aware via `SessionClaims`): issue-time pinning comes with 3.1; verify that guest requests whose `X-Housemate-Id` differs from the pinned `personId` are rejected (401, implemented in `SessionClaims.TryResolveActingPerson`), and reject guest requests on routes whose function method does not declare the `AllowGuests` policy (403, via the default policy that denies guests, evaluated by `FunctionSessionAuthorizer` with `IPolicyEvaluator` on the metadata from `FunctionAuthorizationMetadataResolver`). Housemate tokens without `personId` keep current behavior. _Requirements: 4.7, 4.8, 4.9, 4.10, 4.13, 4.14_
@@ -36,22 +36,22 @@ This plan implements guest attendance per the design: guests as person records w
   - [x] 3.4 Add self-only guards for guest add/remove/chef/comment operations, comparing the route guest ID with the token `personId` claim (available in `FunctionContext.Items` via `FunctionContextKeys.PersonId`); these guards can be expressed as additional authorization policies (declared next to `AllowGuests`, which, like any explicit policy, replaces the default) comparing route values with the claim, or directly in the day handlers. Implemented as `GuestSessionGuard` (`CheckDate`, `CheckSelf`, `ClampRangeStart`) called from `DaysFunction`; applied to the comment endpoints now, and tasks 4.1 and 4.2 call `CheckSelf` from the add/remove/chef endpoints they create. _Requirements: 4.2, 4.3, 4.4, 4.5_
   - [x] 3.5 Integration tests: guest login issues a pinned token with empty housemate list; the default policy and `AllowGuests` accept exactly the guest-declared routes for guests; past dates forbidden; self-only mutations enforced. Add at least one test that runs through the full request pipeline (the real host DI container with `FunctionsAuthorizationMiddleware`, not handlers called directly), so startup wiring errors such as scoped-from-singleton resolution and the 401/403 `ApiErrorResponse` short-circuit are covered: an anonymous login request, a request without a token (401), a housemate token on a default-policy function, and a guest token on a default-policy function (403) and on an `AllowGuests` function. _Requirements: 3.1, 3.6, 4.1, 4.7, 4.12_
 
-- [ ] 4. Guest attendance in the day plan (checkpoint)
+- [x] 4. Guest attendance in the day plan (checkpoint)
 
   - [x] 4.1 Implement add-guest-to-day and remove-guest-from-day in `DayHandler`: create an `EatingIn` attendance record with optional chef flag; removal deletes the record and the guest's comment for that date; both record `DayHistory` entries with the new guest ChangeTypes and the acting person ID. _Requirements: 1.3, 1.4, 1.6, 1.8, 5.7_
   - [x] 4.2 Implement the guest chef toggle endpoint (`PUT /api/days/{date}/guests/{guestId}/chef`) updating `IsChef` on the guest's attendance record, with self-only enforcement for guest sessions. _Requirements: 1.7, 4.3_
-  - [ ] 4.3 Extend `DayPlanResponse` with the guest list, per-guest attendance, and comment slots so the eating-in count includes guests; extend the calendar color lookup to include active guests. _Requirements: 5.1, 5.2, 5.3_
-  - [ ] 4.4 FsCheck property tests P1 (attendance transition), P2 (comment lifecycle), P9 (eating-in count identity) with 100+ iterations against an Azurite-backed handler. _Requirements: 1.3, 1.6, 1.8, 4.4, 4.5, 4.6, 5.1, 5.2_
+  - [x] 4.3 Extend `DayPlanResponse` with the guest list, per-guest attendance, and comment slots so the eating-in count includes guests; extend the calendar color lookup to include active guests. _Requirements: 5.1, 5.2, 5.3_ (`Attendance` now lists housemates only and `GuestAttendance` lists attending guests (nullable only for responses cached before guests existed); the full guest list is not in the day plan but is loaded from `GET /api/guests` by the client (task 5.1); guest comments were already part of `Comments`, and the calendar lookup already covered non-deleted guests)
+  - [x] 4.4 FsCheck property tests P1 (attendance transition), P2 (comment lifecycle), P9 (eating-in count identity) with 100+ iterations against an Azurite-backed handler. _Requirements: 1.3, 1.6, 1.8, 4.4, 4.5, 4.6, 5.1, 5.2_
 
 - [ ] 5. Client foundation for guests (checkpoint)
 
-  - [ ] 5.1 Add guest models and API client methods (list/create/update/reorder/delete guests, day guest add/remove/chef), storing and sending the pinned person ID as `X-Housemate-Id` for guest sessions. _Requirements: 2.2, 3.1_
+  - [ ] 5.1 Add guest models and API client methods (list/create/update/reorder/delete guests, day guest add/remove/chef), storing and sending the pinned person ID as `X-Housemate-Id` for guest sessions. Cache the guest list through `CachedApiClient` like saved dishes (the day plan does not carry it) and invalidate it after every guest mutation. _Requirements: 2.2, 3.1_
   - [ ] 5.2 Implement guest session state: `role` and `personId` from login, navigation gating to day plan and calendar only, own-color-only editing on the housemates page, no access to saved dishes or statistics, and date navigation clamped to today onward. _Requirements: 4.1, 4.9, 4.11, 4.12, 4.13, 4.14_
   - [ ] 5.3 Update `LoginPage` for the guest flow: guest password logs in without housemate selection, landing on the day plan. _Requirements: 3.6_
 
 - [ ] 6. DayPlanPage guest UI (checkpoint)
 
-  - [ ] 6.1 Build the `GuestSelectionModal` component: existing guests list with color dots, add-new form with name and optional password field (live length hint, client-side 12-character minimum), wired to the guest and day-guest endpoints. _Requirements: 1.1, 1.2, 1.3, 1.4, 3.3_
+  - [ ] 6.1 Build the `GuestSelectionModal` component: existing guests list (loaded from `GET /api/guests` when the modal opens) with color dots, add-new form with name and optional password field (live length hint, client-side 12-character minimum), wired to the guest and day-guest endpoints. _Requirements: 1.1, 1.2, 1.3, 1.4, 3.3_
   - [ ] 6.2 Render guest rows below the housemate rows: `HousemateAvatar`, name, chef button, X remove button, and no three-state toggle; add the add-guest icon next to the attendance section title. _Requirements: 1.1, 1.3, 1.5, 1.6, 1.7_
   - [ ] 6.3 bUnit tests: guest row renders without V/? buttons and with X and chef buttons; modal lists existing guests and creates new ones; eating-in count includes guests. _Requirements: 1.2, 1.5, 1.6, 1.7, 5.1_
 
