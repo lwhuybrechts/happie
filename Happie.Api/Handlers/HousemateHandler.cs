@@ -30,7 +30,7 @@ public class HousemateHandler : IHousemateHandler
         var housemates = await _housemateRepository.GetAllAsync(householdId, ct);
 
         return housemates
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.Kind == PersonKind.Housemate)
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
             .Select(x => new HousemateDto(x.Id, x.Name, x.Color, x.SortOrder))
@@ -55,8 +55,9 @@ public class HousemateHandler : IHousemateHandler
         var color = HousemateColors.Palette.FirstOrDefault(x => !usedColors.Contains(x))
             ?? HousemateColors.Palette[0];
 
-        var nextSortOrder = activeHousemates.Count > 0
-            ? activeHousemates.Max(x => x.SortOrder) + 1
+        var housemateSortOrders = activeHousemates.Where(x => x.Kind == PersonKind.Housemate).Select(x => x.SortOrder).ToList();
+        var nextSortOrder = housemateSortOrders.Count > 0
+            ? housemateSortOrders.Max() + 1
             : 0;
 
         var housemate = new Housemate(Guid.NewGuid(), householdId, trimmed, color, false, nextSortOrder);
@@ -89,7 +90,7 @@ public class HousemateHandler : IHousemateHandler
         // Fetch the housemate to update.
         var housemate = await _housemateRepository.GetAsync(householdId, housemateId, ct);
 
-        if (housemate is null || housemate.IsDeleted)
+        if (housemate is null || housemate.IsDeleted || housemate.Kind != PersonKind.Housemate)
             return new UpdateHousemateResult(UpdateHousemateOutcome.NotFound);
 
         // Check color uniqueness if a new color is requested.
@@ -118,7 +119,7 @@ public class HousemateHandler : IHousemateHandler
     {
         var housemate = await _housemateRepository.GetAsync(householdId, housemateId, ct);
 
-        if (housemate is null || housemate.IsDeleted)
+        if (housemate is null || housemate.IsDeleted || housemate.Kind != PersonKind.Housemate)
             return DeleteHousemateOutcome.NotFound;
 
         // Check for linked attendance records or comments to decide between hard and soft delete.
@@ -152,7 +153,7 @@ public class HousemateHandler : IHousemateHandler
 
         for (var i = 0; i < orderedIds.Count; i++)
         {
-            var housemate = housemates.FirstOrDefault(x => x.Id == orderedIds[i]);
+            var housemate = housemates.FirstOrDefault(x => x.Id == orderedIds[i] && x.Kind == PersonKind.Housemate);
             if (housemate is not null && housemate.SortOrder != i)
             {
                 var updated = housemate with { SortOrder = i };
@@ -174,7 +175,7 @@ public class HousemateHandler : IHousemateHandler
 
         var housemate = await _housemateRepository.GetAsync(householdId, housemateId, cancellationToken);
 
-        if (housemate is null || housemate.IsDeleted)
+        if (housemate is null || housemate.IsDeleted || housemate.Kind != PersonKind.Housemate)
             return ReportVersionOutcome.NotFound;
 
         var updated = housemate with { AppVersion = trimmedVersion };

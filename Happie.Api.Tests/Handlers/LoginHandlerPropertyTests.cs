@@ -54,6 +54,9 @@ public class LoginHandlerPropertyTests
                 _householdRepositoryMock
                     .Setup(x => x.GetAllAsync(It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new List<Household> { household });
+                _housemateRepositoryMock
+                    .Setup(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new List<Housemate>());
 
                 // Act.
                 var result = await _sut.HandleAsync(wrongPassword);

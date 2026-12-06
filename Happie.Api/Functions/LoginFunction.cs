@@ -42,6 +42,10 @@ public class LoginFunction
             .Select(x => new HousemateDto(x.Id, x.Name, x.Color))
             .ToList();
 
-        return new OkObjectResult(new LoginResponse(loginResult.Token, housemates));
+        var guest = loginResult.Guest is null
+            ? null
+            : new GuestDto(loginResult.Guest.Id, loginResult.Guest.Name, loginResult.Guest.Color, loginResult.Guest.PasswordHash is not null, loginResult.Guest.SortOrder);
+
+        return new OkObjectResult(new LoginResponse(loginResult.Token, housemates, loginResult.Role, guest));
     }
 }

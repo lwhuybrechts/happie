@@ -153,6 +153,7 @@ public class LoginHandlerTests
         var passwordHash = BCrypt.Net.BCrypt.HashPassword("correct-password");
 
         SetupGetAllHouseholds(new List<Household> { new(householdId, "Test Household", passwordHash) });
+        SetupGetAllHousemates(householdId, new List<Housemate>());
 
         // Act.
         var result = await _sut.HandleAsync("wrong-password");
@@ -161,22 +162,24 @@ public class LoginHandlerTests
         Assert.Null(result);
     }
 
-    /// <summary>Incorrect password does not query housemates.</summary>
+    /// <summary>Incorrect password only reads persons to look for a matching guest, and never returns a session.</summary>
     [Fact]
-    public async Task HandleAsync_IncorrectPassword_DoesNotQueryHousemates()
+    public async Task HandleAsync_IncorrectPassword_ChecksGuestsAndReturnsNull()
     {
         // Arrange.
         var householdId = Guid.NewGuid();
         var passwordHash = BCrypt.Net.BCrypt.HashPassword("correct-password");
 
         SetupGetAllHouseholds(new List<Household> { new(householdId, "Test Household", passwordHash) });
+        SetupGetAllHousemates(householdId, new List<Housemate>());
 
         // Act.
-        await _sut.HandleAsync("wrong-password");
+        var result = await _sut.HandleAsync("wrong-password");
 
         // Assert.
+        Assert.Null(result);
         _housemateRepositoryMock.Verify(
-            x => x.GetAllAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            x => x.UpsertAsync(It.IsAny<Housemate>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 

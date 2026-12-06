@@ -92,6 +92,8 @@ builder.Services.AddSingleton<ILoginHandler, LoginHandler>();
 
 // Register housemate handlers.
 builder.Services.AddSingleton<IHousemateHandler, HousemateHandler>();
+// Register guest handlers.
+builder.Services.AddSingleton<IGuestHandler, GuestHandler>();
 
 // Register day handlers.
 builder.Services.AddSingleton<IDayHandler, DayHandler>();
