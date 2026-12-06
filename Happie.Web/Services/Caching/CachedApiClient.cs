@@ -458,6 +458,11 @@ public class CachedApiClient : ICachedApiClient
         return await SendGuestMutationAsync(() => _httpClient.PutAsJsonAsync($"guests/{guestId}", new UpdateGuestRequest(name, color)));
     }
 
+    public async Task<GuestMutationResult> UpdateGuestPasswordAsync(Guid guestId, string password)
+    {
+        return await SendGuestMutationAsync(() => _httpClient.PutAsJsonAsync($"guests/{guestId}/password", new UpdateGuestPasswordRequest(password)));
+    }
+
     public async Task<bool> ReorderGuestsAsync(IReadOnlyList<Guid> orderedIds)
     {
         return await SendGuestListMutationAsync(() => _httpClient.PostAsJsonAsync("guests/reorder", new ReorderGuestsRequest(orderedIds.ToList())));

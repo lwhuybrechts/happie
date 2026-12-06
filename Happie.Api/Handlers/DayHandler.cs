@@ -142,7 +142,10 @@ public class DayHandler : IDayHandler
             {
                 var name = ResolveHousemateName(housemateById, x.ChangedByHousemateId);
                 var resolvedParameters = ParameterNameResolver.Resolve(x.Parameters, housemateById);
-                return new HistoryEntryDto(x.ChangedAt, x.ChangedByHousemateId, name, x.ChangeType, x.TranslationKey, resolvedParameters);
+
+                // The color comes from the person record, so persons that no longer attend the day (guests that left) keep their color.
+                var color = housemateById.TryGetValue(x.ChangedByHousemateId, out var housemate) ? housemate.Color : null;
+                return new HistoryEntryDto(x.ChangedAt, x.ChangedByHousemateId, name, x.ChangeType, x.TranslationKey, resolvedParameters, color);
             })
             .ToList();
 

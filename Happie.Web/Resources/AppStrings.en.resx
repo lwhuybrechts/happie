@@ -1023,9 +1023,9 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <value>Add guest</value>
     <comment>Aria label for the add-guest icon next to the attendance title.</comment>
   </data>
-  <data name="Attendance_JoinDayAriaLabel" xml:space="preserve">
-    <value>Add me to this day</value>
-    <comment>Aria label for the add-guest icon in a guest session, which adds the guest to the day.</comment>
+  <data name="Attendance_JoinDayButton" xml:space="preserve">
+    <value>Add me</value>
+    <comment>Button in a guest session that adds the guest to the day.</comment>
   </data>
   <data name="Attendance_GuestsDivider" xml:space="preserve">
     <value>Guests</value>
@@ -1044,12 +1044,20 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <comment>Shown in the guest selection modal when the guest list cannot be loaded.</comment>
   </data>
   <data name="GuestModal_Empty" xml:space="preserve">
-    <value>No other guests. Add a new guest below.</value>
-    <comment>Shown in the guest selection modal when no guest can be selected.</comment>
+    <value>No guests have been created yet.</value>
+    <comment>Shown in the guest selection modal when the household has no guests yet.</comment>
+  </data>
+  <data name="GuestModal_AllAdded" xml:space="preserve">
+    <value>All guests already attend this day.</value>
+    <comment>Shown in the guest selection modal when every guest already attends the day.</comment>
   </data>
   <data name="GuestModal_AddGuestAriaLabel" xml:space="preserve">
     <value>Add {0} to this day</value>
     <comment>Aria label for an existing guest in the guest selection modal. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_NewGuestButton" xml:space="preserve">
+    <value>New guest</value>
+    <comment>Button in the guest selection modal that reveals the new guest form.</comment>
   </data>
   <data name="GuestModal_NewGuestHeading" xml:space="preserve">
     <value>New guest</value>
@@ -1102,6 +1110,30 @@ This may differ from the total times cooked, since you can be chef on days you'r
   <data name="Guests_Empty" xml:space="preserve">
     <value>No guests yet.</value>
     <comment>Shown in the Guests section when the household has no guests.</comment>
+  </data>
+  <data name="Guests_InfoText" xml:space="preserve">
+    <value>Guests with a password can log in themselves. They can see the current and upcoming day plans and the calendar, and change their own attendance.</value>
+    <comment>Explanation below the Guests section on the housemates page.</comment>
+  </data>
+  <data name="Guests_ChangePasswordLabel" xml:space="preserve">
+    <value>Change password</value>
+    <comment>Overflow menu item that opens the change password dialog of a guest.</comment>
+  </data>
+  <data name="Guests_ChangePasswordTitle" xml:space="preserve">
+    <value>Change password of {0}</value>
+    <comment>Title of the change password dialog of a guest. {0} is the guest's name.</comment>
+  </data>
+  <data name="Guests_ChangePasswordPlaceholder" xml:space="preserve">
+    <value>New password</value>
+    <comment>Placeholder and aria label of the new password field in the change password dialog.</comment>
+  </data>
+  <data name="Guests_ChangePasswordHint" xml:space="preserve">
+    <value>At least {0} characters. The guest logs in with this password.</value>
+    <comment>Hint below the new password field while it is empty. {0} is the minimum length.</comment>
+  </data>
+  <data name="Guests_ChangePasswordSave" xml:space="preserve">
+    <value>Save</value>
+    <comment>Button that saves the new password of a guest.</comment>
   </data>
   <data name="Guests_RemoveConfirmTitle" xml:space="preserve">
     <value>Remove guest</value>

@@ -7,6 +7,7 @@ using Happie.Web.Http;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
+using Happie.Web.Services.Caching;
 using Happie.Web.Tests.Helpers;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ namespace Happie.Web.Tests.Pages;
 public class HousemateStatsPageTests : BunitContext
 {
     private readonly Mock<IStatisticsApiClient> _statisticsApiMock = new();
+    private readonly Mock<ICachedApiClient> _cachedApiMock = new();
     private readonly Mock<IStringLocalizer<AppStrings>> _localizerMock = new();
     private readonly RichardSzalay.MockHttp.MockHttpMessageHandler _mockHttp = new();
     private readonly FakeDelayService _fakeDelayService = new();
@@ -33,7 +35,9 @@ public class HousemateStatsPageTests : BunitContext
         _loadingIndicatorState = new LoadingIndicatorState(_fakeDelayService);
 
         SetupLocalizer();
+        SetupGetGuests();
 
+        Services.AddSingleton(_cachedApiMock.Object);
         Services.AddSingleton(_statisticsApiMock.Object);
         Services.AddSingleton(_localizerMock.Object);
         Services.AddSingleton(_loadingIndicatorState);
@@ -129,6 +133,34 @@ public class HousemateStatsPageTests : BunitContext
         var bNav = (BunitNavigationManager)nav;
         var lastNav = bNav.History.Last();
         Assert.Contains("/housemates", lastNav.Uri);
+    }
+
+    [Fact]
+    public void Render_PersonIsGuest_ShowsStatisticsInsteadOfRedirecting()
+    {
+        // Arrange.
+        SetupHousemateListResponse(new List<HousemateDto>
+        {
+            new(Guid.NewGuid(), "Alice", "#FF5733", 0),
+        });
+        SetupGetGuests(new GuestDto(ValidHousemateId, "Gina", "#33FF57", false, 0));
+
+        _statisticsApiMock
+            .Setup(x => x.GetHousemateStatisticsAsync(
+                ValidHousemateId,
+                It.IsAny<DateOnly>(),
+                It.IsAny<DateOnly>()))
+            .ReturnsAsync(CreateStatisticsWithData());
+
+        // Act.
+        var cut = Render<HousemateStatsPage>(parameters => parameters
+            .Add(x => x.Id, ValidHousemateId.ToString()));
+
+        cut.WaitForState(() => cut.FindAll(".housemate-stats-page__title").Count > 0, TimeSpan.FromSeconds(5));
+
+        // Assert.
+        var bunitNav = (BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
+        Assert.DoesNotContain(bunitNav.History, x => x.Uri.EndsWith("/housemates"));
     }
 
     [Fact]
@@ -270,6 +302,13 @@ public class HousemateStatsPageTests : BunitContext
         // Also respond to just "housemates" (relative path).
         _mockHttp.When("http://localhost/api/housemates")
             .Respond("application/json", json);
+    }
+
+    private void SetupGetGuests(params GuestDto[] guests)
+    {
+        _cachedApiMock
+            .Setup(x => x.GetGuestsAsync())
+            .ReturnsAsync(new GuestsFetchResult(guests.ToList(), false, false));
     }
 
     private static HousemateStatisticsResponse CreateStatisticsWithData()

@@ -37,7 +37,7 @@
             }
             else if (_selectableGuests.Count == 0)
             {
-                <p class="guest-modal__message">@Localizer["GuestModal_Empty"]</p>
+                <p class="guest-modal__message">@Localizer[_hasGuests ? "GuestModal_AllAdded" : "GuestModal_Empty"]</p>
             }
             else
             {
@@ -49,7 +49,7 @@
                                     @onclick="() => AddExistingGuestAsync(guest)"
                                     disabled="@_isSaving"
                                     aria-label="@Localizer["GuestModal_AddGuestAriaLabel", guest.Name]">
-                                <span class="guest-modal__dot" style="background-color: @guest.Color;" aria-hidden="true"></span>
+                                <HousemateAvatar Name="@guest.Name" Color="@guest.Color" />
                                 <span class="guest-modal__guest-name">@guest.Name</span>
                             </button>
                         </li>
@@ -57,29 +57,46 @@
                 </ul>
             }
 
-            <h3 class="guest-modal__section-header">@Localizer["GuestModal_NewGuestHeading"]</h3>
+            @if (!_showNewGuestForm)
+            {
+                @* The new guest form stays hidden until the housemate asks for it. *@
+                <button class="guest-modal__new-btn"
+                        @onclick="ShowNewGuestForm"
+                        disabled="@_isSaving">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    @Localizer["GuestModal_NewGuestButton"]
+                </button>
+            }
+            else
+            {
+                <h3 class="guest-modal__section-header">@Localizer["GuestModal_NewGuestHeading"]</h3>
 
-            <div class="guest-modal__form">
-                <input class="guest-modal__input"
-                       type="text"
-                       maxlength="50"
-                       @bind="_newName"
-                       @bind:event="oninput"
-                       placeholder="@Localizer["GuestModal_NamePlaceholder"]"
-                       aria-label="@Localizer["GuestModal_NamePlaceholder"]" />
-                <input class="guest-modal__input"
-                       type="password"
-                       autocomplete="new-password"
-                       @bind="_newPassword"
-                       @bind:event="oninput"
-                       placeholder="@Localizer["GuestModal_PasswordPlaceholder"]"
-                       aria-label="@Localizer["GuestModal_PasswordPlaceholder"]"
-                       aria-describedby="guest-modal-password-hint" />
-                <p id="guest-modal-password-hint"
-                   class="guest-modal__hint @(IsPasswordTooShort ? "guest-modal__hint--invalid" : "")">
-                    @PasswordHint
-                </p>
-            </div>
+                <div class="guest-modal__form">
+                    <input class="guest-modal__input"
+                           type="text"
+                           maxlength="50"
+                           @bind="_newName"
+                           @bind:event="oninput"
+                           placeholder="@Localizer["GuestModal_NamePlaceholder"]"
+                           aria-label="@Localizer["GuestModal_NamePlaceholder"]" />
+                    <input class="guest-modal__input"
+                           type="password"
+                           autocomplete="new-password"
+                           @bind="_newPassword"
+                           @bind:event="oninput"
+                           placeholder="@Localizer["GuestModal_PasswordPlaceholder"]"
+                           aria-label="@Localizer["GuestModal_PasswordPlaceholder"]"
+                           aria-describedby="guest-modal-password-hint" />
+                    <p id="guest-modal-password-hint"
+                       class="guest-modal__hint @(IsPasswordTooShort ? "guest-modal__hint--invalid" : "")">
+                        @PasswordHint
+                    </p>
+                </div>
+            }
         </div>
 
         @if (_errorMessage is not null)
@@ -87,13 +104,16 @@
             <div class="guest-modal__error" role="alert">@_errorMessage</div>
         }
 
-        <div class="guest-modal__footer">
-            <button class="guest-modal__create-btn"
-                    @onclick="CreateAndAddGuestAsync"
-                    disabled="@(!CanCreate)">
-                @Localizer["GuestModal_CreateButton"]
-            </button>
-        </div>
+        @if (_showNewGuestForm)
+        {
+            <div class="guest-modal__footer">
+                <button class="guest-modal__create-btn"
+                        @onclick="CreateAndAddGuestAsync"
+                        disabled="@(!CanCreate)">
+                    @Localizer["GuestModal_CreateButton"]
+                </button>
+            </div>
+        }
     </div>
 }
 
@@ -118,6 +138,10 @@
     private bool _isLoading;
     private bool _loadError;
     private bool _isSaving;
+    private bool _showNewGuestForm;
+
+    // Whether the household has any guests, attending the day or not.
+    private bool _hasGuests;
     private string? _errorMessage;
     private string _newName = string.Empty;
     private string _newPassword = string.Empty;
@@ -149,6 +173,8 @@
         _newPassword = string.Empty;
         _errorMessage = null;
         _isSaving = false;
+        _showNewGuestForm = false;
+        _hasGuests = false;
         _loadError = false;
         _isLoading = true;
         _isOpen = true;
@@ -169,7 +195,10 @@
             if (result.Guests is null)
                 _loadError = true;
             else
+            {
+                _hasGuests = result.Guests.Count > 0;
                 _selectableGuests = SelectableGuests(result.Guests);
+            }
         }
         finally
         {
@@ -183,6 +212,11 @@
             .Where(x => !_attendingGuestIds.Contains(x.Id))
             .OrderBy(x => x.SortOrder)
             .ToList();
+
+    private void ShowNewGuestForm()
+    {
+        _showNewGuestForm = true;
+    }
 
     private void Close()
     {

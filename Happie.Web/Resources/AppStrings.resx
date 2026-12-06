@@ -1023,9 +1023,9 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Gast toevoegen</value>
     <comment>Aria label for the add-guest icon next to the attendance title.</comment>
   </data>
-  <data name="Attendance_JoinDayAriaLabel" xml:space="preserve">
-    <value>Mij toevoegen aan deze dag</value>
-    <comment>Aria label for the add-guest icon in a guest session, which adds the guest to the day.</comment>
+  <data name="Attendance_JoinDayButton" xml:space="preserve">
+    <value>Mij toevoegen</value>
+    <comment>Button in a guest session that adds the guest to the day.</comment>
   </data>
   <data name="Attendance_GuestsDivider" xml:space="preserve">
     <value>Gasten</value>
@@ -1044,12 +1044,20 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <comment>Shown in the guest selection modal when the guest list cannot be loaded.</comment>
   </data>
   <data name="GuestModal_Empty" xml:space="preserve">
-    <value>Geen andere gasten. Voeg hieronder een nieuwe gast toe.</value>
-    <comment>Shown in the guest selection modal when no guest can be selected.</comment>
+    <value>Er zijn nog geen gasten aangemaakt.</value>
+    <comment>Shown in the guest selection modal when the household has no guests yet.</comment>
+  </data>
+  <data name="GuestModal_AllAdded" xml:space="preserve">
+    <value>Alle gasten staan al op deze dag.</value>
+    <comment>Shown in the guest selection modal when every guest already attends the day.</comment>
   </data>
   <data name="GuestModal_AddGuestAriaLabel" xml:space="preserve">
     <value>{0} toevoegen aan deze dag</value>
     <comment>Aria label for an existing guest in the guest selection modal. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_NewGuestButton" xml:space="preserve">
+    <value>Nieuwe gast</value>
+    <comment>Button in the guest selection modal that reveals the new guest form.</comment>
   </data>
   <data name="GuestModal_NewGuestHeading" xml:space="preserve">
     <value>Nieuwe gast</value>
@@ -1102,6 +1110,30 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
   <data name="Guests_Empty" xml:space="preserve">
     <value>Nog geen gasten.</value>
     <comment>Shown in the Guests section when the household has no guests.</comment>
+  </data>
+  <data name="Guests_InfoText" xml:space="preserve">
+    <value>Gasten met een wachtwoord kunnen zelf inloggen. Ze kunnen de huidige en komende dagplannen en de kalender bekijken en hun eigen aanwezigheid aanpassen.</value>
+    <comment>Explanation below the Guests section on the housemates page.</comment>
+  </data>
+  <data name="Guests_ChangePasswordLabel" xml:space="preserve">
+    <value>Wachtwoord wijzigen</value>
+    <comment>Overflow menu item that opens the change password dialog of a guest.</comment>
+  </data>
+  <data name="Guests_ChangePasswordTitle" xml:space="preserve">
+    <value>Wachtwoord van {0} wijzigen</value>
+    <comment>Title of the change password dialog of a guest. {0} is the guest's name.</comment>
+  </data>
+  <data name="Guests_ChangePasswordPlaceholder" xml:space="preserve">
+    <value>Nieuw wachtwoord</value>
+    <comment>Placeholder and aria label of the new password field in the change password dialog.</comment>
+  </data>
+  <data name="Guests_ChangePasswordHint" xml:space="preserve">
+    <value>Minimaal {0} tekens. De gast logt hiermee in.</value>
+    <comment>Hint below the new password field while it is empty. {0} is the minimum length.</comment>
+  </data>
+  <data name="Guests_ChangePasswordSave" xml:space="preserve">
+    <value>Opslaan</value>
+    <comment>Button that saves the new password of a guest.</comment>
   </data>
   <data name="Guests_RemoveConfirmTitle" xml:space="preserve">
     <value>Gast verwijderen</value>

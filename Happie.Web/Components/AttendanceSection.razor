@@ -11,12 +11,12 @@
     <div class="attendance-section__header">
         <div class="attendance-section__title-group">
             <span class="attendance-section__title">@Localizer["Attendance_Title"]</span>
-            @if (ShowAddGuestButton)
+            @* Guest sessions join the day with the button below the list instead. *@
+            @if (!IsGuestSession)
             {
                 <button class="attendance-section__add-guest-btn"
-                        @onclick="HandleAddGuestClickAsync"
-                        disabled="@_isJoining"
-                        aria-label="@(IsGuestSession ? Localizer["Attendance_JoinDayAriaLabel"] : Localizer["Attendance_AddGuestAriaLabel"])">
+                        @onclick="OnAddGuestClicked"
+                        aria-label="@Localizer["Attendance_AddGuestAriaLabel"]">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -115,12 +115,30 @@
                             @onclick="() => RemoveGuestAsync(guestId)"
                             disabled="@(!canEdit || _removingGuestIds.Contains(guestId))"
                             aria-label="@Localizer["Attendance_RemoveGuestAriaLabel", guest.HousemateName]">
-                        <span aria-hidden="true">✕</span>
+                        <span aria-hidden="true">✗</span>
                     </button>
                 </div>
             </div>
         }
     </div>
+
+    @if (ShowJoinButton)
+    {
+        <div class="attendance-section__join">
+            <button class="attendance-section__join-btn"
+                    @onclick="JoinDayAsync"
+                    disabled="@_isJoining">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" y1="8" x2="19" y2="14" />
+                    <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+                @Localizer["Attendance_JoinDayButton"]
+            </button>
+        </div>
+    }
 </div>
 
 @if (_errorHousemateId is not null)
@@ -163,7 +181,7 @@
     [Parameter]
     public bool IsGuestSession { get; set; }
 
-    /// <summary>Callback invoked when a housemate clicks the add-guest icon. In a guest session the icon adds the guest to the day directly instead.</summary>
+    /// <summary>Callback invoked when a housemate clicks the add-guest icon. A guest session has no icon and joins the day with the join button instead.</summary>
     [Parameter]
     public EventCallback OnAddGuestClicked { get; set; }
 
@@ -190,8 +208,8 @@
     // Whether a guest session is adding itself to the day.
     private bool _isJoining;
 
-    // A guest session shows the icon only to join a day it does not attend yet.
-    private bool ShowAddGuestButton => !IsGuestSession || GuestAttendance.All(x => x.HousemateId != ActivePersonId);
+    // A guest session shows the join button only for a day it does not attend yet.
+    private bool ShowJoinButton => IsGuestSession && GuestAttendance.All(x => x.HousemateId != ActivePersonId);
 
     // State manager for collapse/expand behavior.
     private AttendanceRowStateManager _stateManager = default!;
@@ -537,14 +555,8 @@
         }
     }
 
-    private async Task HandleAddGuestClickAsync()
+    private async Task JoinDayAsync()
     {
-        if (!IsGuestSession)
-        {
-            await OnAddGuestClicked.InvokeAsync();
-            return;
-        }
-
         if (_isJoining)
             return;
 

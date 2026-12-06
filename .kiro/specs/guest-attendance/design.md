@@ -35,7 +35,7 @@ This keeps calendar dots, eating-in counts, nudges, history, and statistics near
 
 6. **Password rules.** Guest passwords: minimum 12 characters, no character-class requirements, must differ from every household password and every other guest password (checked by BCrypt verification against all stored hashes). Rejections return 422 `VALIDATION_ERROR`. No update/reset endpoint is added.
 
-7. **Stats reuse person aggregation.** The statistics handlers already read all attendance records and join against non-deleted persons; including guests is a filter change (`!IsDeleted` regardless of kind). Guest visibility in a time range: a guest appears in a range's graphs/tables only when they have at least one attendance record inside that range. Housemate visibility is unchanged.
+7. **Stats reuse person aggregation.** The statistics handlers already read all attendance records and join against non-deleted persons; including guests is a filter change (`!IsDeleted` regardless of kind). Guest visibility in a time range: a guest appears in a range's graphs/tables only when they have at least one attendance record inside that range. Housemate visibility is unchanged. On a dish's timeline a guest additionally needs to have been chef on a day that dish was cooked (at any time), so guests who never cooked the dish get no row.
 
 ## Architecture
 
@@ -223,6 +223,6 @@ Guest attendance and guest chef days contribute to dish and housemate statistics
 
 ### Property 12: Stats range visibility
 
-A guest appears in a time range's statistics if and only if they have at least one attendance record within that range; a deleted guest never appears. **Validates: Requirements 6.3, 6.4, 6.5**
+A guest appears in a time range's statistics if and only if they have at least one attendance record within that range; a deleted guest never appears. On a dish timeline a guest also needs to have cooked that dish. **Validates: Requirements 6.3, 6.4, 6.5, 6.6**
 
 Each property maps one-to-one to a FsCheck test in `Happie.Api.IntegrationTests/Guests/`.

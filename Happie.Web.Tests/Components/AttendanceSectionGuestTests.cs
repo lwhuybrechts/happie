@@ -112,6 +112,65 @@ public class AttendanceSectionGuestTests : BunitContext
         _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(Date, _guestId), Times.Once);
     }
 
+    [Fact]
+    public void Render_GuestSessionNotAttending_ShowsJoinButtonInsteadOfAddGuestIcon()
+    {
+        // Act.
+        var cut = RenderGuestSession();
+
+        // Assert.
+        Assert.Single(cut.FindAll(".attendance-section__join-btn"));
+        Assert.Empty(cut.FindAll(".attendance-section__add-guest-btn"));
+    }
+
+    [Fact]
+    public void Render_GuestSessionAttending_HidesJoinButtonAndAddGuestIcon()
+    {
+        // Act.
+        var cut = RenderGuestSession(CreateGuestAttendance(false));
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".attendance-section__join-btn"));
+        Assert.Empty(cut.FindAll(".attendance-section__add-guest-btn"));
+    }
+
+    [Fact]
+    public void Render_HousemateSession_ShowsAddGuestIconWithoutJoinButton()
+    {
+        // Act.
+        var cut = RenderAttendanceSection();
+
+        // Assert.
+        Assert.Single(cut.FindAll(".attendance-section__add-guest-btn"));
+        Assert.Empty(cut.FindAll(".attendance-section__join-btn"));
+    }
+
+    [Fact]
+    public async Task JoinButtonClick_GuestSession_AddsGuestToDay()
+    {
+        // Arrange.
+        SetupAddGuestToDay();
+        var cut = RenderGuestSession();
+
+        // Act.
+        await cut.Find(".attendance-section__join-btn").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.AddGuestToDayAsync(Date, _guestId), Times.Once);
+    }
+
+    private IRenderedComponent<AttendanceSection> RenderGuestSession(params AttendanceDto[] guests)
+    {
+        var housemate = new AttendanceDto(Guid.NewGuid(), "Alice", HousemateColors.Palette[0], AttendanceStatus.Unknown, false);
+
+        return Render<AttendanceSection>(parameters => parameters
+            .Add(x => x.Date, Date)
+            .Add(x => x.Attendance, new List<AttendanceDto> { housemate })
+            .Add(x => x.GuestAttendance, guests.ToList())
+            .Add(x => x.ActivePersonId, _guestId)
+            .Add(x => x.IsGuestSession, true));
+    }
+
     private IRenderedComponent<AttendanceSection> RenderAttendanceSection(params AttendanceDto[] guests)
     {
         var housemate = new AttendanceDto(Guid.NewGuid(), "Alice", HousemateColors.Palette[0], AttendanceStatus.Unknown, false);
@@ -127,6 +186,13 @@ public class AttendanceSectionGuestTests : BunitContext
     {
         _cachedApiMock
             .Setup(x => x.SaveGuestChefStatusAsync(Date, _guestId, It.IsAny<bool>()))
+            .ReturnsAsync(true);
+    }
+
+    private void SetupAddGuestToDay()
+    {
+        _cachedApiMock
+            .Setup(x => x.AddGuestToDayAsync(Date, _guestId))
             .ReturnsAsync(true);
     }
 

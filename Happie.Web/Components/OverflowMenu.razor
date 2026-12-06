@@ -41,6 +41,20 @@
                     <span>@Localizer["Housemates_MoveDownLabel"]</span>
                 </button>
             }
+            @if (OnChangePassword.HasDelegate)
+            {
+                <button class="overflow-menu__item"
+                        role="menuitem"
+                        @onclick="OnChangePasswordClickAsync"
+                        @onclick:stopPropagation="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>@Localizer["Guests_ChangePasswordLabel"]</span>
+                </button>
+            }
             <button class="overflow-menu__item overflow-menu__item--danger"
                     role="menuitem"
                     @onclick="OnDeleteClickAsync"
@@ -62,6 +76,9 @@
     [Parameter] public EventCallback OnMoveUp { get; set; }
     [Parameter] public EventCallback OnMoveDown { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
+
+    /// <summary>Callback for the change password item. The item is only shown when a callback is bound.</summary>
+    [Parameter] public EventCallback OnChangePassword { get; set; }
 
     private bool _isOpen;
     private bool _outsideClickRegistered;
@@ -101,6 +118,12 @@
     {
         await CloseMenu();
         await OnMoveDown.InvokeAsync();
+    }
+
+    private async Task OnChangePasswordClickAsync()
+    {
+        await CloseMenu();
+        await OnChangePassword.InvokeAsync();
     }
 
     private async Task OnDeleteClickAsync()

@@ -105,6 +105,75 @@ public class GuestsFunctionTests
         Assert.IsType<OkObjectResult>(result);
     }
 
+    /// <summary>The password endpoint does not opt in to guest sessions.</summary>
+    [Fact]
+    public void PutPasswordAsync_Declaration_DoesNotOptInToGuestSessions()
+    {
+        // Arrange.
+        var method = typeof(GuestsFunction).GetMethod(nameof(GuestsFunction.PutPasswordAsync))!;
+
+        // Act.
+        var attribute = method.GetCustomAttribute<AuthorizeAttribute>();
+
+        // Assert.
+        Assert.Null(attribute);
+    }
+
+    /// <summary>A valid password change returns the updated guest.</summary>
+    [Fact]
+    public async Task PutPasswordAsync_ValidPassword_ReturnsOk()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var request = HttpRequestFactory.Create(new UpdateGuestPasswordRequest("new-guest-password"));
+        SetupUpdateGuestPassword(guestId, "new-guest-password", new GuestResult(GuestOutcome.Success, new GuestDto(guestId, "Guest", "#FF0000", true)));
+
+        // Act.
+        var result = await _sut.PutPasswordAsync(request, guestId.ToString(), CreateHousemateContext(), CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    /// <summary>A rejected password returns a validation error.</summary>
+    [Fact]
+    public async Task PutPasswordAsync_PasswordRejected_ReturnsUnprocessableEntity()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var request = HttpRequestFactory.Create(new UpdateGuestPasswordRequest("new-guest-password"));
+        SetupUpdateGuestPassword(guestId, "new-guest-password", new GuestResult(GuestOutcome.ValidationError, ErrorMessage: "This password is already in use."));
+
+        // Act.
+        var result = await _sut.PutPasswordAsync(request, guestId.ToString(), CreateHousemateContext(), CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<UnprocessableEntityObjectResult>(result);
+    }
+
+    /// <summary>An unknown guest returns not found.</summary>
+    [Fact]
+    public async Task PutPasswordAsync_UnknownGuest_ReturnsNotFound()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var request = HttpRequestFactory.Create(new UpdateGuestPasswordRequest("new-guest-password"));
+        SetupUpdateGuestPassword(guestId, "new-guest-password", new GuestResult(GuestOutcome.NotFound));
+
+        // Act.
+        var result = await _sut.PutPasswordAsync(request, guestId.ToString(), CreateHousemateContext(), CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    private void SetupUpdateGuestPassword(Guid guestId, string password, GuestResult returns)
+    {
+        _guestHandlerMock
+            .Setup(x => x.UpdateGuestPasswordAsync(It.IsAny<Guid>(), guestId, password, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(returns);
+    }
+
     private void SetupUpdateGuest(Guid guestId, string? name, string? color, GuestResult returns)
     {
         _guestHandlerMock

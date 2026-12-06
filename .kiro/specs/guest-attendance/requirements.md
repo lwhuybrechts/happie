@@ -157,6 +157,8 @@ Happie currently tracks only housemates when coordinating dinner attendance. Hou
 
 6.5 WHEN a guest profile is deleted, THE statistics SHALL exclude that guest, mirroring the existing exclusion of soft-deleted housemates.
 
+6.6 THE Happie dish statistics timeline SHALL show a guest only when that guest has been chef on a day the dish was cooked, in addition to the attendance rule of 6.4. Housemates always keep a row.
+
 ## Out of Scope
 
 - Guest password reset or update from within the app.

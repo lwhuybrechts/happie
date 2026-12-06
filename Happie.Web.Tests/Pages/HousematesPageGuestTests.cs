@@ -91,6 +91,22 @@ public class HousematesPageGuestTests : BunitContext
     }
 
     [Fact]
+    public void Render_GuestSession_MarksOtherHousematesReadOnly()
+    {
+        // Arrange.
+        SetupGuestSession();
+        SetupHousemates();
+
+        // Act.
+        var cut = Render<HousematesPage>();
+        cut.WaitForState(() => cut.FindAll(".housemates-page__item").Count > 0, TimeSpan.FromSeconds(5));
+
+        // Assert.
+        var readOnlyNames = cut.FindAll(".housemates-page__item--readonly .housemates-page__name").Select(x => x.TextContent).ToList();
+        Assert.Equal(new List<string> { "Bob", "Carol" }, readOnlyNames);
+    }
+
+    [Fact]
     public void Render_HousemateSession_ShowsAllHousemates()
     {
         // Arrange.

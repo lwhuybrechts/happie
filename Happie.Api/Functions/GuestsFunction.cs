@@ -97,6 +97,34 @@ public class GuestsFunction
         };
     }
 
+    /// <summary>Changes the password of a guest. Guest sessions cannot call this.</summary>
+    [Function("UpdateGuestPassword")]
+    public async Task<IActionResult> PutPasswordAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "guests/{guestId}/password")] HttpRequest request,
+        string guestId,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+
+        if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var error))
+            return error;
+
+        var readResult = await RequestValidator.ReadAndValidateAsync<UpdateGuestPasswordRequest>(request, cancellationToken);
+        if (!readResult.IsSuccess)
+            return readResult.Error;
+
+        var result = await _guestHandler.UpdateGuestPasswordAsync(householdId, parsedGuestId, readResult.Body.Password!, cancellationToken);
+
+        return result.Outcome switch
+        {
+            GuestOutcome.Success => new OkObjectResult(result.Guest),
+            GuestOutcome.NotFound => new NotFoundObjectResult(new ApiErrorResponse("Guest not found.", ApiErrorCodes.NotFound)),
+            GuestOutcome.ValidationError => new UnprocessableEntityObjectResult(new ApiErrorResponse(result.ErrorMessage!, ApiErrorCodes.ValidationError)),
+            _ => throw new InvalidOperationException($"Unhandled {nameof(GuestOutcome)}: {result.Outcome}"),
+        };
+    }
+
     /// <summary>Reorders guests within the authenticated household.</summary>
     [Function("ReorderGuests")]
     public async Task<IActionResult> ReorderAsync(

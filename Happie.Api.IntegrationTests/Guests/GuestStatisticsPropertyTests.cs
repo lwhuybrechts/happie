@@ -85,8 +85,9 @@ public class GuestStatisticsPropertyTests
 
     // Feature: happie, Property 12 (guest-attendance): Stats range visibility
     /// <summary>
-    /// A guest appears in the cooking shares and the dish timeline of a time range if and only if the guest is not
-    /// deleted and has at least one attendance record within that range. Housemates always appear.
+    /// A guest appears in the cooking shares of a time range if and only if the guest is not deleted and has at least
+    /// one attendance record within that range. On a dish timeline a guest additionally needs to have cooked that dish.
+    /// Housemates always appear.
     /// Validates: Requirements 6.3, 6.4, 6.5
     /// </summary>
     [Property(MaxTest = 100)]
@@ -137,13 +138,15 @@ public class GuestStatisticsPropertyTests
                 var dishStatistics = await _dishStatisticsHandler.GetStatisticsAsync(householdId, savedDishes[0].Id, from, to);
 
                 // Assert.
+                // The dish is never cooked in this scenario, so no guest gets a timeline row.
+                var expectedTimelinePersonIds = new List<Guid> { housemate.Id };
                 var expectedPersonIds = expectedGuestIds.Append(housemate.Id).OrderBy(x => x).ToList();
                 var sharesIds = housemateStatistics.CookingShares.Select(x => x.HousemateId).OrderBy(x => x).ToList();
                 var timelineIds = dishTimeline.Entries.Select(x => x.HousemateId).OrderBy(x => x).ToList();
                 var dishSharesIds = dishStatistics.CookingShares.Select(x => x.HousemateId).OrderBy(x => x).ToList();
 
                 return (expectedPersonIds.SequenceEqual(sharesIds)
-                        && expectedPersonIds.SequenceEqual(timelineIds)
+                        && expectedTimelinePersonIds.SequenceEqual(timelineIds)
                         && expectedPersonIds.SequenceEqual(dishSharesIds))
                     .Label($"Expected {expectedPersonIds.Count} visible person(s) of {allGuestIds.Count} guest(s) in range {from} to {to} but got {sharesIds.Count} in housemate shares, {timelineIds.Count} in the dish timeline and {dishSharesIds.Count} in dish shares");
             });
@@ -182,7 +185,8 @@ public class GuestStatisticsPropertyTests
         var housemateShares = string.Join(",", housemateStatistics.CookingShares.Select(x => $"{x.HousemateName}:{x.HousemateColor}:{x.ChefDayCount}"));
         var topDishes = string.Join(",", housemateStatistics.TopDishes.Select(x => $"{x.Description}:{x.Count}"));
         var dishShares = string.Join(",", dishStatistics.CookingShares.Select(x => $"{x.HousemateName}:{x.HousemateColor}:{x.ChefDayCount}"));
-        var timelineEntries = string.Join(";", dishTimeline.Entries.Select(x => $"{x.HousemateName}:{x.HousemateColor}:{x.SortOrder}:{string.Join(",", x.CookingDays)}"));
+        // A guest only gets a timeline row after cooking the dish, so rows without cooking days are left out of the comparison.
+        var timelineEntries = string.Join(";", dishTimeline.Entries.Where(x => x.CookingDays.Count > 0).Select(x => $"{x.HousemateName}:{x.HousemateColor}:{x.SortOrder}:{string.Join(",", x.CookingDays)}"));
 
         return $"{housemateStatistics.TimesCooked}|{housemateStatistics.AllTimeTimesCooked}|{housemateStatistics.DaysEatingIn}|{housemateStatistics.CookRatioDays}|{housemateStatistics.CookRatioEatingInDays}|{housemateStatistics.LongestStreak}|{housemateStatistics.BusiestWeek}|{housemateShares}|{topDishes}"
             + $"||{dishStatistics.TimesCooked}|{dishStatistics.AllTimeTimesCooked}|{dishStatistics.LastCookedDate}|{dishStatistics.FirstCookedDate}|{dishShares}|{timelineEntries}|{dishTimeline.FirstCookedDate}";

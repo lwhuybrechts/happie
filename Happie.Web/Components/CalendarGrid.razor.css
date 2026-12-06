@@ -50,10 +50,14 @@
     opacity: 0.4;
 }
 
-/* Day before the earliest visible date (past days in a guest session): keeps the grid layout, shows nothing. */
-.calendar-grid__cell--hidden {
+/* Day before the earliest visible date (past days in a guest session): greyed out, no hover and not clickable. */
+.calendar-grid__cell--disabled {
     cursor: default;
     pointer-events: none;
+}
+
+.calendar-grid__cell--disabled:hover {
+    background-color: transparent;
 }
 
 .calendar-grid__cell--today {

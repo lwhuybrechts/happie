@@ -119,11 +119,32 @@
     background-color: #f5f5f5;
 }
 
-.guest-modal__dot {
-    width: 14px;
-    height: 14px;
-    min-width: 14px;
-    border-radius: 50%;
+/* Button that reveals the new guest form. */
+.guest-modal__new-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0 24px 0;
+    padding: 12px 16px;
+    border: 2px dashed #4CAF50;
+    border-radius: 8px;
+    background: none;
+    color: #388E3C;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.guest-modal__new-btn:hover:not(:disabled) {
+    background-color: rgba(76, 175, 80, 0.08);
+}
+
+.guest-modal__new-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .guest-modal__guest-name {

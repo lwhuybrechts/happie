@@ -2,6 +2,7 @@ using Bunit;
 using Bunit.TestDoubles;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
+using Happie.Web.Components;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
@@ -91,6 +92,19 @@ public class HousematesPageGuestsSectionTests : BunitContext
 
         // Assert.
         Assert.Equal("Guests_Empty", cut.Find(".housemates-page__section-message").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_HousemateSessionWithGuests_MarksGuestRowsReadOnly()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest, _secondGuest);
+
+        // Act.
+        var cut = RenderPageWithGuests();
+
+        // Assert.
+        Assert.Equal(2, cut.FindAll($"{GuestListSelector} li.housemates-page__item--readonly").Count);
     }
 
     [Fact]
@@ -192,6 +206,91 @@ public class HousematesPageGuestsSectionTests : BunitContext
         _cachedApiMock.Verify(x => x.DeleteGuestAsync(_firstGuest.Id), Times.Once);
     }
 
+    [Fact]
+    public void Render_HousemateSessionWithGuests_ShowsGuestInfoText()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest);
+
+        // Act.
+        var cut = RenderPageWithGuests();
+
+        // Assert.
+        Assert.Equal("Guests_InfoText", cut.Find(".housemates-page__info-text").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task ChangePasswordClick_Guest_OpensPasswordModal()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest);
+        var cut = RenderPageWithGuests();
+        await cut.Find($"{GuestListSelector} .overflow-menu__trigger").ClickAsync();
+
+        // Act.
+        await cut.Find($"{GuestListSelector} .overflow-menu__item:not(.overflow-menu__item--danger)").ClickAsync();
+
+        // Assert.
+        Assert.Single(cut.FindAll(".modal-dialog input[type=password]"));
+    }
+
+    [Fact]
+    public async Task PasswordSave_ValidPassword_UpdatesGuestPasswordAndClosesModal()
+    {
+        // Arrange.
+        const string password = "new-guest-password";
+        SetupGetGuests(_firstGuest);
+        SetupUpdateGuestPassword(_firstGuest.Id, new GuestMutationResult(true, _firstGuest, null, null));
+        var cut = await OpenPasswordModalAsync();
+        cut.Find(".modal-dialog input[type=password]").Input(password);
+
+        // Act.
+        await cut.Find(".modal-btn--primary").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.UpdateGuestPasswordAsync(_firstGuest.Id, password), Times.Once);
+        Assert.Empty(cut.FindAll(".modal-dialog"));
+    }
+
+    [Fact]
+    public async Task PasswordInput_PasswordShorterThanMinimum_DisablesSaveButton()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest);
+        var cut = await OpenPasswordModalAsync();
+
+        // Act.
+        cut.Find(".modal-dialog input[type=password]").Input(new string('a', GuestSelectionModal.MinimumPasswordLength - 1));
+
+        // Assert.
+        Assert.True(cut.Find(".modal-btn--primary").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task PasswordSave_PasswordRejected_KeepsModalOpenWithError()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest);
+        SetupUpdateGuestPassword(_firstGuest.Id, new GuestMutationResult(false, null, "VALIDATION_ERROR", "This password is already in use."));
+        var cut = await OpenPasswordModalAsync();
+        cut.Find(".modal-dialog input[type=password]").Input("new-guest-password");
+
+        // Act.
+        await cut.Find(".modal-btn--primary").ClickAsync();
+
+        // Assert.
+        Assert.Equal("GuestModal_PasswordRejected", cut.Find(".housemates-page__modal-error").TextContent.Trim());
+    }
+
+    private async Task<IRenderedComponent<HousematesPage>> OpenPasswordModalAsync()
+    {
+        var cut = RenderPageWithGuests();
+        await cut.Find($"{GuestListSelector} .overflow-menu__trigger").ClickAsync();
+        await cut.Find($"{GuestListSelector} .overflow-menu__item:not(.overflow-menu__item--danger)").ClickAsync();
+
+        return cut;
+    }
+
     private IRenderedComponent<HousematesPage> RenderPage() => Render<HousematesPage>();
 
     private IRenderedComponent<HousematesPage> RenderPageWithGuests()
@@ -251,6 +350,13 @@ public class HousematesPageGuestsSectionTests : BunitContext
         _cachedApiMock
             .Setup(x => x.DeleteGuestAsync(It.IsAny<Guid>()))
             .ReturnsAsync(success);
+    }
+
+    private void SetupUpdateGuestPassword(Guid guestId, GuestMutationResult result)
+    {
+        _cachedApiMock
+            .Setup(x => x.UpdateGuestPasswordAsync(guestId, It.IsAny<string>()))
+            .ReturnsAsync(result);
     }
 
     private void SetupLocalizer()

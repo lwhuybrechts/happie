@@ -76,6 +76,7 @@ public class GuestSelectionModalTests : BunitContext
         SetupAddGuestToDay(guest.Id);
         var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
         await OpenAsync(cut);
+        await cut.Find(".guest-modal__new-btn").ClickAsync();
         cut.Find("input[type=text]").Input("  New Guest  ");
 
         // Act.
@@ -92,6 +93,7 @@ public class GuestSelectionModalTests : BunitContext
         SetupGetGuests();
         var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
         await OpenAsync(cut);
+        await cut.Find(".guest-modal__new-btn").ClickAsync();
         cut.Find("input[type=text]").Input("New Guest");
 
         // Act.
@@ -108,6 +110,7 @@ public class GuestSelectionModalTests : BunitContext
         SetupGetGuests();
         var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
         await OpenAsync(cut);
+        await cut.Find(".guest-modal__new-btn").ClickAsync();
         cut.Find("input[type=text]").Input("New Guest");
 
         // Act.
@@ -124,11 +127,89 @@ public class GuestSelectionModalTests : BunitContext
         SetupGetGuests();
         var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
 
+        await OpenAsync(cut);
+
+        // Act.
+        await cut.Find(".guest-modal__new-btn").ClickAsync();
+
+        // Assert.
+        Assert.True(cut.Find(".guest-modal__create-btn").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task OpenAsync_HouseholdWithoutGuests_ShowsNoGuestsMessage()
+    {
+        // Arrange.
+        SetupGetGuests();
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+
         // Act.
         await OpenAsync(cut);
 
         // Assert.
-        Assert.True(cut.Find(".guest-modal__create-btn").HasAttribute("disabled"));
+        Assert.Equal("GuestModal_Empty", cut.Find(".guest-modal__message").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task OpenAsync_AllGuestsAlreadyAttend_ShowsAllAddedMessage()
+    {
+        // Arrange.
+        var attendingGuest = CreateGuest("Attending", 0);
+        SetupGetGuests(attendingGuest);
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+
+        // Act.
+        await OpenAsync(cut, attendingGuest.Id);
+
+        // Assert.
+        Assert.Equal("GuestModal_AllAdded", cut.Find(".guest-modal__message").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task OpenAsync_NewGuestNotRequested_HidesNewGuestForm()
+    {
+        // Arrange.
+        SetupGetGuests();
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+
+        // Act.
+        await OpenAsync(cut);
+
+        // Assert.
+        Assert.Single(cut.FindAll(".guest-modal__new-btn"));
+        Assert.Empty(cut.FindAll("input"));
+        Assert.Empty(cut.FindAll(".guest-modal__create-btn"));
+    }
+
+    [Fact]
+    public async Task NewGuestButtonClick_NewGuestNotRequested_ShowsNewGuestForm()
+    {
+        // Arrange.
+        SetupGetGuests();
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+        await OpenAsync(cut);
+
+        // Act.
+        await cut.Find(".guest-modal__new-btn").ClickAsync();
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".guest-modal__new-btn"));
+        Assert.Equal(2, cut.FindAll("input").Count);
+        Assert.Single(cut.FindAll(".guest-modal__create-btn"));
+    }
+
+    [Fact]
+    public async Task OpenAsync_ExistingGuests_ShowsAvatarWithInitial()
+    {
+        // Arrange.
+        SetupGetGuests(CreateGuest("Available", 0));
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+
+        // Act.
+        await OpenAsync(cut);
+
+        // Assert.
+        Assert.Equal("A", cut.Find(".guest-modal__guest-btn .avatar__initial").TextContent);
     }
 
     private static async Task OpenAsync(IRenderedComponent<GuestSelectionModal> cut, params Guid[] attendingGuestIds)

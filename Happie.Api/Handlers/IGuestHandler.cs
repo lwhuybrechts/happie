@@ -20,6 +20,12 @@ public interface IGuestHandler
     /// </summary>
     Task<GuestResult> UpdateGuestAsync(Guid householdId, Guid guestId, string? name, string? color, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Sets a new password for a guest, replacing the current one or adding one to a guest without a password.
+    /// The password must be at least 12 characters and differ from every household and other guest password.
+    /// </summary>
+    Task<GuestResult> UpdateGuestPasswordAsync(Guid householdId, Guid guestId, string password, CancellationToken cancellationToken = default);
+
     /// <summary>Reorders guests by assigning sort order based on the provided list of IDs.</summary>
     Task ReorderGuestsAsync(Guid householdId, List<Guid> orderedIds, CancellationToken cancellationToken = default);
 

@@ -27,7 +27,7 @@
             {
                 <div class="history-section__entry">
                     <HousemateAvatar Name="@entry.ChangedByHousemateName"
-                                     Color="@ResolveColor(entry.ChangedByHousemateId)" />
+                                     Color="@ResolveColor(entry)" />
                     <div class="history-section__entry-content">
                         <div class="history-section__entry-header">
                             <span class="history-section__name">@entry.ChangedByHousemateName</span>
@@ -63,10 +63,16 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<AttendanceDto> Attendance { get; set; } = [];
 
-    /// <summary>Resolves the housemate color from the attendance list, falling back to grey for soft-deleted housemates.</summary>
-    private string ResolveColor(Guid housemateId)
+    /// <summary>
+    /// Resolves the color of the person who made a change. The color on the entry comes first, so guests that left the day keep it.
+    /// Entries cached before the color existed fall back to the attendance list, and then to grey.
+    /// </summary>
+    private string ResolveColor(HistoryEntryDto entry)
     {
-        var housemate = Attendance.FirstOrDefault(x => x.HousemateId == housemateId);
+        if (!string.IsNullOrEmpty(entry.ChangedByHousemateColor))
+            return entry.ChangedByHousemateColor;
+
+        var housemate = Attendance.FirstOrDefault(x => x.HousemateId == entry.ChangedByHousemateId);
         return housemate?.Color ?? FallbackColor;
     }
 }

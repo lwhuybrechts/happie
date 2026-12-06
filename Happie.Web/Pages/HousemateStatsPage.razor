@@ -2,7 +2,9 @@
 @using Happie.Shared.Contracts
 @using Happie.Web.Http
 @inject HttpClient Http
+@using Happie.Web.Services.Caching
 @inject IStatisticsApiClient StatisticsApi
+@inject ICachedApiClient CachedApi
 @inject NavigationManager NavigationManager
 @inject LoadingIndicatorState LoadingIndicator
 @inject IStringLocalizer<AppStrings> Localizer
@@ -270,7 +272,17 @@
                 {
                     _housemateName = housemate.Name;
                     _housemateColor = housemate.Color;
+                    return;
                 }
+            }
+
+            // The housemate list does not contain guests, so look the person up among the guests.
+            var guestsResult = await CachedApi.GetGuestsAsync();
+            var guest = guestsResult?.Guests?.FirstOrDefault(x => x.Id == housemateId);
+            if (guest is not null)
+            {
+                _housemateName = guest.Name;
+                _housemateColor = guest.Color;
             }
         }
         catch

@@ -66,6 +66,9 @@ public interface ICachedApiClient
     /// <summary>Renames a guest and/or changes the guest's color. Requires connectivity. Refreshes the guest list cache on success.</summary>
     Task<GuestMutationResult> UpdateGuestAsync(Guid guestId, string? name, string? color);
 
+    /// <summary>Changes the password of a guest. Requires connectivity. Refreshes the guest list cache on success.</summary>
+    Task<GuestMutationResult> UpdateGuestPasswordAsync(Guid guestId, string password);
+
     /// <summary>Reorders the guests. Requires connectivity. Refreshes the guest list cache on success.</summary>
     Task<bool> ReorderGuestsAsync(IReadOnlyList<Guid> orderedIds);
 

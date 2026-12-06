@@ -13,6 +13,7 @@
 @inject SyncToastState SyncToastState
 @inject NavigationManager NavigationManager
 @inject IConfiguration Configuration
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>Happie</PageTitle>
@@ -112,7 +113,7 @@
             @* The other housemates are shown read-only: no switching, statistics, rename, color, reorder or delete. *@
             @foreach (var housemate in _housemates)
             {
-                <li class="housemates-page__item">
+                <li class="housemates-page__item housemates-page__item--readonly">
                     <div class="housemates-page__row">
                         <div class="housemates-page__identity">
                             <HousemateAvatar Name="@housemate.Name" Color="@housemate.Color" />
@@ -235,7 +236,7 @@
     @* Guests section — housemate sessions only, below the housemates. *@
     @if (!ActiveHousemateService.IsGuest && !_isLoading && !_loadError)
     {
-        <div class="housemates-page__header">
+        <div class="housemates-page__header housemates-page__header--section">
             <h2 class="housemates-page__title">@Localizer["Guests_Title"]</h2>
             <button class="housemates-page__add-btn"
                     @onclick="ToggleAddGuestForm"
@@ -319,7 +320,8 @@
                     var guest = _guests[i];
                     var index = i;
 
-                    <li class="housemates-page__item">
+                    @* A guest row cannot be selected, so it gets no hover. *@
+                    <li class="housemates-page__item housemates-page__item--readonly">
                         @if (_editingGuestId == guest.Id)
                         {
                             @* Rename mode: input + V/X buttons. *@
@@ -397,6 +399,7 @@
                                                   IsLast="@(index == _guests.Count - 1)"
                                                   OnMoveUp="() => MoveGuestAsync(index, -1)"
                                                   OnMoveDown="() => MoveGuestAsync(index, 1)"
+                                                  OnChangePassword="() => OpenGuestPasswordModal(guest)"
                                                   OnDelete="() => ConfirmRemoveGuest(guest)" />
                                 </div>
                             </div>
@@ -405,6 +408,10 @@
                 }
             </ul>
         }
+
+        <div class="housemates-page__info">
+            <p class="housemates-page__info-text">@Localizer["Guests_InfoText"]</p>
+        </div>
     }
 
     @* Logout button — always visible regardless of loading state. *@
@@ -455,6 +462,41 @@
             <div class="modal-actions">
                 <button class="modal-btn modal-btn--cancel" @onclick="CancelRemoveGuest">@Localizer["Housemates_RemoveCancel"]</button>
                 <button class="modal-btn modal-btn--danger" @onclick="RemoveGuestAsync">@Localizer["Housemates_RemoveConfirm"]</button>
+            </div>
+        </div>
+    }
+
+    @* Guest password modal. *@
+    @if (_passwordGuest is not null)
+    {
+        <div class="modal-overlay" @onclick="CancelGuestPassword" aria-hidden="true"></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guest-password-dialog-title">
+            <h2 id="guest-password-dialog-title">@Localizer["Guests_ChangePasswordTitle", _passwordGuest.Name]</h2>
+            <input class="housemates-page__input housemates-page__input--modal"
+                   type="password"
+                   autocomplete="new-password"
+                   @ref="_guestPasswordInputRef"
+                   @bind="_guestPassword"
+                   @bind:event="oninput"
+                   @onkeydown="OnGuestPasswordKeyDownAsync"
+                   placeholder="@Localizer["Guests_ChangePasswordPlaceholder"]"
+                   aria-label="@Localizer["Guests_ChangePasswordPlaceholder"]"
+                   aria-describedby="guest-password-hint" />
+            <p id="guest-password-hint"
+               class="housemates-page__hint @(IsGuestPasswordTooShort ? "housemates-page__hint--invalid" : "")">
+                @GuestPasswordHint
+            </p>
+            @if (_guestPasswordError is not null)
+            {
+                <p class="housemates-page__modal-error" role="alert">@_guestPasswordError</p>
+            }
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn--cancel" @onclick="CancelGuestPassword">@Localizer["Housemates_RemoveCancel"]</button>
+                <button class="modal-btn modal-btn--primary"
+                        @onclick="SaveGuestPasswordAsync"
+                        disabled="@(!CanSaveGuestPassword)">
+                    @Localizer["Guests_ChangePasswordSave"]
+                </button>
             </div>
         </div>
     }
@@ -526,6 +568,27 @@
     private GuestDto? _colorPickerGuest;
     private GuestDto? _confirmRemoveGuest;
 
+    // The API error code for a rejected payload; the only validated field of the password request is the password.
+    private const string ValidationErrorCode = "VALIDATION_ERROR";
+
+    // Guest password modal state.
+    private GuestDto? _passwordGuest;
+    private string _guestPassword = string.Empty;
+    private string? _guestPasswordError;
+    private bool _isSavingGuestPassword;
+    private ElementReference _guestPasswordInputRef;
+    private bool _shouldFocusGuestPassword;
+
+    private bool IsGuestPasswordTooShort =>
+        _guestPassword.Length > 0 && _guestPassword.Length < GuestSelectionModal.MinimumPasswordLength;
+
+    private bool CanSaveGuestPassword =>
+        !_isSavingGuestPassword && _guestPassword.Length >= GuestSelectionModal.MinimumPasswordLength;
+
+    private string GuestPasswordHint => _guestPassword.Length == 0
+        ? Localizer["Guests_ChangePasswordHint", GuestSelectionModal.MinimumPasswordLength]
+        : Localizer["GuestModal_PasswordHintLength", _guestPassword.Length, GuestSelectionModal.MinimumPasswordLength];
+
     private bool IsNewGuestPasswordTooShort =>
         _newGuestPassword.Length > 0 && _newGuestPassword.Length < GuestSelectionModal.MinimumPasswordLength;
 
@@ -583,6 +646,12 @@
         {
             _shouldFocusAddGuest = false;
             try { await _addGuestInputRef.FocusAsync(); } catch { }
+        }
+
+        if (_shouldFocusGuestPassword)
+        {
+            _shouldFocusGuestPassword = false;
+            try { await _guestPasswordInputRef.FocusAsync(); } catch { }
         }
 
         if (_shouldFocusEditGuest)
@@ -1186,6 +1255,73 @@
         }
     }
 
+    // --- Guest password ---
+
+    private void OpenGuestPasswordModal(GuestDto guest)
+    {
+        _passwordGuest = guest;
+        _guestPassword = string.Empty;
+        _guestPasswordError = null;
+        _shouldFocusGuestPassword = true;
+
+        // Lock background scroll while the modal is open.
+        _ = JS.InvokeVoidAsync("happie.lockScroll");
+    }
+
+    private void CancelGuestPassword()
+    {
+        _passwordGuest = null;
+        _guestPassword = string.Empty;
+        _guestPasswordError = null;
+
+        // Restore background scroll.
+        _ = JS.InvokeVoidAsync("happie.unlockScroll");
+    }
+
+    private async Task OnGuestPasswordKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await SaveGuestPasswordAsync();
+        else if (args.Key == "Escape")
+            CancelGuestPassword();
+    }
+
+    private async Task SaveGuestPasswordAsync()
+    {
+        if (_passwordGuest is not { } guest || !CanSaveGuestPassword)
+            return;
+
+        _guestPasswordError = null;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            _guestPasswordError = Localizer["Error_RequiresInternet"];
+            return;
+        }
+
+        _isSavingGuestPassword = true;
+
+        try
+        {
+            var result = await CachedApi.UpdateGuestPasswordAsync(guest.Id, _guestPassword);
+
+            if (result.IsSuccess)
+            {
+                CancelGuestPassword();
+                return;
+            }
+
+            // Keep the modal open so the password can be changed.
+            _guestPasswordError = result.ErrorCode == ValidationErrorCode
+                ? Localizer["GuestModal_PasswordRejected"]
+                : Localizer["Housemates_SaveError"];
+        }
+        finally
+        {
+            _isSavingGuestPassword = false;
+        }
+    }
+
     private void ConfirmRemoveGuest(GuestDto guest)
     {
         _confirmRemoveGuest = guest;
@@ -1225,6 +1361,10 @@
     public void Dispose()
     {
         CachedApi.OnGuestsUpdated -= HandleGuestsUpdated;
+
+        // Restore background scroll when the page is left with the password modal open.
+        if (_passwordGuest is not null)
+            _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     // --- Error toast ---

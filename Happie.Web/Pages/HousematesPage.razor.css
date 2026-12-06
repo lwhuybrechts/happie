@@ -33,6 +33,27 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
+/* Header that starts a new section, set apart from the list above it. */
+.housemates-page__header--section {
+    margin-top: 56px;
+}
+
+/* Info section — subtle hint matching the saved dishes page. */
+.housemates-page__info {
+    font-size: 13px;
+    color: #666666;
+    text-align: center;
+    line-height: 1.5;
+    background-color: rgba(76, 175, 80, 0.06);
+    border-radius: 12px;
+    padding: 14px 20px;
+    margin: 0;
+}
+
+.housemates-page__info-text {
+    margin: 0;
+}
+
 .housemates-page__title {
     font-size: 1.25rem;
     font-weight: 700;
@@ -181,6 +202,15 @@
     border-color: rgba(76, 175, 80, 0.3);
 }
 
+/* Read-only item (other housemates in a guest session): nothing to click, so no hover. */
+.housemates-page__item--readonly {
+    cursor: default;
+}
+
+.housemates-page__item--readonly:hover {
+    border-color: transparent;
+}
+
 .housemates-page__item--active {
     border-color: #4CAF50;
     box-shadow: 0 0 0 1px rgba(76, 175, 80, 0.2), 0 2px 8px rgba(76, 175, 80, 0.1);
@@ -265,7 +295,7 @@
     inset: 0;
     background-color: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
-    z-index: 1000;
+    z-index: 1100;
 }
 
 /* Modal dialog — used by delete confirmation. */
@@ -280,7 +310,10 @@
     max-width: 380px;
     width: calc(100% - 32px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    z-index: 1001;
+    z-index: 1101;
+
+    /* Bootstrap's own .modal-dialog rule disables pointer events, which would let every click reach the overlay. */
+    pointer-events: auto;
 }
 
 .modal-dialog h2 {
@@ -321,6 +354,42 @@
 
 .modal-btn--cancel:hover {
     background-color: #e5e7eb;
+}
+
+.modal-btn--primary {
+    background-color: #4CAF50;
+    color: #ffffff;
+}
+
+.modal-btn--primary:hover:not(:disabled) {
+    background-color: #43A047;
+}
+
+.modal-btn--primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Password input inside a modal dialog. */
+.housemates-page__input--modal {
+    width: 100%;
+    box-sizing: border-box;
+    flex: none;
+}
+
+.modal-dialog .housemates-page__hint {
+    margin: 8px 0 20px 0;
+    line-height: 1.4;
+}
+
+/* Error message inside a modal dialog. */
+.modal-dialog .housemates-page__modal-error {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    margin: 0 0 16px 0;
 }
 
 .modal-btn--danger {

@@ -10,4 +10,5 @@ public record HistoryEntryDto(
     [property: JsonPropertyName("changedByHousemateName")] string ChangedByHousemateName,
     [property: JsonPropertyName("changeType")] ChangeType ChangeType,
     [property: JsonPropertyName("translationKey")] string TranslationKey,
-    [property: JsonPropertyName("parameters")] string Parameters);
+    [property: JsonPropertyName("parameters")] string Parameters,
+    [property: JsonPropertyName("changedByHousemateColor")] string? ChangedByHousemateColor = null);

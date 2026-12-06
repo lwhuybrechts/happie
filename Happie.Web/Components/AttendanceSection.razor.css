@@ -67,6 +67,36 @@
     background-color: rgba(76, 175, 80, 0.08);
 }
 
+/* Join button of a guest session, centered below the rows. */
+.attendance-section__join {
+    display: flex;
+    justify-content: center;
+}
+
+.attendance-section__join-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    background-color: #4CAF50;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.attendance-section__join-btn:hover:not(:disabled) {
+    background-color: #43A047;
+}
+
+.attendance-section__join-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Divider between the housemate rows and the guest rows. */
 .attendance-section__divider {
     height: 1px;
@@ -74,7 +104,7 @@
     margin: 4px 0;
 }
 
-/* Remove-guest button — circular outline matching the status buttons. */
+/* Remove-guest button — looks like an inactive status button of a housemate. */
 .attendance-section__remove-guest-btn {
     width: 32px;
     height: 32px;
@@ -92,8 +122,8 @@
 }
 
 .attendance-section__remove-guest-btn:hover:not(:disabled) {
-    border-color: #F44336;
-    color: #F44336;
+    border-color: #6b7280;
+    color: #6b7280;
 }
 
 .attendance-section__remove-guest-btn:disabled {

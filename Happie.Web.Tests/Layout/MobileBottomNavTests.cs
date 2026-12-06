@@ -24,7 +24,7 @@ public class MobileBottomNavTests : BunitContext
     }
 
     [Fact]
-    public async Task Render_GuestSession_ShowsOnlyDayPlanAndCalendarEntries()
+    public async Task Render_GuestSession_ShowsDayPlanCalendarAndHousematesEntries()
     {
         // Arrange.
         SetupStoredRole(ActiveHousemateService.GuestRole);
@@ -35,7 +35,7 @@ public class MobileBottomNavTests : BunitContext
 
         // Assert.
         var labels = cut.FindAll(".bottom-nav__item").Select(x => x.GetAttribute("aria-label")).ToList();
-        Assert.Equal(new List<string?> { "Nav_OnTheMenu", "Nav_Calendar" }, labels);
+        Assert.Equal(new List<string?> { "Nav_OnTheMenu", "Nav_Calendar", "Nav_Housemates" }, labels);
     }
 
     [Fact]

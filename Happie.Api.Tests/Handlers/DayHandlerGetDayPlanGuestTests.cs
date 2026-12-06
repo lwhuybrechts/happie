@@ -146,6 +146,28 @@ public class DayHandlerGetDayPlanGuestTests
         Assert.Equal(new[] { active.Color }, result.Days.Single().EatingInColors);
     }
 
+    /// <summary>A history entry of a guest that left the day carries the guest's configured color.</summary>
+    [Fact]
+    public async Task GetDayPlanAsync_HistoryEntryOfGuestNotAttending_ContainsGuestColor()
+    {
+        // Arrange.
+        var guest = CreatePerson("Gina", PersonKind.Guest, 1);
+        SetupGetAllHousemates(new List<Housemate> { guest });
+        SetupGetAttendanceByDate(new List<AttendanceRecord>());
+        _dayHistoryRepositoryMock
+            .Setup(x => x.GetByDateAsync(HouseholdId, Date, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<DayHistoryEntry>
+            {
+                new(HouseholdId, Date, DateTimeOffset.UtcNow, guest.Id, ChangeType.GuestRemoved, TranslationKeys.HistoryGuestRemoved, "{}"),
+            });
+
+        // Act.
+        var result = await _sut.GetDayPlanAsync(HouseholdId, Date);
+
+        // Assert.
+        Assert.Equal(guest.Color, result.History.Single().ChangedByHousemateColor);
+    }
+
     private void SetupGetAllHousemates(List<Housemate> returns)
     {
         _housemateRepositoryMock

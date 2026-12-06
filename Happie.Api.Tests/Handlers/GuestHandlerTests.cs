@@ -352,6 +352,127 @@ public class GuestHandlerTests
         _housemateRepositoryMock.Verify(x => x.UpsertAsync(It.Is<Housemate>(h => h.Id == housemate.Id), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    /// <summary>A valid new password is hashed and saved on the guest.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_ValidPassword_SavesHashedPassword()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        const string password = "new-guest-password";
+        var guest = CreatePerson(householdId, "Bob", "#FF0000", PersonKind.Guest, passwordHash: BCrypt.Net.BCrypt.HashPassword("old-guest-password"));
+        SetupGet(guest);
+        SetupGetAll(householdId, guest);
+        SetupHouseholds(householdId);
+        Housemate? saved = null;
+        _housemateRepositoryMock
+            .Setup(x => x.UpsertAsync(It.IsAny<Housemate>(), It.IsAny<CancellationToken>()))
+            .Callback<Housemate, CancellationToken>((x, _) => saved = x)
+            .Returns(Task.CompletedTask);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, guest.Id, password);
+
+        // Assert.
+        Assert.Equal(GuestOutcome.Success, result.Outcome);
+        Assert.True(result.Guest!.HasPassword);
+        Assert.True(BCrypt.Net.BCrypt.Verify(password, saved!.PasswordHash));
+    }
+
+    /// <summary>A guest without a password can be given one.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_GuestWithoutPassword_SetsPassword()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var guest = CreatePerson(householdId, "Bob", "#FF0000", PersonKind.Guest);
+        SetupGet(guest);
+        SetupGetAll(householdId, guest);
+        SetupHouseholds(householdId);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, guest.Id, "new-guest-password");
+
+        // Assert.
+        Assert.True(result.Guest!.HasPassword);
+    }
+
+    /// <summary>The guest's own current password may be set again.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_PasswordEqualsOwnPassword_Succeeds()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        const string password = "own-guest-password";
+        var guest = CreatePerson(householdId, "Bob", "#FF0000", PersonKind.Guest, passwordHash: BCrypt.Net.BCrypt.HashPassword(password));
+        SetupGet(guest);
+        SetupGetAll(householdId, guest);
+        SetupHouseholds(householdId);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, guest.Id, password);
+
+        // Assert.
+        Assert.Equal(GuestOutcome.Success, result.Outcome);
+    }
+
+    /// <summary>A password that another guest uses is rejected and nothing is saved.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_PasswordEqualsOtherGuestPassword_ReturnsValidationError()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        const string password = "other-guest-password";
+        var guest = CreatePerson(householdId, "Bob", "#FF0000", PersonKind.Guest);
+        var otherGuest = CreatePerson(householdId, "Zoe", "#F06292", PersonKind.Guest, passwordHash: BCrypt.Net.BCrypt.HashPassword(password));
+        SetupGet(guest);
+        SetupGetAll(householdId, guest, otherGuest);
+        SetupHouseholds(householdId);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, guest.Id, password);
+
+        // Assert.
+        Assert.Equal(GuestOutcome.ValidationError, result.Outcome);
+        _housemateRepositoryMock.Verify(x => x.UpsertAsync(It.IsAny<Housemate>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>A password shorter than twelve characters is rejected.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_PasswordTooShort_ReturnsValidationError()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var guest = CreatePerson(householdId, "Bob", "#FF0000", PersonKind.Guest);
+        SetupGet(guest);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, guest.Id, new string('a', 11));
+
+        // Assert.
+        Assert.Equal(GuestOutcome.ValidationError, result.Outcome);
+    }
+
+    /// <summary>A housemate is not a guest, so its password cannot be changed here.</summary>
+    [Fact]
+    public async Task UpdateGuestPasswordAsync_TargetIsHousemate_ReturnsNotFound()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemate = CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate);
+        SetupGet(housemate);
+
+        // Act.
+        var result = await _sut.UpdateGuestPasswordAsync(householdId, housemate.Id, "new-guest-password");
+
+        // Assert.
+        Assert.Equal(GuestOutcome.NotFound, result.Outcome);
+    }
+
+    private void SetupHouseholds(Guid householdId) =>
+        _householdRepositoryMock
+            .Setup(x => x.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<Household> { new(householdId, "Home", BCrypt.Net.BCrypt.HashPassword("household-password")) });
+
     private void SetupGetAll(Guid householdId, params Housemate[] persons) =>
         _housemateRepositoryMock
             .Setup(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()))

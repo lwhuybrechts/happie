@@ -151,6 +151,88 @@ public class DishStatisticsHandlerTests
         Assert.Null(result.FirstCookedDate);
     }
 
+    /// <summary>A guest that attended in range but never cooked the dish gets no timeline row.</summary>
+    [Fact]
+    public async Task GetTimelineAsync_GuestAttendedButNeverCookedDish_ExcludesGuest()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var guest = CreatePerson(householdId, "Harry", PersonKind.Guest);
+        SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>
+        {
+            new(householdId, today.AddDays(-2), savedDishId, 0)
+        });
+        SetupPersons(householdId, new List<Housemate> { guest }, new List<AttendanceRecord>
+        {
+            new(householdId, guest.Id, today.AddDays(-2), AttendanceStatus.EatingIn, false, null)
+        });
+
+        // Act.
+        var result = await _sut.GetTimelineAsync(householdId, savedDishId, today.AddDays(-30), today);
+
+        // Assert.
+        Assert.Empty(result.Entries);
+    }
+
+    /// <summary>A guest that was chef on a day the dish was cooked gets a timeline row.</summary>
+    [Fact]
+    public async Task GetTimelineAsync_GuestCookedDish_IncludesGuest()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var guest = CreatePerson(householdId, "Harry", PersonKind.Guest);
+        SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>
+        {
+            new(householdId, today.AddDays(-2), savedDishId, 0)
+        });
+        SetupPersons(householdId, new List<Housemate> { guest }, new List<AttendanceRecord>
+        {
+            new(householdId, guest.Id, today.AddDays(-2), AttendanceStatus.EatingIn, true, null)
+        });
+
+        // Act.
+        var result = await _sut.GetTimelineAsync(householdId, savedDishId, today.AddDays(-30), today);
+
+        // Assert.
+        Assert.Equal(guest.Id, Assert.Single(result.Entries).HousemateId);
+    }
+
+    /// <summary>A housemate that never cooked the dish still gets a timeline row.</summary>
+    [Fact]
+    public async Task GetTimelineAsync_HousemateNeverCookedDish_IncludesHousemate()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var housemate = CreatePerson(householdId, "Alice", PersonKind.Housemate);
+        SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>());
+        SetupPersons(householdId, new List<Housemate> { housemate }, new List<AttendanceRecord>());
+
+        // Act.
+        var result = await _sut.GetTimelineAsync(householdId, savedDishId, today.AddDays(-30), today);
+
+        // Assert.
+        Assert.Equal(housemate.Id, Assert.Single(result.Entries).HousemateId);
+    }
+
+    private void SetupPersons(
+        Guid householdId,
+        List<Housemate> persons,
+        List<AttendanceRecord> attendance)
+    {
+        _housemateRepositoryMock
+            .Setup(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(persons);
+        _attendanceRepositoryMock
+            .Setup(x => x.GetAllByHouseholdAsync(householdId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(attendance);
+    }
+
     private void SetupRepositories(
         Guid householdId,
         Guid savedDishId,
@@ -172,4 +254,7 @@ public class DishStatisticsHandlerTests
             .Setup(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Housemate>());
     }
+
+    private static Housemate CreatePerson(Guid householdId, string name, PersonKind kind) =>
+        new(Guid.NewGuid(), householdId, name, HousemateColors.Palette[0], false, 0, Kind: kind);
 }

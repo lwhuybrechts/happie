@@ -1,6 +1,7 @@
 using Happie.Api.Domain;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Shared.Domain;
 
 namespace Happie.Api.Handlers;
 
@@ -145,11 +146,6 @@ public class DishStatisticsHandler : IDishStatisticsHandler
         if (!nonDeletedDishIds.Contains(savedDishId))
             return new DishTimelineResult([], null);
 
-        // Build lookup of non-deleted housemates.
-        var housemateById = StatisticsPersonFilter
-            .GetVisiblePersons(allHousemates, allAttendance, timelineFrom, timelineTo)
-            .ToDictionary(x => x.Id);
-
         // Filter links to only those for the target dish.
         var dishLinks = allLinks
             .Where(x => x.SavedDishId == savedDishId)
@@ -157,6 +153,19 @@ public class DishStatisticsHandler : IDishStatisticsHandler
 
         // Compute the earliest date this dish was ever cooked (all-time).
         var allDishDates = dishLinks.Select(x => x.Date).Distinct().ToList();
+
+        // Persons that were chef on a day this dish was cooked, at any time.
+        var allDishDatesSet = allDishDates.ToHashSet();
+        var personIdsWhoCookedDish = allAttendance
+            .Where(x => x.IsChef && allDishDatesSet.Contains(x.Date))
+            .Select(x => x.HousemateId)
+            .ToHashSet();
+
+        // Build lookup of the visible persons. Housemates always get a row, guests only when they cooked this dish.
+        var housemateById = StatisticsPersonFilter
+            .GetVisiblePersons(allHousemates, allAttendance, timelineFrom, timelineTo)
+            .Where(x => x.Kind == PersonKind.Housemate || personIdsWhoCookedDish.Contains(x.Id))
+            .ToDictionary(x => x.Id);
         DateOnly? firstCookedDate = allDishDates.Count > 0 ? allDishDates.Min() : null;
 
         // All cooking days for this dish within the timeline window.

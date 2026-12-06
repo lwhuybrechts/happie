@@ -130,9 +130,9 @@ public class DayHandlerTests
         // Assert.
         var expectedHistory = new List<HistoryEntryDto>
         {
-            new(t3, housemateId, housemate.Name, ChangeType.Comment, TranslationKeys.HistoryCommentSet, """{"name":"Alice","text":"Hello"}"""),
-            new(t2, housemateId, housemate.Name, ChangeType.Dish, TranslationKeys.HistoryDishSet, """{"description":"Pasta"}"""),
-            new(t1, housemateId, housemate.Name, ChangeType.Attendance, TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}"""),
+            new(t3, housemateId, housemate.Name, ChangeType.Comment, TranslationKeys.HistoryCommentSet, """{"name":"Alice","text":"Hello"}""", housemate.Color),
+            new(t2, housemateId, housemate.Name, ChangeType.Dish, TranslationKeys.HistoryDishSet, """{"description":"Pasta"}""", housemate.Color),
+            new(t1, housemateId, housemate.Name, ChangeType.Attendance, TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""", housemate.Color),
         };
 
         expectedHistory.ToExpectedObject().ShouldEqual(result.History);

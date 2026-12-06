@@ -56,14 +56,21 @@
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
 
-                    <CommentsSection Date="@_prevDate.ToString("yyyy-MM-dd")"
-                                     Comments="@_prevDayPlan.Comments"
-                                     Attendance="@PersonsOf(_prevDayPlan)"
-                                     ActiveHousemateId="@_activeHousemateId"
-                                     OnCommentChanged="@(_ => Task.CompletedTask)" />
+                    @if (ShowComments(_prevDayPlan))
+                    {
+                        <CommentsSection Date="@_prevDate.ToString("yyyy-MM-dd")"
+                                         Comments="@_prevDayPlan.Comments"
+                                         Attendance="@PersonsOf(_prevDayPlan)"
+                                         ActiveHousemateId="@_activeHousemateId"
+                                         OnCommentChanged="@(_ => Task.CompletedTask)" />
+                    }
 
-                    <HistorySection History="@_prevDayPlan.History"
-                                    Attendance="@PersonsOf(_prevDayPlan)" />
+                    @* Guest sessions never see the history. *@
+                    @if (!ActiveHousemateService.IsGuest)
+                    {
+                        <HistorySection History="@_prevDayPlan.History"
+                                        Attendance="@PersonsOf(_prevDayPlan)" />
+                    }
                 </div>
             }
             else
@@ -113,14 +120,21 @@
                                        OnAddGuestClicked="OpenGuestModalAsync"
                                        OnGuestChanged="OnGuestChangedAsync" />
 
-                    <CommentsSection Date="@Date"
-                                     Comments="@_dayPlan.Comments"
-                                     Attendance="@PersonsOf(_dayPlan)"
-                                     ActiveHousemateId="@_activeHousemateId"
-                                     OnCommentChanged="OnCommentChangedAsync" />
+                    @if (ShowComments(_dayPlan))
+                    {
+                        <CommentsSection Date="@Date"
+                                         Comments="@_dayPlan.Comments"
+                                         Attendance="@PersonsOf(_dayPlan)"
+                                         ActiveHousemateId="@_activeHousemateId"
+                                         OnCommentChanged="OnCommentChangedAsync" />
+                    }
 
-                    <HistorySection History="@_dayPlan.History"
-                                    Attendance="@PersonsOf(_dayPlan)" />
+                    @* Guest sessions never see the history. *@
+                    @if (!ActiveHousemateService.IsGuest)
+                    {
+                        <HistorySection History="@_dayPlan.History"
+                                        Attendance="@PersonsOf(_dayPlan)" />
+                    }
                 }
             </div>
         </div>
@@ -145,14 +159,21 @@
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
 
-                    <CommentsSection Date="@_nextDate.ToString("yyyy-MM-dd")"
-                                     Comments="@_nextDayPlan.Comments"
-                                     Attendance="@PersonsOf(_nextDayPlan)"
-                                     ActiveHousemateId="@_activeHousemateId"
-                                     OnCommentChanged="@(_ => Task.CompletedTask)" />
+                    @if (ShowComments(_nextDayPlan))
+                    {
+                        <CommentsSection Date="@_nextDate.ToString("yyyy-MM-dd")"
+                                         Comments="@_nextDayPlan.Comments"
+                                         Attendance="@PersonsOf(_nextDayPlan)"
+                                         ActiveHousemateId="@_activeHousemateId"
+                                         OnCommentChanged="@(_ => Task.CompletedTask)" />
+                    }
 
-                    <HistorySection History="@_nextDayPlan.History"
-                                    Attendance="@PersonsOf(_nextDayPlan)" />
+                    @* Guest sessions never see the history. *@
+                    @if (!ActiveHousemateService.IsGuest)
+                    {
+                        <HistorySection History="@_nextDayPlan.History"
+                                        Attendance="@PersonsOf(_nextDayPlan)" />
+                    }
                 </div>
             }
             else
@@ -690,6 +711,10 @@
 
     // The attending guests of a day plan; null for day plans cached before guests existed.
     private static IReadOnlyList<AttendanceDto> GuestsOf(DayPlanResponse dayPlan) => dayPlan.GuestAttendance ?? [];
+
+    // Housemates always see the comments of a day; a guest session only when the guest attends that day.
+    private bool ShowComments(DayPlanResponse dayPlan) =>
+        !ActiveHousemateService.IsGuest || GuestsOf(dayPlan).Any(x => x.HousemateId == _activeHousemateId);
 
     // Housemates followed by attending guests, for the surfaces that list every person of the day.
     private static IReadOnlyList<AttendanceDto> PersonsOf(DayPlanResponse dayPlan) => dayPlan.Attendance.Concat(GuestsOf(dayPlan)).ToList();

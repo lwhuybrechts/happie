@@ -29,8 +29,11 @@
 
                 @if (EarliestVisibleDate.HasValue && cell.Date < EarliestVisibleDate.Value)
                 {
-                    @* Hidden day: keeps its place in the grid but shows nothing and cannot be opened. *@
-                    <span class="calendar-grid__cell calendar-grid__cell--hidden" aria-hidden="true"></span>
+                    @* Unavailable day: greyed out like a day of another month, without dots, and it cannot be opened. *@
+                    <span class="calendar-grid__cell calendar-grid__cell--outside calendar-grid__cell--disabled"
+                          aria-disabled="true">
+                        <span class="calendar-grid__cell-number">@cell.Date.Day</span>
+                    </span>
                     continue;
                 }
 

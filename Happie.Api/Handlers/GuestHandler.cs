@@ -118,6 +118,26 @@ public class GuestHandler : IGuestHandler
     }
 
     /// <inheritdoc/>
+    public async Task<GuestResult> UpdateGuestPasswordAsync(Guid householdId, Guid guestId, string password, CancellationToken cancellationToken = default)
+    {
+        if (password.Length < MinimumPasswordLength)
+            return new GuestResult(GuestOutcome.ValidationError, ErrorMessage: "Guest password must be at least 12 characters.");
+
+        var guest = await GetActiveGuestAsync(householdId, guestId, cancellationToken);
+        if (guest is null)
+            return new GuestResult(GuestOutcome.NotFound);
+
+        // The guest's own current password does not count as in use, so it may be set again.
+        if (await IsPasswordInUseAsync(password, cancellationToken, guestId))
+            return new GuestResult(GuestOutcome.ValidationError, ErrorMessage: "This password is already in use.");
+
+        var updated = guest with { PasswordHash = BCrypt.Net.BCrypt.HashPassword(password) };
+        await _housemateRepository.UpsertAsync(updated, cancellationToken);
+
+        return new GuestResult(GuestOutcome.Success, ToDto(updated));
+    }
+
+    /// <inheritdoc/>
     public async Task ReorderGuestsAsync(Guid householdId, List<Guid> orderedIds, CancellationToken cancellationToken = default)
     {
         var persons = await _housemateRepository.GetAllAsync(householdId, cancellationToken);
@@ -166,7 +186,7 @@ public class GuestHandler : IGuestHandler
     }
 
     // Login matches a password against every household and every active guest, so it must be unique across all of them.
-    private async Task<bool> IsPasswordInUseAsync(string password, CancellationToken cancellationToken)
+    private async Task<bool> IsPasswordInUseAsync(string password, CancellationToken cancellationToken, Guid? excludedGuestId = null)
     {
         var households = await _householdRepository.GetAllAsync(cancellationToken);
         if (households.Any(x => BCrypt.Net.BCrypt.Verify(password, x.PasswordHash)))
@@ -176,7 +196,7 @@ public class GuestHandler : IGuestHandler
         {
             var persons = await _housemateRepository.GetAllAsync(household.Id, cancellationToken);
             var guestHashes = persons
-                .Where(x => x.Kind == PersonKind.Guest && !x.IsDeleted && x.PasswordHash is not null)
+                .Where(x => x.Kind == PersonKind.Guest && !x.IsDeleted && x.PasswordHash is not null && x.Id != excludedGuestId)
                 .Select(x => x.PasswordHash!);
 
             if (guestHashes.Any(x => BCrypt.Net.BCrypt.Verify(password, x)))
