@@ -83,7 +83,10 @@ To keep test methods readable, extract mock setups and object construction into 
 - **Setup methods** configure mock behavior. Name them `Setup{MethodName}(...)`.
 - **Create methods** construct domain objects or DTOs. Name them `Create{TypeName}(...)`. Make them `static` when they don't reference instance fields.
 - Only add a value as a parameter to a create method if the test needs to assert or reference that specific value. If a property is irrelevant to the test, define it inside the create method instead.
-- Place all helper methods **at the bottom of the class**, after all test methods. All setup methods come first, followed by all create methods — no separating comments.
+- Place all helper methods **at the bottom of the class**, after all test methods. This applies to every private `Setup*`, `Create*` and verify helper, in every test class, including when a class has only setup methods. Never put a helper above the first test, directly under the constructor or fields.
+- Keep the helpers grouped: all setup (and verify) methods first, followed by all create methods, with no separating comments and no tests in between.
+- When you touch a test class that violates this, move its helpers to the bottom in the same change.
+- Tests that call `It.IsAny<T>()` inside a helper argument do not work with Moq, because matchers are only recorded inside the setup expression. Give the helper a nullable parameter (`Guid? id`) and use `It.Is<Guid>(x => id == null || x == id)` inside the expression.
 
 ```csharp
 // ❌ BAD: householdId is passed in but never asserted — it's noise in the test.
@@ -239,6 +242,8 @@ public class MyRepositoryTests
 Integration tests that hit Azure Table Storage use the local Azurite emulator. **Azurite must be running before executing `dotnet test`**, otherwise all integration tests will fail with a connection error.
 
 **CRITICAL: When you need to run integration tests, you MUST start Azurite as a background process BEFORE running `dotnet test`.** Do NOT skip integration tests because Azurite is not running — start it yourself. Refer to `.kiro/steering/local-dev.md` for the full startup procedure and ports.
+
+**When to run them (MUST follow):** Run `Happie.Api.IntegrationTests` in addition to the unit tests whenever a change touches repositories, entities, mappers, handlers, statistics, the calendar or day plan, `Program.cs` registrations, or a task that lists integration or property tests. Do this before reporting the task as done, not only when the task text explicitly says "integration tests". Never report that you "did not run" integration tests because they need Azurite: start Azurite (`azurite --silent` as a background process), run the tests, stop Azurite afterwards, and then re-seed the local database as described in `local-dev.md`. Mention in the final report which test projects ran and their results.
 
 The connection string used by integration tests defaults to `"UseDevelopmentStorage=true"` when the `AZURE_STORAGE_CONNECTION_STRING` environment variable is not set — this points to the local Azurite instance on the default ports (Blob: 10000, Queue: 10001, Table: 10002).
 

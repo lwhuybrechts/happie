@@ -7,22 +7,6 @@ namespace Happie.Api.Tests.Authorization;
 /// <summary>Unit tests for <see cref="SessionClaims"/>.</summary>
 public class SessionClaimsTests
 {
-    private static ClaimsPrincipal CreatePrincipal(Guid? householdId, Guid? personId, string? role)
-    {
-        var claims = new List<Claim>();
-
-        if (householdId.HasValue)
-            claims.Add(new Claim("householdId", householdId.Value.ToString()));
-
-        if (personId.HasValue)
-            claims.Add(new Claim("personId", personId.Value.ToString()));
-
-        if (role is not null)
-            claims.Add(new Claim("role", role));
-
-        return new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
-    }
-
     /// <summary>The householdId claim is resolved into a GUID.</summary>
     [Fact]
     public void TryResolveHousehold_ValidClaim_ReturnsTrueAndHouseholdId()
@@ -170,5 +154,21 @@ public class SessionClaimsTests
 
         // Assert.
         Assert.Equal(expected, isGuest);
+    }
+
+    private static ClaimsPrincipal CreatePrincipal(Guid? householdId, Guid? personId, string? role)
+    {
+        var claims = new List<Claim>();
+
+        if (householdId.HasValue)
+            claims.Add(new Claim("householdId", householdId.Value.ToString()));
+
+        if (personId.HasValue)
+            claims.Add(new Claim("personId", personId.Value.ToString()));
+
+        if (role is not null)
+            claims.Add(new Claim("role", role));
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
     }
 }

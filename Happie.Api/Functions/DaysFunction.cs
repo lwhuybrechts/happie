@@ -278,6 +278,108 @@ public class DaysFunction
         return new NoContentResult();
     }
 
+    /// <summary>Adds a guest to the given date as an attending person.</summary>
+    // Guest-accessible: self only.
+    [Function("PostDayGuest")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+    public async Task<IActionResult> PostDayGuestAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "days/{date}/guests")] HttpRequest request,
+        string date,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+        var actingPersonId = (Guid)context.Items[FunctionContextKeys.HousemateId];
+
+        if (!RouteParser.TryParseDate(date, out var parsedDate, out var dateError))
+            return dateError;
+
+        var readResult = await RequestValidator.ReadAndValidateAsync<AddDayGuestRequest>(request, cancellationToken);
+        if (!readResult.IsSuccess)
+            return readResult.Error;
+
+        var guestId = readResult.Body.GuestId!.Value;
+
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, guestId);
+        if (guestForbidden is not null)
+            return guestForbidden;
+
+        var found = await _dayHandler.AddGuestToDayAsync(householdId, parsedDate, guestId, actingPersonId, cancellationToken);
+
+        if (!found)
+            return new NotFoundObjectResult(new ApiErrorResponse("Guest not found.", ApiErrorCodes.NotFound));
+
+        return new NoContentResult();
+    }
+
+    /// <summary>Removes a guest from the given date, including the guest's comment.</summary>
+    // Guest-accessible: self only.
+    [Function("DeleteDayGuest")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+    public async Task<IActionResult> DeleteDayGuestAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "days/{date}/guests/{guestId}")] HttpRequest request,
+        string date,
+        string guestId,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+        var actingPersonId = (Guid)context.Items[FunctionContextKeys.HousemateId];
+
+        if (!RouteParser.TryParseDate(date, out var parsedDate, out var dateError))
+            return dateError;
+
+        if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var guidError))
+            return guidError;
+
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        if (guestForbidden is not null)
+            return guestForbidden;
+
+        var found = await _dayHandler.RemoveGuestFromDayAsync(householdId, parsedDate, parsedGuestId, actingPersonId, cancellationToken);
+
+        if (!found)
+            return new NotFoundObjectResult(new ApiErrorResponse("Guest not found.", ApiErrorCodes.NotFound));
+
+        return new NoContentResult();
+    }
+
+    /// <summary>Sets the chef status of an attending guest on the given date.</summary>
+    // Guest-accessible: self only.
+    [Function("PutGuestChefStatus")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+    public async Task<IActionResult> PutGuestChefStatusAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "days/{date}/guests/{guestId}/chef")] HttpRequest request,
+        string date,
+        string guestId,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+        var actingPersonId = (Guid)context.Items[FunctionContextKeys.HousemateId];
+
+        if (!RouteParser.TryParseDate(date, out var parsedDate, out var dateError))
+            return dateError;
+
+        if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var guidError))
+            return guidError;
+
+        var readResult = await RequestValidator.ReadAndValidateAsync<UpdateGuestChefRequest>(request, cancellationToken);
+        if (!readResult.IsSuccess)
+            return readResult.Error;
+
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        if (guestForbidden is not null)
+            return guestForbidden;
+
+        var found = await _dayHandler.UpsertGuestChefStatusAsync(householdId, parsedDate, parsedGuestId, readResult.Body.IsChef, actingPersonId, cancellationToken);
+
+        if (!found)
+            return new NotFoundObjectResult(new ApiErrorResponse("Attending guest not found.", ApiErrorCodes.NotFound));
+
+        return new NoContentResult();
+    }
+
     /// <summary>Deletes the comment for a housemate on the given date.</summary>
     // Guest-accessible: self only.
     [Function("DeleteComment")]

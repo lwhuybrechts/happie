@@ -86,4 +86,8 @@ public class AttendanceRepository : BaseRepository<AttendanceRecordEntity>, IAtt
             await UpsertAsync(entity, cancellationToken);
         }
     }
+
+    /// <inheritdoc/>
+    public Task DeleteAsync(Guid householdId, DateOnly date, Guid housemateId, CancellationToken cancellationToken = default)
+        => DeleteAsync(householdId.ToString(), $"{date:yyyy-MM-dd}_{housemateId}", cancellationToken);
 }

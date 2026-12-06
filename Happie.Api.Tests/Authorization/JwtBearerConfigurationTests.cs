@@ -145,8 +145,11 @@ public class JwtBearerConfigurationTests
     [Fact]
     public void CreateTokenValidationParameters_ConfiguresExpectedIssuerAndAudienceWithoutValidatingThem()
     {
+        // Arrange.
+        var signingKey = TestSigningKey;
+
         // Act.
-        var validationParameters = JwtBearerConfiguration.CreateTokenValidationParameters(TestSigningKey);
+        var validationParameters = JwtBearerConfiguration.CreateTokenValidationParameters(signingKey);
 
         // Assert.
         Assert.Equal(JwtOptions.DefaultIssuer, validationParameters.ValidIssuer);

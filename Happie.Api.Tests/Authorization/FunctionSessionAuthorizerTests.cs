@@ -43,49 +43,6 @@ public class FunctionSessionAuthorizerTests
         _serviceProvider = services.BuildServiceProvider();
     }
 
-    private static string EntryPoint(Type type, string methodName) => $"{type.FullName}.{methodName}";
-
-    private static string DefaultEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.DefaultEndpointAsync));
-
-    private static string AllowGuestsEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.AllowGuestsEndpointAsync));
-
-    private static string AnonymousEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.AnonymousEndpointAsync));
-
-    private static string TestOnlyPolicyEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.TestOnlyPolicyEndpointAsync));
-
-    private static string RoleEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.RoleEndpointAsync));
-
-    private async Task<SessionAuthorizationResult> RunAsync(string entryPoint, string? authorization, string? housemateId)
-    {
-        var (result, _) = await RunWithHttpContextAsync(entryPoint, authorization, housemateId);
-
-        return result;
-    }
-
-    private async Task<(SessionAuthorizationResult Result, HttpContext HttpContext)> RunWithHttpContextAsync(string entryPoint, string? authorization, string? housemateId)
-    {
-        // Each call is its own request scope, because the authentication handlers are scoped.
-        using var scope = _serviceProvider.CreateScope();
-        var httpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
-
-        if (authorization is not null)
-            httpContext.Request.Headers.Authorization = authorization;
-
-        if (housemateId is not null)
-            httpContext.Request.Headers["X-Housemate-Id"] = housemateId;
-
-        var resolver = _serviceProvider.GetRequiredService<FunctionAuthorizationMetadataResolver>();
-        var metadata = resolver.Resolve(entryPoint, entryPoint);
-        var sut = scope.ServiceProvider.GetRequiredService<FunctionSessionAuthorizer>();
-
-        var result = await sut.AuthorizeAsync(httpContext, metadata);
-
-        return (result, httpContext);
-    }
-
-    private static string Bearer(Guid householdId, Guid? personId = null, string? role = null, string key = SigningKey, int expiresInSeconds = 3600) =>
-        "Bearer " + JwtTokenFactory.Create(householdId, personId, role, key, DateTime.UtcNow.AddSeconds(expiresInSeconds));
-
     /// <summary>A housemate token without a role claim passes default-policy and AllowGuests functions and resolves the identity.</summary>
     [Theory]
     [InlineData(false)]
@@ -287,8 +244,11 @@ public class FunctionSessionAuthorizerTests
     [InlineData("Bearer not-a-jwt")]
     public async Task AuthorizeAsync_AnonymousFunction_SkipsAuthentication(string? authorization)
     {
-        // Arrange and act.
-        var result = await RunAsync(AnonymousEndpoint, authorization, housemateId: null);
+        // Arrange.
+        var endpoint = AnonymousEndpoint;
+
+        // Act.
+        var result = await RunAsync(endpoint, authorization, housemateId: null);
 
         // Assert.
         Assert.True(result.Succeeded);
@@ -418,8 +378,11 @@ public class FunctionSessionAuthorizerTests
     [InlineData("not-a-guid")]
     public async Task AuthorizeAsync_MissingOrInvalidHousemateHeader_Returns401(string? housemateId)
     {
-        // Arrange and act.
-        var result = await RunAsync(DefaultEndpoint, Bearer(Guid.NewGuid()), housemateId);
+        // Arrange.
+        var authorization = Bearer(Guid.NewGuid());
+
+        // Act.
+        var result = await RunAsync(DefaultEndpoint, authorization, housemateId);
 
         // Assert.
         Assert.Equal(401, result.StatusCode);
@@ -430,11 +393,57 @@ public class FunctionSessionAuthorizerTests
     [Fact]
     public async Task AuthorizeAsync_GuestWithMismatchedHeader_Returns401()
     {
-        // Arrange and act.
-        var result = await RunAsync(AllowGuestsEndpoint, Bearer(Guid.NewGuid(), Guid.NewGuid(), "guest"), Guid.NewGuid().ToString());
+        // Arrange.
+        var authorization = Bearer(Guid.NewGuid(), Guid.NewGuid(), "guest");
+
+        // Act.
+        var result = await RunAsync(AllowGuestsEndpoint, authorization, Guid.NewGuid().ToString());
 
         // Assert.
         Assert.Equal(401, result.StatusCode);
         Assert.Equal(ApiErrorCodes.Unauthorized, result.Code);
     }
+
+    private static string EntryPoint(Type type, string methodName) => $"{type.FullName}.{methodName}";
+
+    private static string DefaultEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.DefaultEndpointAsync));
+
+    private static string AllowGuestsEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.AllowGuestsEndpointAsync));
+
+    private static string AnonymousEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.AnonymousEndpointAsync));
+
+    private static string TestOnlyPolicyEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.TestOnlyPolicyEndpointAsync));
+
+    private static string RoleEndpoint => EntryPoint(typeof(AuthorizationTestFunctions), nameof(AuthorizationTestFunctions.RoleEndpointAsync));
+
+    private async Task<SessionAuthorizationResult> RunAsync(string entryPoint, string? authorization, string? housemateId)
+    {
+        var (result, _) = await RunWithHttpContextAsync(entryPoint, authorization, housemateId);
+
+        return result;
+    }
+
+    private async Task<(SessionAuthorizationResult Result, HttpContext HttpContext)> RunWithHttpContextAsync(string entryPoint, string? authorization, string? housemateId)
+    {
+        // Each call is its own request scope, because the authentication handlers are scoped.
+        using var scope = _serviceProvider.CreateScope();
+        var httpContext = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+
+        if (authorization is not null)
+            httpContext.Request.Headers.Authorization = authorization;
+
+        if (housemateId is not null)
+            httpContext.Request.Headers["X-Housemate-Id"] = housemateId;
+
+        var resolver = _serviceProvider.GetRequiredService<FunctionAuthorizationMetadataResolver>();
+        var metadata = resolver.Resolve(entryPoint, entryPoint);
+        var sut = scope.ServiceProvider.GetRequiredService<FunctionSessionAuthorizer>();
+
+        var result = await sut.AuthorizeAsync(httpContext, metadata);
+
+        return (result, httpContext);
+    }
+
+    private static string Bearer(Guid householdId, Guid? personId = null, string? role = null, string key = SigningKey, int expiresInSeconds = 3600) =>
+        "Bearer " + JwtTokenFactory.Create(householdId, personId, role, key, DateTime.UtcNow.AddSeconds(expiresInSeconds));
 }

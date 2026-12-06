@@ -23,4 +23,7 @@ public interface IAttendanceRepository
 
     /// <summary>Upserts only the IsChef field for a housemate on a given date, preserving existing attendance status.</summary>
     Task UpsertChefStatusAsync(Guid householdId, DateOnly date, Guid housemateId, bool isChef, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes the attendance record of a person on a specific date. Does nothing when no record exists.</summary>
+    Task DeleteAsync(Guid householdId, DateOnly date, Guid housemateId, CancellationToken cancellationToken = default);
 }

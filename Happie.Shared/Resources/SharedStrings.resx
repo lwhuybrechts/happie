@@ -147,6 +147,18 @@
   <data name="history_chef_status_changed_self" xml:space="preserve">
     <value>Chef status is {enabled}.</value>
   </data>
+  <data name="history_guest_added" xml:space="preserve">
+    <value>{name} toegevoegd als gast.</value>
+  </data>
+  <data name="history_guest_added_self" xml:space="preserve">
+    <value>Aangemeld als gast.</value>
+  </data>
+  <data name="history_guest_removed" xml:space="preserve">
+    <value>{name} verwijderd als gast.</value>
+  </data>
+  <data name="history_guest_removed_self" xml:space="preserve">
+    <value>Afgemeld als gast.</value>
+  </data>
   <data name="nudge_please_add_attendance" xml:space="preserve">
     <value>Vul je aanwezigheid in voor {date}.</value>
   </data>

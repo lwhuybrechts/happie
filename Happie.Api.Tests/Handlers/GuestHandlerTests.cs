@@ -33,10 +33,10 @@ public class GuestHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         SetupGetAll(householdId,
-            Person(householdId, "Alice", "#FF0000", PersonKind.Housemate),
-            Person(householdId, "Zed", "#F06292", PersonKind.Guest, sortOrder: 1),
-            Person(householdId, "Amy", "#E91E63", PersonKind.Guest, sortOrder: 0),
-            Person(householdId, "Gone", "#9C27B0", PersonKind.Guest, isDeleted: true));
+            CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate),
+            CreatePerson(householdId, "Zed", "#F06292", PersonKind.Guest, sortOrder: 1),
+            CreatePerson(householdId, "Amy", "#E91E63", PersonKind.Guest, sortOrder: 0),
+            CreatePerson(householdId, "Gone", "#9C27B0", PersonKind.Guest, isDeleted: true));
 
         // Act.
         var result = await _sut.GetActiveGuestsAsync(householdId);
@@ -52,7 +52,7 @@ public class GuestHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var usedColor = HousemateColors.Palette[0];
-        SetupGetAll(householdId, Person(householdId, "Alice", usedColor, PersonKind.Housemate));
+        SetupGetAll(householdId, CreatePerson(householdId, "Alice", usedColor, PersonKind.Housemate));
 
         // Act.
         var result = await _sut.AddGuestAsync(householdId, "  Bob  ", null);
@@ -70,7 +70,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        SetupGetAll(householdId, Person(householdId, "Alice", "#FF0000", PersonKind.Housemate, sortOrder: 5));
+        SetupGetAll(householdId, CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate, sortOrder: 5));
 
         // Act.
         var result = await _sut.AddGuestAsync(householdId, "Bob", null);
@@ -79,14 +79,17 @@ public class GuestHandlerTests
         Assert.Equal(0, result.Guest!.SortOrder);
     }
 
-    /// <summary>Empty, whitespace-only, and over-long names are rejected.</summary>
+    /// <summary>Empty and whitespace-only names are rejected.</summary>
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
     public async Task AddGuestAsync_InvalidName_ReturnsValidationError(string name)
     {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+
         // Act.
-        var result = await _sut.AddGuestAsync(Guid.NewGuid(), name, null);
+        var result = await _sut.AddGuestAsync(householdId, name, null);
 
         // Assert.
         Assert.Equal(GuestOutcome.ValidationError, result.Outcome);
@@ -175,7 +178,7 @@ public class GuestHandlerTests
                 new(otherHouseholdId, "Other", BCrypt.Net.BCrypt.HashPassword("another-household-password")),
             });
         SetupGetAll(householdId);
-        SetupGetAll(otherHouseholdId, Person(otherHouseholdId, "Zoe", "#FF0000", PersonKind.Guest, passwordHash: hash));
+        SetupGetAll(otherHouseholdId, CreatePerson(otherHouseholdId, "Zoe", "#FF0000", PersonKind.Guest, passwordHash: hash));
 
         // Act.
         var result = await _sut.AddGuestAsync(householdId, "Bob", password);
@@ -194,7 +197,7 @@ public class GuestHandlerTests
         _householdRepositoryMock
             .Setup(x => x.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Household> { new(householdId, "Home", BCrypt.Net.BCrypt.HashPassword("household-password")) });
-        SetupGetAll(householdId, Person(householdId, "Zoe", "#FF0000", PersonKind.Guest, isDeleted: true, passwordHash: BCrypt.Net.BCrypt.HashPassword(password)));
+        SetupGetAll(householdId, CreatePerson(householdId, "Zoe", "#FF0000", PersonKind.Guest, isDeleted: true, passwordHash: BCrypt.Net.BCrypt.HashPassword(password)));
 
         // Act.
         var result = await _sut.AddGuestAsync(householdId, "Bob", password);
@@ -209,8 +212,8 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var guest = Person(householdId, "Bob", "#F06292", PersonKind.Guest);
-        var housemate = Person(householdId, "Alice", "#FF0000", PersonKind.Housemate);
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
+        var housemate = CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate);
         SetupGet(guest);
         SetupGetAll(householdId, guest, housemate);
 
@@ -227,7 +230,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var guest = Person(householdId, "Bob", "#F06292", PersonKind.Guest);
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
         SetupGet(guest);
 
         // Act.
@@ -245,7 +248,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var housemate = Person(householdId, "Alice", "#FF0000", PersonKind.Housemate);
+        var housemate = CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate);
         SetupGet(housemate);
 
         // Act.
@@ -260,8 +263,12 @@ public class GuestHandlerTests
     [Fact]
     public async Task UpdateGuestAsync_ColorOutsidePalette_ReturnsValidationError()
     {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var guestId = Guid.NewGuid();
+
         // Act.
-        var result = await _sut.UpdateGuestAsync(Guid.NewGuid(), Guid.NewGuid(), null, "#123456");
+        var result = await _sut.UpdateGuestAsync(householdId, guestId, null, "#123456");
 
         // Assert.
         Assert.Equal(GuestOutcome.ValidationError, result.Outcome);
@@ -273,7 +280,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var guest = Person(householdId, "Bob", "#F06292", PersonKind.Guest);
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
         SetupGet(guest);
         SetupLinkedRecords(householdId, attendance: [], comments: []);
 
@@ -292,7 +299,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var guest = Person(householdId, "Bob", "#F06292", PersonKind.Guest);
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
         SetupGet(guest);
         SetupLinkedRecords(
             householdId,
@@ -314,7 +321,7 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var housemate = Person(householdId, "Alice", "#FF0000", PersonKind.Housemate);
+        var housemate = CreatePerson(householdId, "Alice", "#FF0000", PersonKind.Housemate);
         SetupGet(housemate);
 
         // Act.
@@ -331,9 +338,9 @@ public class GuestHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var first = Person(householdId, "A", "#FF0000", PersonKind.Guest, sortOrder: 0);
-        var second = Person(householdId, "B", "#F06292", PersonKind.Guest, sortOrder: 1);
-        var housemate = Person(householdId, "H", "#E91E63", PersonKind.Housemate, sortOrder: 7);
+        var first = CreatePerson(householdId, "A", "#FF0000", PersonKind.Guest, sortOrder: 0);
+        var second = CreatePerson(householdId, "B", "#F06292", PersonKind.Guest, sortOrder: 1);
+        var housemate = CreatePerson(householdId, "H", "#E91E63", PersonKind.Housemate, sortOrder: 7);
         SetupGetAll(householdId, first, second, housemate);
 
         // Act.
@@ -344,9 +351,6 @@ public class GuestHandlerTests
         _housemateRepositoryMock.Verify(x => x.UpsertAsync(It.Is<Housemate>(h => h.Id == first.Id && h.SortOrder == 2), It.IsAny<CancellationToken>()), Times.Once);
         _housemateRepositoryMock.Verify(x => x.UpsertAsync(It.Is<Housemate>(h => h.Id == housemate.Id), It.IsAny<CancellationToken>()), Times.Never);
     }
-
-    private static Housemate Person(Guid householdId, string name, string color, PersonKind kind, bool isDeleted = false, int sortOrder = 0, string? passwordHash = null) =>
-        new(Guid.NewGuid(), householdId, name, color, isDeleted, sortOrder, Kind: kind, PasswordHash: passwordHash);
 
     private void SetupGetAll(Guid householdId, params Housemate[] persons) =>
         _housemateRepositoryMock
@@ -367,4 +371,7 @@ public class GuestHandlerTests
             .Setup(x => x.GetAllByHouseholdAsync(householdId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(comments);
     }
+
+    private static Housemate CreatePerson(Guid householdId, string name, string color, PersonKind kind, bool isDeleted = false, int sortOrder = 0, string? passwordHash = null) =>
+        new(Guid.NewGuid(), householdId, name, color, isDeleted, sortOrder, Kind: kind, PasswordHash: passwordHash);
 }

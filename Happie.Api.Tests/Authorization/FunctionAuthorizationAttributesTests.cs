@@ -17,10 +17,61 @@ public class FunctionAuthorizationAttributesTests
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.GetCalendarAsync)}",
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.PutCommentAsync)}",
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.DeleteCommentAsync)}",
+        $"{nameof(DaysFunction)}.{nameof(DaysFunction.PostDayGuestAsync)}",
+        $"{nameof(DaysFunction)}.{nameof(DaysFunction.DeleteDayGuestAsync)}",
+        $"{nameof(DaysFunction)}.{nameof(DaysFunction.PutGuestChefStatusAsync)}",
         $"{nameof(HousematesFunction)}.{nameof(HousematesFunction.GetAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.NudgeAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.SubscribeAsync)}",
     ];
+
+    /// <summary>The guest-accessible functions declare the AllowGuests policy.</summary>
+    [Fact]
+    public void GuestFunctions_DeclareAllowGuests()
+    {
+        // Arrange.
+        var methods = FunctionMethods().Where(x => GuestFunctions.Contains(ShortName(x))).ToList();
+
+        // Act.
+        var declaringMethods = methods.Where(x => Resolve(x).AuthorizeData.Any(y => y.Policy == AuthorizationPolicies.AllowGuests)).ToList();
+
+        // Assert.
+        Assert.Equal(GuestFunctions.Count, declaringMethods.Count);
+    }
+
+    /// <summary>No other function declares AllowGuests.</summary>
+    [Fact]
+    public void OtherFunctions_DoNotDeclareAllowGuests()
+    {
+        // Arrange.
+        var methods = FunctionMethods().Where(x => !GuestFunctions.Contains(ShortName(x))).ToList();
+
+        // Act.
+        var declaringMethods = methods
+            .Where(x => Resolve(x).AuthorizeData.Any(y => y.Policy == AuthorizationPolicies.AllowGuests))
+            .Select(x => ShortName(x))
+            .ToList();
+
+        // Assert.
+        Assert.Empty(declaringMethods);
+    }
+
+    /// <summary>LoginFunction is the only function that allows anonymous access.</summary>
+    [Fact]
+    public void LoginFunction_IsTheOnlyAnonymousFunction()
+    {
+        // Arrange.
+        var methods = FunctionMethods().ToList();
+
+        // Act.
+        var anonymousFunctions = methods
+            .Where(x => Resolve(x).AllowAnonymous)
+            .Select(x => ShortName(x))
+            .ToList();
+
+        // Assert.
+        Assert.Equal([$"{nameof(LoginFunction)}.{nameof(LoginFunction.Run)}"], anonymousFunctions);
+    }
 
     private static IEnumerable<MethodInfo> FunctionMethods() =>
         typeof(FunctionsAuthorizationMiddleware).Assembly
@@ -37,42 +88,4 @@ public class FunctionAuthorizationAttributesTests
     }
 
     private static string ShortName(MethodInfo method) => $"{method.DeclaringType!.Name}.{method.Name}";
-
-    /// <summary>The seven guest-accessible functions declare the AllowGuests policy.</summary>
-    [Fact]
-    public void GuestFunctions_DeclareAllowGuests()
-    {
-        // Arrange.
-        var methods = FunctionMethods().Where(x => GuestFunctions.Contains(ShortName(x))).ToList();
-
-        // Act and assert.
-        Assert.Equal(GuestFunctions.Count, methods.Count);
-        Assert.All(methods, x => Assert.Contains(Resolve(x).AuthorizeData, y => y.Policy == AuthorizationPolicies.AllowGuests));
-    }
-
-    /// <summary>No other function declares AllowGuests.</summary>
-    [Fact]
-    public void OtherFunctions_DoNotDeclareAllowGuests()
-    {
-        // Arrange.
-        var methods = FunctionMethods().Where(x => !GuestFunctions.Contains(ShortName(x))).ToList();
-
-        // Act and assert.
-        Assert.NotEmpty(methods);
-        Assert.All(methods, x => Assert.DoesNotContain(Resolve(x).AuthorizeData, y => y.Policy == AuthorizationPolicies.AllowGuests));
-    }
-
-    /// <summary>LoginFunction is the only function that allows anonymous access.</summary>
-    [Fact]
-    public void LoginFunction_IsTheOnlyAnonymousFunction()
-    {
-        // Arrange.
-        var anonymousFunctions = FunctionMethods()
-            .Where(x => Resolve(x).AllowAnonymous)
-            .Select(x => ShortName(x))
-            .ToList();
-
-        // Act and assert.
-        Assert.Equal([$"{nameof(LoginFunction)}.{nameof(LoginFunction.Run)}"], anonymousFunctions);
-    }
 }

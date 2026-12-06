@@ -107,6 +107,14 @@ Every class, record, interface, and enum MUST live in its own `.cs` file. Never 
 - ❌ BAD: `households.FirstOrDefault(h => BCrypt.Verify(password, h.PasswordHash))`
 - ✅ GOOD: `households.FirstOrDefault(x => BCrypt.Verify(password, x.PasswordHash))`
 
+### Whitespace and line endings (MUST follow)
+
+- The repository stores LF and the working copy uses CRLF (`core.autocrlf=true`). Every `.cs` file MUST use CRLF only (no mixed endings), no trailing whitespace, and exactly one final newline.
+- Separate type members (fields, constructors, properties, methods, test methods) with exactly one blank line. A closing `}` followed directly by a member, XML doc comment, or attribute is a bug.
+- **Write and edit code with the file tools (`fs_write`, `str_replace`), never with shell commands that build file content** (here-strings, `Set-Content`, `-replace` on whole files). Shell commands drop blank lines and mix line endings. When a shell edit is unavoidable, re-read the file with `read_file` afterwards and verify the blank lines.
+- Do not rewrite line endings of files you are not otherwise changing. Line endings are handled by Git (`core.autocrlf`); a file that shows no change in `git diff` needs no fix.
+- Before reporting a task as done, re-read the files you created or edited with `read_file` and verify the blank lines between members, and check that `git diff --check main` is clean.
+
 ### Implicit Usings
 
 - Common namespaces are auto-imported (`System`, `System.Collections.Generic`, etc.)

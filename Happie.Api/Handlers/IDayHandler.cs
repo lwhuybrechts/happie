@@ -51,6 +51,24 @@ public interface IDayHandler
     Task<bool> UpsertChefStatusAsync(Guid householdId, DateOnly date, Guid housemateId, bool isChef, Guid actingHousemateId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Adds an active guest to a day by creating an <c>EatingIn</c> attendance record and writes a history entry.
+    /// Does nothing when the guest already attends. Returns <c>false</c> if the guest does not exist, is deleted, or is not a guest.
+    /// </summary>
+    Task<bool> AddGuestToDayAsync(Guid householdId, DateOnly date, Guid guestId, Guid actingPersonId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Removes a guest from a day by deleting the attendance record and the guest's comment, and writes a history entry.
+    /// Does nothing when the guest has neither. Returns <c>false</c> if the guest does not exist or is not a guest.
+    /// </summary>
+    Task<bool> RemoveGuestFromDayAsync(Guid householdId, DateOnly date, Guid guestId, Guid actingPersonId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sets the chef status of an attending guest and writes a history entry.
+    /// Returns <c>false</c> if the guest does not exist, is deleted, is not a guest, or does not attend that day.
+    /// </summary>
+    Task<bool> UpsertGuestChefStatusAsync(Guid householdId, DateOnly date, Guid guestId, bool isChef, Guid actingPersonId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Returns attendance summaries (housemate color + status) for all days in the given date range.
     /// Only housemates with <c>EatingIn</c> status contribute a color to each day's summary.
     /// </summary>

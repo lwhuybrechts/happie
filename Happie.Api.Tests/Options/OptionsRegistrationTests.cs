@@ -10,28 +10,6 @@ namespace Happie.Api.Tests.Options;
 /// <summary>Tests for the startup validation in <see cref="OptionsServiceCollectionExtensions"/>.</summary>
 public class OptionsRegistrationTests
 {
-    private static ServiceProvider BuildProvider(Dictionary<string, string?> values, Action<IServiceCollection> register)
-    {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(configuration);
-        register(services);
-
-        return services.BuildServiceProvider();
-    }
-
-    private static Dictionary<string, string?> VapidValues(string? publicKey, string? privateKey)
-    {
-        var values = new Dictionary<string, string?>();
-        if (publicKey is not null)
-            values[VapidOptions.PublicKeySecretName] = publicKey;
-        if (privateKey is not null)
-            values[VapidOptions.PrivateKeySecretName] = privateKey;
-
-        return values;
-    }
-
     /// <summary>A missing or blank VAPID key fails options validation at startup.</summary>
     [Theory]
     [InlineData(null, "private")]
@@ -45,8 +23,11 @@ public class OptionsRegistrationTests
         using var provider = BuildProvider(VapidValues(publicKey, privateKey), x => x.AddVapidOptions());
         var validator = provider.GetRequiredService<IStartupValidator>();
 
-        // Act and assert.
-        Assert.Throws<OptionsValidationException>(() => validator.Validate());
+        // Act.
+        var exception = Record.Exception(() => validator.Validate());
+
+        // Assert.
+        Assert.IsType<OptionsValidationException>(exception);
     }
 
     /// <summary>Both VAPID keys present passes startup validation and binds the values.</summary>
@@ -95,5 +76,27 @@ public class OptionsRegistrationTests
 
         // Assert.
         Assert.Equal("https://key@example.ingest.sentry.io/1", provider.GetRequiredService<IOptions<HappieSentryOptions>>().Value.Dsn);
+    }
+
+    private static ServiceProvider BuildProvider(Dictionary<string, string?> values, Action<IServiceCollection> register)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        register(services);
+
+        return services.BuildServiceProvider();
+    }
+
+    private static Dictionary<string, string?> VapidValues(string? publicKey, string? privateKey)
+    {
+        var values = new Dictionary<string, string?>();
+        if (publicKey is not null)
+            values[VapidOptions.PublicKeySecretName] = publicKey;
+        if (privateKey is not null)
+            values[VapidOptions.PrivateKeySecretName] = privateKey;
+
+        return values;
     }
 }

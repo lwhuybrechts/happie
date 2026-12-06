@@ -13,6 +13,10 @@ public static class TranslationKeys
     public const string HistoryCommentDeletedSelf = "history_comment_deleted_self";
     public const string HistoryChefStatusChanged = "history_chef_status_changed";
     public const string HistoryChefStatusChangedSelf = "history_chef_status_changed_self";
+    public const string HistoryGuestAdded = "history_guest_added";
+    public const string HistoryGuestAddedSelf = "history_guest_added_self";
+    public const string HistoryGuestRemoved = "history_guest_removed";
+    public const string HistoryGuestRemovedSelf = "history_guest_removed_self";
     public const string HistoryDinnerTimeSet = "history_dinner_time_set";
     public const string HistoryDinnerTimeCleared = "history_dinner_time_cleared";
     public const string HistoryDishAndDinnerTimeSet = "history_dish_and_dinner_time_set";
@@ -40,6 +44,10 @@ public static class TranslationKeys
         HistoryCommentDeletedSelf,
         HistoryChefStatusChanged,
         HistoryChefStatusChangedSelf,
+        HistoryGuestAdded,
+        HistoryGuestAddedSelf,
+        HistoryGuestRemoved,
+        HistoryGuestRemovedSelf,
         HistoryDinnerTimeSet,
         HistoryDinnerTimeCleared,
         HistoryDishAndDinnerTimeSet,

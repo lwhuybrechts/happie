@@ -648,6 +648,111 @@ public class DayHandler : IDayHandler
         return true;
     }
 
+    /// <inheritdoc/>
+    public async Task<bool> AddGuestToDayAsync(Guid householdId, DateOnly date, Guid guestId, Guid actingPersonId, CancellationToken cancellationToken = default)
+    {
+        var guest = await _housemateRepository.GetAsync(householdId, guestId, cancellationToken);
+        if (guest is null || guest.Kind != PersonKind.Guest || guest.IsDeleted)
+            return false;
+
+        var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
+        if (existingRecord?.Status == AttendanceStatus.EatingIn)
+            return true;
+
+        // Keep a chef flag that was set before the guest was marked as attending.
+        var record = new AttendanceRecord(householdId, guestId, date, AttendanceStatus.EatingIn, existingRecord?.IsChef ?? false, DateTimeOffset.UtcNow);
+        var translationKey = actingPersonId == guestId
+            ? TranslationKeys.HistoryGuestAddedSelf
+            : TranslationKeys.HistoryGuestAdded;
+        var historyEntry = CreateGuestHistoryEntry(householdId, date, actingPersonId, ChangeType.GuestAdded, translationKey, guestId);
+
+        await Task.WhenAll(
+            _attendanceRepository.UpsertAsync(record, cancellationToken),
+            _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
+
+        // Send auto-notifications for today and tomorrow only, like attendance changes.
+        if (IsTodayOrTomorrow(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
+
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> RemoveGuestFromDayAsync(Guid householdId, DateOnly date, Guid guestId, Guid actingPersonId, CancellationToken cancellationToken = default)
+    {
+        var guest = await _housemateRepository.GetAsync(householdId, guestId, cancellationToken);
+        if (guest is null || guest.Kind != PersonKind.Guest)
+            return false;
+
+        var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
+        var existingComment = await _commentRepository.GetAsync(householdId, date, guestId, cancellationToken);
+        if (existingRecord is null && existingComment is null)
+            return true;
+
+        var translationKey = actingPersonId == guestId
+            ? TranslationKeys.HistoryGuestRemovedSelf
+            : TranslationKeys.HistoryGuestRemoved;
+        var historyEntry = CreateGuestHistoryEntry(householdId, date, actingPersonId, ChangeType.GuestRemoved, translationKey, guestId);
+
+        // A guest comment exists only while the guest attends, so both are removed together.
+        await Task.WhenAll(
+            _attendanceRepository.DeleteAsync(householdId, date, guestId, cancellationToken),
+            _commentRepository.DeleteAsync(householdId, date, guestId, cancellationToken),
+            _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
+
+        // Send auto-notifications for today and tomorrow only, like attendance changes.
+        if (IsTodayOrTomorrow(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
+
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> UpsertGuestChefStatusAsync(Guid householdId, DateOnly date, Guid guestId, bool isChef, Guid actingPersonId, CancellationToken cancellationToken = default)
+    {
+        var guest = await _housemateRepository.GetAsync(householdId, guestId, cancellationToken);
+        if (guest is null || guest.Kind != PersonKind.Guest || guest.IsDeleted)
+            return false;
+
+        var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
+        if (existingRecord?.Status != AttendanceStatus.EatingIn)
+            return false;
+
+        var translationKey = actingPersonId == guestId
+            ? TranslationKeys.HistoryChefStatusChangedSelf
+            : TranslationKeys.HistoryChefStatusChanged;
+        var parameters = JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["name"] = guestId.ToString(),
+            ["enabled"] = isChef ? "true" : "false"
+        });
+        var historyEntry = new DayHistoryEntry(
+            householdId,
+            date,
+            DateTimeOffset.UtcNow,
+            actingPersonId,
+            ChangeType.GuestChefStatus,
+            translationKey,
+            parameters);
+
+        await Task.WhenAll(
+            _attendanceRepository.UpsertChefStatusAsync(householdId, date, guestId, isChef, cancellationToken),
+            _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
+
+        return true;
+    }
+
+    /// <summary>Creates a history entry for a guest being added to or removed from a day.</summary>
+    private static DayHistoryEntry CreateGuestHistoryEntry(Guid householdId, DateOnly date, Guid actingPersonId, ChangeType changeType, string translationKey, Guid guestId)
+    {
+        var parameters = JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["name"] = guestId.ToString()
+        });
+
+        return new DayHistoryEntry(householdId, date, DateTimeOffset.UtcNow, actingPersonId, changeType, translationKey, parameters);
+    }
+
     /// <summary>Returns true when the given date is today or tomorrow (UTC).</summary>
     private static bool IsTodayOrTomorrow(DateOnly date)
     {

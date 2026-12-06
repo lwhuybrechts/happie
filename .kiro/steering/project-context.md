@@ -109,6 +109,16 @@ Unhandled enum values in switch expressions throw `InvalidOperationException` ra
 
 When asked to start the app or run locally, ALWAYS read `.kiro/steering/local-dev.md` first and follow the instructions there. That file contains the full startup procedure, ports, seeding, and troubleshooting details.
 
+## Mandatory steering lookup (MUST follow)
+
+Steering files marked "Loaded when" below are only loaded automatically when a matching file is already open or in context. Creating a new file does not load them. **Before creating or editing any file in a row's scope, read that row's steering file first** (with `read_file`), even when it looks already loaded. In particular:
+
+- Before writing or changing any test (`Happie.*Tests*/`): read `testing-conventions.md` (Arrange/Act/Assert comments, helpers at the bottom, naming).
+- Before writing or changing handlers, functions, or domain code: read `api-conventions.md` and `domain-rules.md`.
+- Before running tests for a change that touches repositories, handlers, or `Program.cs`: read `testing-conventions.md` for the Azurite and integration test rules.
+
+After finishing, check the new or changed files against the steering file again, not only against the surrounding code. Existing code in the repository can deviate from the conventions and is not a reference.
+
 ## Steering File Index
 
 <!-- MAINTENANCE: when adding a new steering file, add a row to this table. -->
