@@ -28,8 +28,10 @@
 
                 @if (isInUse)
                 {
+                    @* The color stays unchanged; a cross marks it as taken. *@
                     <span class="color-modal__swatch color-modal__swatch--disabled"
-                          style="background-color: @color;"></span>
+                          style="background-color: @color;"
+                          aria-hidden="true">✕</span>
                 }
                 else if (isCurrentColor)
                 {

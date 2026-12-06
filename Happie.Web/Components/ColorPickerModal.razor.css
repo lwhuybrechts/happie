@@ -88,7 +88,7 @@
     cursor: default;
 }
 
+/* Taken color: keeps its real color and shows a cross, so it is not mistaken for another color. */
 .color-modal__swatch--disabled {
-    opacity: 0.25;
     cursor: not-allowed;
 }

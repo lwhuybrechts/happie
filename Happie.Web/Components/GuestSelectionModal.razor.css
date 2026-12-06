@@ -85,9 +85,10 @@
     margin: 0;
 }
 
+/* The negative side margin cancels the button padding, so the avatars line up with the title and the new guest button. */
 .guest-modal__list {
     list-style: none;
-    margin: 0;
+    margin: 0 -16px;
     padding: 0;
     display: flex;
     flex-direction: column;

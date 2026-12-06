@@ -141,6 +141,24 @@ public class HousematesPageGuestsSectionTests : BunitContext
     }
 
     [Fact]
+    public async Task ChangeColorClick_Guest_DisablesOnlyColorsOfOtherPersons()
+    {
+        // Arrange.
+        SetupGetGuests(_firstGuest, _secondGuest);
+        var cut = RenderPageWithGuests();
+
+        // Act.
+        await cut.Find($"{GuestListSelector} li:first-child [aria-label=Housemates_ChangeColor]").ClickAsync();
+
+        // Assert.
+        var disabledColors = cut.FindAll(".color-modal__swatch--disabled")
+            .Select(x => x.GetAttribute("style")!)
+            .ToList();
+        Assert.Equal(2, disabledColors.Count);
+        Assert.All(cut.FindAll(".color-modal__swatch--disabled"), x => Assert.Equal("✕", x.TextContent));
+    }
+
+    [Fact]
     public async Task ColorSelect_ColorConflict_ShowsErrorToast()
     {
         // Arrange.
