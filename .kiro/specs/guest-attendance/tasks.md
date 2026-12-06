@@ -43,11 +43,11 @@ This plan implements guest attendance per the design: guests as person records w
   - [x] 4.3 Extend `DayPlanResponse` with the guest list, per-guest attendance, and comment slots so the eating-in count includes guests; extend the calendar color lookup to include active guests. _Requirements: 5.1, 5.2, 5.3_ (`Attendance` now lists housemates only and `GuestAttendance` lists attending guests (nullable only for responses cached before guests existed); the full guest list is not in the day plan but is loaded from `GET /api/guests` by the client (task 5.1); guest comments were already part of `Comments`, and the calendar lookup already covered non-deleted guests)
   - [x] 4.4 FsCheck property tests P1 (attendance transition), P2 (comment lifecycle), P9 (eating-in count identity) with 100+ iterations against an Azurite-backed handler. _Requirements: 1.3, 1.6, 1.8, 4.4, 4.5, 4.6, 5.1, 5.2_
 
-- [ ] 5. Client foundation for guests (checkpoint)
+- [x] 5. Client foundation for guests (checkpoint)
 
-  - [ ] 5.1 Add guest models and API client methods (list/create/update/reorder/delete guests, day guest add/remove/chef), storing and sending the pinned person ID as `X-Housemate-Id` for guest sessions. Cache the guest list through `CachedApiClient` like saved dishes (the day plan does not carry it) and invalidate it after every guest mutation. _Requirements: 2.2, 3.1_
-  - [ ] 5.2 Implement guest session state: `role` and `personId` from login, navigation gating to day plan and calendar only, own-color-only editing on the housemates page, no access to saved dishes or statistics, and date navigation clamped to today onward. _Requirements: 4.1, 4.9, 4.11, 4.12, 4.13, 4.14_
-  - [ ] 5.3 Update `LoginPage` for the guest flow: guest password logs in without housemate selection, landing on the day plan. _Requirements: 3.6_
+  - [x] 5.1 Add guest models and API client methods (list/create/update/reorder/delete guests, day guest add/remove/chef), storing and sending the pinned person ID as `X-Housemate-Id` for guest sessions. Cache the guest list through `CachedApiClient` like saved dishes (the day plan does not carry it) and invalidate it after every guest mutation. _Requirements: 2.2, 3.1_
+  - [x] 5.2 Implement guest session state: `role` and `personId` from login, navigation gating to day plan and calendar only, own-color-only editing on the housemates page, no access to saved dishes or statistics, and date navigation clamped to today onward. _Requirements: 4.1, 4.9, 4.11, 4.12, 4.13, 4.14_
+  - [x] 5.3 Update `LoginPage` for the guest flow: guest password logs in without housemate selection, landing on the day plan. _Requirements: 3.6_
 
 - [ ] 6. DayPlanPage guest UI (checkpoint)
 

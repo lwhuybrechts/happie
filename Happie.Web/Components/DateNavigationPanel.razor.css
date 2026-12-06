@@ -27,6 +27,12 @@
     background-color: #f0f0f0;
 }
 
+.date-nav__arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background-color: transparent;
+}
+
 .date-nav__arrow--highlight {
     background-color: #f0f0f0;
 }

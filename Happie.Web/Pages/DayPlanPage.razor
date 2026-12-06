@@ -1,4 +1,5 @@
 @page "/day/{date}"
+@attribute [AllowGuests]
 @using Happie.Shared.Contracts
 @using Happie.Shared.Domain
 @using Happie.Web.Services.Caching
@@ -23,6 +24,7 @@
                              PreviousDate="@_prevDate"
                              NextDate="@_nextDate"
                              EnableSliding="true"
+                             PreviousDisabled="@IsAtEarliestDate"
                              OnPreviousDay="GoToPreviousDay"
                              OnNextDay="GoToNextDay"
                              OnCenterClicked="NavigateToCalendar" />
@@ -191,6 +193,11 @@
     private DateOnly _previousParsedDate;
     private List<Action>? _deferredUpdates;
 
+    // The earliest date the session may open: today for guests, unrestricted for housemates.
+    private DateOnly EarliestDate => ActiveHousemateService.IsGuest ? DateOnly.FromDateTime(DateTime.Today) : DateOnly.MinValue;
+
+    private bool IsAtEarliestDate => _parsedDate <= EarliestDate;
+
     protected override async Task OnInitializedAsync()
     {
         _dotNetRef = DotNetObjectReference.Create(this);
@@ -207,6 +214,13 @@
         {
             // Fall back to today if the route parameter is malformed.
             _parsedDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        // Guest sessions may not view days in the past.
+        if (_parsedDate < EarliestDate)
+        {
+            NavigationManager.NavigateTo($"/day/{EarliestDate:yyyy-MM-dd}", replace: true);
+            return;
         }
 
         // Cancel any in-flight pre-fetches from the previous date.
@@ -295,6 +309,10 @@
         if (_isSwiping)
             return Task.CompletedTask;
 
+        // Guest sessions cannot swipe back past today, so release the carousel.
+        if (IsAtEarliestDate)
+            return SwipeCancelledAsync();
+
         _isSwiping = true;
         var previous = _parsedDate.AddDays(-1).ToString("yyyy-MM-dd");
         NavigationManager.NavigateTo($"/day/{previous}");
@@ -333,6 +351,9 @@
 
     private async Task GoToPreviousDay()
     {
+        if (IsAtEarliestDate)
+            return;
+
         // On touch devices, trigger the slide animation to teach swipe navigation.
         if (await TrySlideNavigationAsync(1))
             return;
@@ -483,7 +504,7 @@
                 return;
 
             // Only fetch adjacent days that are not already loaded from panel recycling.
-            Task<DayPlanFetchResult>? prevTask = _prevLoaded ? null : CachedApi.GetDayPlanAsync(_prevDate.ToString("yyyy-MM-dd"));
+            Task<DayPlanFetchResult>? prevTask = _prevLoaded || _prevDate < EarliestDate ? null : CachedApi.GetDayPlanAsync(_prevDate.ToString("yyyy-MM-dd"));
             Task<DayPlanFetchResult>? nextTask = _nextLoaded ? null : CachedApi.GetDayPlanAsync(_nextDate.ToString("yyyy-MM-dd"));
 
             if (prevTask is not null)

@@ -1,8 +1,10 @@
+using Happie.Api.Authorization;
 using Happie.Api.Constants;
 using Happie.Api.Handlers;
 using Happie.Api.Http;
 using Happie.Api.Results;
 using Happie.Shared.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -58,6 +60,7 @@ public class GuestsFunction
 
     /// <summary>Renames a guest and/or changes the guest's color.</summary>
     [Function("UpdateGuest")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> PutAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "guests/{guestId}")] HttpRequest request,
         string guestId,
@@ -69,9 +72,18 @@ public class GuestsFunction
         if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var error))
             return error;
 
+        // A guest session may only change its own color.
+        var guestForbidden = GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        if (guestForbidden is not null)
+            return guestForbidden;
+
         var readResult = await RequestValidator.ReadAndValidateAsync<UpdateGuestRequest>(request, cancellationToken);
         if (!readResult.IsSuccess)
             return readResult.Error;
+
+        var nameForbidden = GuestSessionGuard.CheckNoNameChange(context, readResult.Body.Name);
+        if (nameForbidden is not null)
+            return nameForbidden;
 
         var result = await _guestHandler.UpdateGuestAsync(householdId, parsedGuestId, readResult.Body.Name, readResult.Body.Color, cancellationToken);
 

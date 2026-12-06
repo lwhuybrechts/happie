@@ -32,23 +32,27 @@
                 </svg>
                 @Localizer["Nav_Calendar"]
             </a>
-            <a class="sidebar__nav-item @(IsActive("saved-dishes") ? "sidebar__nav-item--active" : "")"
-               href="/saved-dishes" @onclick:preventDefault @onclick="NavigateToSavedDishes">
-                <svg class="sidebar__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                </svg>
-                @Localizer["Nav_SavedDishes"]
-            </a>
-            <a class="sidebar__nav-item @(IsActive("housemates") ? "sidebar__nav-item--active" : "")"
-               href="/housemates" @onclick:preventDefault @onclick="NavigateToHousemates">
-                <svg class="sidebar__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                @Localizer["Nav_Housemates"]
-            </a>
+            @* Guests only get the day plan and calendar entries. *@
+            @if (!ActiveHousemateService.IsGuest)
+            {
+                <a class="sidebar__nav-item @(IsActive("saved-dishes") ? "sidebar__nav-item--active" : "")"
+                   href="/saved-dishes" @onclick:preventDefault @onclick="NavigateToSavedDishes">
+                    <svg class="sidebar__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    @Localizer["Nav_SavedDishes"]
+                </a>
+                <a class="sidebar__nav-item @(IsActive("housemates") ? "sidebar__nav-item--active" : "")"
+                   href="/housemates" @onclick:preventDefault @onclick="NavigateToHousemates">
+                    <svg class="sidebar__nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    @Localizer["Nav_Housemates"]
+                </a>
+            }
         </nav>
     </div>
 

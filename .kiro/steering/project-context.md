@@ -48,6 +48,8 @@ For local development, set `KeyVaultUri` in `local.settings.json` and authentica
 | SavedDishesPage | `/saved-dishes` | Manage reusable saved dishes (add, rename, delete) |
 | PushHelpPage | `/push-help` | Help page explaining how to enable push notifications |
 
+Pages are closed to guest sessions by default. A page that guests may open declares `@attribute [AllowGuests]` (see `AllowGuestsAttribute`); `GuestAwareRouteView` redirects guests away from every other page. Currently opted in: `LoginPage`, `DayPlanPage`, `CalendarPage`, `HousematesPage` (read-only, own color only for guests), `PushHelpPage`. A new page gets the attribute only when the guest-attendance design grants guests access, and the backend functions it calls must declare the `AllowGuests` policy too.
+
 The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>Happie</PageTitle>` — do not append page-specific text or localized strings.
 
 ## Key Components
@@ -71,6 +73,7 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `LoadingIndicator` | Spinner shown during background API operations |
 | `LocaleSwitcher` | Language toggle between Dutch and English |
 | `HousemateAvatar` | Colored circle with housemate initial |
+| `GuestAwareRouteView` | Replaces `RouteView` in `App.razor`; redirects guest sessions to today's day plan unless the page declares `[AllowGuests]` |
 
 ## API Conventions
 

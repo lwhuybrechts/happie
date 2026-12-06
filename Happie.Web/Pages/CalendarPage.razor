@@ -1,5 +1,6 @@
 @page "/calendar"
 @page "/calendar/{date}"
+@attribute [AllowGuests]
 @using System.Globalization
 @using Happie.Shared.Contracts
 @using Happie.Shared.Domain
@@ -11,6 +12,7 @@
 @inject IJSRuntime JsRuntime
 @inject IStringLocalizer<AppStrings> Localizer
 @inject LocaleService LocaleService
+@inject ActiveHousemateService ActiveHousemateService
 @inject LoadingIndicatorState LoadingIndicator
 @implements IAsyncDisposable
 
@@ -31,6 +33,7 @@
                              PreviousCenterText="@GetPreviousMonthLabel()"
                              NextCenterText="@GetNextMonthLabel()"
                              EnableSliding="true"
+                             PreviousDisabled="@IsAtEarliestMonth"
                              OnPreviousDay="GoToPreviousMonth"
                              OnNextDay="GoToNextMonth"
                              OnCenterClicked="NavigateToDayPlan" />
@@ -44,6 +47,7 @@
                              PreviousCenterText="@GetPreviousMonthLabel()"
                              NextCenterText="@GetNextMonthLabel()"
                              EnableSliding="true"
+                             PreviousDisabled="@IsAtEarliestMonth"
                              OnPreviousDay="GoToPreviousMonth"
                              OnNextDay="GoToNextMonth" />
     }
@@ -112,6 +116,13 @@
             newSelectedDate = null;
         }
 
+        // Guest sessions may not view months in the past.
+        if (ActiveHousemateService.IsGuest && newViewedMonth < GetCurrentMonth())
+        {
+            NavigationManager.NavigateTo("/calendar", replace: true);
+            return;
+        }
+
         // Skip reload if the viewed month hasn't changed (e.g. scroll updated the URL within the same month).
         var monthChanged = newViewedMonth != _viewedMonth;
         _viewedMonth = newViewedMonth;
@@ -161,6 +172,10 @@
         var current = _selectedDate ?? DateOnly.FromDateTime(DateTime.Today);
         var previous = current.AddDays(-1);
 
+        // Guest sessions cannot scroll back past today.
+        if (ActiveHousemateService.IsGuest && previous < DateOnly.FromDateTime(DateTime.Today))
+            return;
+
         _selectedDate = previous;
 
         // If the new date crosses into the previous month, switch the viewed month.
@@ -206,8 +221,20 @@
             && _selectedDate.Value.Month == _viewedMonth.Month;
     }
 
+    // The previous month is unavailable when a guest session already views the current month.
+    private bool IsAtEarliestMonth => ActiveHousemateService.IsGuest && _viewedMonth <= GetCurrentMonth();
+
+    private static DateOnly GetCurrentMonth()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return new DateOnly(today.Year, today.Month, 1);
+    }
+
     private async Task GoToPreviousMonth()
     {
+        if (IsAtEarliestMonth)
+            return;
+
         if (await TryMonthSlideAsync(1))
             return;
 
@@ -261,6 +288,9 @@
     [JSInvokable]
     public async Task SlideRightAsync()
     {
+        if (IsAtEarliestMonth)
+            return;
+
         _viewedMonth = _viewedMonth.AddMonths(-1);
         await LoadCalendarDataAsync();
         StateHasChanged();
@@ -389,6 +419,10 @@
             }
 
             if (cancellationToken.IsCancellationRequested)
+                return;
+
+            // Guest sessions cannot view the previous month, so there is nothing to prefetch.
+            if (IsAtEarliestMonth)
                 return;
 
             // Prefetch previous month.

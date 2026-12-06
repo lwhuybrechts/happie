@@ -15,6 +15,9 @@ public interface ICachedApiClient
     /// <summary>Raised when a background refresh returns a new saved dishes list that differs from the cached version.</summary>
     event Action<IReadOnlyList<SavedDishDto>>? OnSavedDishesUpdated;
 
+    /// <summary>Raised when a background refresh returns a new guest list that differs from the cached version.</summary>
+    event Action<IReadOnlyList<GuestDto>>? OnGuestsUpdated;
+
     /// <summary>Whether the last fetch was a cold cache fetch (no cached data available).</summary>
     bool IsColdCacheFetch { get; }
 
@@ -50,6 +53,33 @@ public interface ICachedApiClient
 
     /// <summary>Refetches the saved dishes list from the API and replaces the cache entry. Called after successful mutations. If the refetch fails, deletes the cache entry so the next access triggers a fresh fetch.</summary>
     Task RefreshSavedDishesCacheAsync();
+
+    /// <summary>Gets the household's guest list using stale-while-revalidate. Returns cached data immediately if available.</summary>
+    Task<GuestsFetchResult> GetGuestsAsync();
+
+    /// <summary>Refetches the guest list from the API and replaces the cache entry. Called after every guest mutation. If the refetch fails, deletes the cache entry so the next access triggers a fresh fetch.</summary>
+    Task RefreshGuestsCacheAsync();
+
+    /// <summary>Creates a guest. Requires connectivity. Refreshes the guest list cache on success.</summary>
+    Task<GuestMutationResult> CreateGuestAsync(string name, string? password);
+
+    /// <summary>Renames a guest and/or changes the guest's color. Requires connectivity. Refreshes the guest list cache on success.</summary>
+    Task<GuestMutationResult> UpdateGuestAsync(Guid guestId, string? name, string? color);
+
+    /// <summary>Reorders the guests. Requires connectivity. Refreshes the guest list cache on success.</summary>
+    Task<bool> ReorderGuestsAsync(IReadOnlyList<Guid> orderedIds);
+
+    /// <summary>Deletes a guest. Requires connectivity. Refreshes the guest list cache on success.</summary>
+    Task<bool> DeleteGuestAsync(Guid guestId);
+
+    /// <summary>Adds a guest to a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    Task<bool> AddGuestToDayAsync(string date, Guid guestId);
+
+    /// <summary>Removes a guest from a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    Task<bool> RemoveGuestFromDayAsync(string date, Guid guestId);
+
+    /// <summary>Saves a guest's chef status for a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    Task<bool> SaveGuestChefStatusAsync(string date, Guid guestId, bool isChef);
 
     /// <summary>Retries the last failed cold cache fetch.</summary>
     Task<DayPlanResponse?> RetryDayPlanAsync(string date);

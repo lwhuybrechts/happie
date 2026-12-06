@@ -35,6 +35,7 @@ public class CalendarPagePrefetchTests : BunitContext
         Services.AddSingleton(serviceProvider =>
             new LocaleService(serviceProvider.GetRequiredService<IJSRuntime>()));
         Services.AddSingleton(new LoadingIndicatorState(new FakeDelayService()));
+        Services.AddScoped<ActiveHousemateService>();
     }
 
     [Fact]

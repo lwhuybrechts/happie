@@ -57,6 +57,18 @@ public static class GuestSessionGuard
     public static DateOnly ClampRangeStart(FunctionContext context, DateOnly from, DateOnly earliestDate) =>
         IsGuest(context) && from < earliestDate ? earliestDate : from;
 
+    /// <summary>
+    /// Returns a 403 result when a guest session tries to change a name, and null otherwise.
+    /// A guest may change its own color but not its own name.
+    /// </summary>
+    public static IActionResult? CheckNoNameChange(FunctionContext context, string? name)
+    {
+        if (!IsGuest(context) || name is null)
+            return null;
+
+        return CreateForbiddenResult("Guests cannot change their name.");
+    }
+
     /// <summary>Creates a 403 result using the standard error envelope.</summary>
     private static ObjectResult CreateForbiddenResult(string message) =>
         new(new ApiErrorResponse(message, ApiErrorCodes.Forbidden))

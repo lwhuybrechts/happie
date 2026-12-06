@@ -51,6 +51,7 @@ public class HousematesPageLoadingTests : BunitContext
                 serviceProvider.GetRequiredService<IConfiguration>(),
                 NullLogger<PushNotificationService>.Instance));
         Services.AddSingleton(new SyncToastState(new FakeDelayService()));
+        Services.AddSingleton(new Mock<ICachedApiClient>().Object);
     }
 
     [Fact]

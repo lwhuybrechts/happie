@@ -39,6 +39,7 @@ public class CalendarPageGracefulLoadingTests : BunitContext
         Services.AddSingleton(serviceProvider =>
             new LocaleService(serviceProvider.GetRequiredService<IJSRuntime>()));
         Services.AddSingleton(_loadingIndicator);
+        Services.AddScoped<ActiveHousemateService>();
     }
 
     [Fact]

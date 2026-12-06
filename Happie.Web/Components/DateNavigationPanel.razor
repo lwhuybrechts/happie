@@ -12,7 +12,7 @@
 }
 
 <div class="date-nav" @ref="_navElement">
-    <button class="date-nav__arrow date-nav__arrow--left" @onclick="OnPreviousDay" aria-label="Previous day">
+    <button class="date-nav__arrow date-nav__arrow--left" @onclick="OnPreviousDay" disabled="@PreviousDisabled" aria-label="Previous day">
         <svg class="date-nav__arrow-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
@@ -132,6 +132,10 @@
     /// <summary>Callback invoked when the user clicks the previous day arrow.</summary>
     [Parameter]
     public EventCallback OnPreviousDay { get; set; }
+
+    /// <summary>When true, the previous arrow is disabled (for example when a guest session reaches today).</summary>
+    [Parameter]
+    public bool PreviousDisabled { get; set; }
 
     /// <summary>Callback invoked when the user clicks the next day arrow.</summary>
     [Parameter]

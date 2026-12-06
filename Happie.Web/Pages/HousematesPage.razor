@@ -1,7 +1,10 @@
 @page "/housemates"
+@attribute [AllowGuests]
 @using Happie.Shared.Contracts
 @using Happie.Shared.Domain
+@using Happie.Web.Services.Caching
 @inject HttpClient Http
+@inject ICachedApiClient CachedApi
 @inject IConnectivityService ConnectivityService
 @inject IStringLocalizer<AppStrings> Localizer
 @inject SessionService SessionService
@@ -18,15 +21,18 @@
     @* Title bar with plus button. *@
     <div class="housemates-page__header">
         <h1 class="housemates-page__title">@Localizer["Housemates_Title"]</h1>
-        <button class="housemates-page__add-btn"
-                @onclick="ToggleAddForm"
-                aria-label="@Localizer["Housemates_AddButton"]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-        </button>
+        @if (!ActiveHousemateService.IsGuest)
+        {
+            <button class="housemates-page__add-btn"
+                    @onclick="ToggleAddForm"
+                    aria-label="@Localizer["Housemates_AddButton"]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </button>
+        }
     </div>
 
     @* Add housemate form — shown when plus is clicked. *@
@@ -74,6 +80,47 @@
     else if (_loadError)
     {
         <p role="alert">@Localizer["Housemates_LoadError"]</p>
+    }
+    else if (ActiveHousemateService.IsGuest)
+    {
+        @* Guest sessions see the household read-only and may only change their own color. *@
+        <ul class="housemates-page__list @(_isSaving ? "housemates-page__list--saving" : "")" aria-label="@Localizer["Housemates_Title"]">
+            <li class="housemates-page__item housemates-page__item--active">
+                <div class="housemates-page__row">
+                    <div class="housemates-page__identity">
+                        <HousemateAvatar Name="@(ActiveHousemateService.Name ?? "")" Color="@(ActiveHousemateService.Color ?? "#888888")" />
+                        <span class="housemates-page__name">@ActiveHousemateService.Name</span>
+                    </div>
+                    <div class="housemates-page__actions">
+                        <button class="housemates-page__icon-btn"
+                                @onclick="OpenGuestColorModal"
+                                aria-label="@Localizer["Housemates_ChangeColor", ActiveHousemateService.Name ?? ""]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="13.5" cy="6.5" r="2.5" />
+                                <circle cx="17.5" cy="10.5" r="2.5" />
+                                <circle cx="8.5" cy="7.5" r="2.5" />
+                                <circle cx="6.5" cy="12.5" r="2.5" />
+                                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12c0 2.4.846 4.604 2.256 6.328.39.477.863.672 1.394.672H8.5a1.5 1.5 0 0 0 1.5-1.5V17a2 2 0 0 1 2-2z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </li>
+
+            @* The other housemates are shown read-only: no switching, statistics, rename, color, reorder or delete. *@
+            @foreach (var housemate in _housemates)
+            {
+                <li class="housemates-page__item">
+                    <div class="housemates-page__row">
+                        <div class="housemates-page__identity">
+                            <HousemateAvatar Name="@housemate.Name" Color="@housemate.Color" />
+                            <span class="housemates-page__name">@housemate.Name</span>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
     }
     else
     {
@@ -497,6 +544,12 @@
 
     private async Task OnColorSelectedAsync(string newColor)
     {
+        if (ActiveHousemateService.IsGuest)
+        {
+            await OnGuestColorSelectedAsync(newColor);
+            return;
+        }
+
         if (_colorPickerHousemate is null)
             return;
 
@@ -529,6 +582,43 @@
         catch
         {
             ShowError();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    // --- Guest session: own color ---
+
+    private void OpenGuestColorModal()
+    {
+        // The colors of the housemates are known to the guest; a conflict with another guest is reported by the API.
+        var colorsInUse = _housemates.Select(x => x.Color);
+        _colorPickerModal?.Open(ActiveHousemateService.Name ?? "", ActiveHousemateService.Color ?? "", colorsInUse);
+    }
+
+    private async Task OnGuestColorSelectedAsync(string newColor)
+    {
+        if (ActiveHousemateService.Id is not { } guestId)
+            return;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        _isSaving = true;
+
+        try
+        {
+            var result = await CachedApi.UpdateGuestAsync(guestId, null, newColor);
+
+            if (result.IsSuccess)
+                await ActiveHousemateService.SetActiveHousemateAsync(guestId, ActiveHousemateService.Name ?? "", newColor, isGuest: true);
+            else
+                ShowError();
         }
         finally
         {

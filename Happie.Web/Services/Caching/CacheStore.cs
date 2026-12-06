@@ -228,6 +228,59 @@ public class CacheStore : ICacheStore
     }
 
     /// <inheritdoc />
+    public async Task<CachedGuests?> GetGuestsAsync(string householdId)
+    {
+        if (!_isAvailable)
+            return null;
+
+        try
+        {
+            var entry = await _jsRuntime.InvokeAsync<GuestsEntry?>("window.happieCache.getGuests", householdId);
+            if (entry is null)
+                return null;
+
+            return new CachedGuests(entry.ResponseJson, entry.Timestamp);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task PutGuestsAsync(string householdId, string responseJson)
+    {
+        if (!_isAvailable)
+            return;
+
+        try
+        {
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            await _jsRuntime.InvokeVoidAsync("window.happieCache.putGuests", householdId, responseJson, timestamp);
+        }
+        catch (JSException)
+        {
+            // IndexedDB operation failed; treat as unavailable gracefully.
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteGuestsAsync(string householdId)
+    {
+        if (!_isAvailable)
+            return;
+
+        try
+        {
+            await _jsRuntime.InvokeVoidAsync("window.happieCache.deleteGuests", householdId);
+        }
+        catch (JSException)
+        {
+            // IndexedDB operation failed; treat as unavailable gracefully.
+        }
+    }
+
+    /// <inheritdoc />
     public async Task ClearAllAsync(string householdId)
     {
         if (!_isAvailable)
@@ -255,6 +308,13 @@ public class CacheStore : ICacheStore
     private sealed class CalendarEntry
     {
         public string Month { get; set; } = string.Empty;
+        public string ResponseJson { get; set; } = string.Empty;
+        public long Timestamp { get; set; }
+    }
+
+    /// <summary>Internal DTO for deserializing guest list entries from JS interop.</summary>
+    private sealed class GuestsEntry
+    {
         public string ResponseJson { get; set; } = string.Empty;
         public long Timestamp { get; set; }
     }

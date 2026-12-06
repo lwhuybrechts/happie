@@ -24,10 +24,11 @@ The app uses application-level caching (IndexedDB via JS interop) for offline su
 
 <!-- MAINTENANCE: when adding a new object store, add it to this list and update the DB version. -->
 
-`wwwroot/js/cacheDb.js` — manages the `happie-cache` IndexedDB database (version 2) with four object stores:
+`wwwroot/js/cacheDb.js` — manages the `happie-cache` IndexedDB database (version 3) with five object stores:
 - `dayPlanCache` — cached DayPlan responses (max 30 per household, LRU eviction)
 - `calendarCache` — cached Calendar responses (cluster-based eviction around today and viewed month)
 - `savedDishCache` — cached saved dishes list (1 entry per household, refetch-and-replace on mutation)
+- `guestCache` — cached guest list (1 entry per household, refetch-and-replace on every guest mutation)
 - `mutationQueue` — offline mutations awaiting replay (FIFO)
 
 ### Initialization
@@ -105,6 +106,9 @@ All day-plan, calendar, and saved dishes read operations in **pages and componen
 | PUT dish | `SaveDishAsync(date, description, hour, minute, tzOffset)` |
 | DELETE dish | `DeleteDishAsync(date)` |
 | PUT saved dish links | `SaveDishLinksAsync(date, savedDishIds)` |
+| GET guests (housemate sessions only) | `GetGuestsAsync()` (stale-while-revalidate, `OnGuestsUpdated` event) |
+| POST/PUT/DELETE guests, POST reorder | `CreateGuestAsync`, `UpdateGuestAsync`, `ReorderGuestsAsync`, `DeleteGuestAsync` (online only; each refreshes the guest cache) |
+| POST/DELETE day guest, PUT guest chef | `AddGuestToDayAsync`, `RemoveGuestFromDayAsync`, `SaveGuestChefStatusAsync` (online only; refetch the day plan, drop the calendar month) |
 | PUT chef status | `SaveChefStatusAsync(date, housemateId, isChef)` |
 | PUT comment | `SaveCommentAsync(date, housemateId, text)` |
 | DELETE comment | `DeleteCommentAsync(date, housemateId)` |

@@ -33,6 +33,15 @@ public interface ICacheStore
     /// <summary>Deletes a cached saved dishes entry.</summary>
     Task DeleteSavedDishesAsync(string householdId);
 
+    /// <summary>Gets a cached guest list entry, or null if not found or unavailable.</summary>
+    Task<CachedGuests?> GetGuestsAsync(string householdId);
+
+    /// <summary>Stores a guest list entry for the household.</summary>
+    Task PutGuestsAsync(string householdId, string responseJson);
+
+    /// <summary>Deletes a cached guest list entry.</summary>
+    Task DeleteGuestsAsync(string householdId);
+
     /// <summary>Clears all cache and mutation queue entries for the given household.</summary>
     Task ClearAllAsync(string householdId);
 }

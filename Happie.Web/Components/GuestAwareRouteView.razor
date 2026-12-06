@@ -1,0 +1,32 @@
+@inject ActiveHousemateService ActiveHousemateService
+@inject NavigationManager NavigationManager
+
+@* Renders the routed page, except that a guest session only gets pages that declare [AllowGuests]. *@
+@if (!_isRedirecting)
+{
+    <RouteView RouteData="@RouteData" DefaultLayout="@DefaultLayout" />
+}
+
+@code {
+    private bool _isRedirecting;
+
+    /// <summary>The route data of the page that the router found.</summary>
+    [Parameter, EditorRequired]
+    public RouteData RouteData { get; set; } = default!;
+
+    /// <summary>The layout used for pages that do not declare their own.</summary>
+    [Parameter]
+    public Type? DefaultLayout { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _isRedirecting = ActiveHousemateService.IsGuest && !Attribute.IsDefined(RouteData.PageType, typeof(AllowGuestsAttribute));
+
+        // Not rendering the page avoids a flash of the page and its API calls before the redirect.
+        if (_isRedirecting)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+            NavigationManager.NavigateTo($"/day/{today}", replace: true);
+        }
+    }
+}

@@ -1,17 +1,18 @@
 // IndexedDB cache module for Happie PWA.
-// Database: happie-cache, version 2.
-// Object stores: dayPlanCache, calendarCache, mutationQueue, savedDishCache.
+// Database: happie-cache, version 3.
+// Object stores: dayPlanCache, calendarCache, mutationQueue, savedDishCache, guestCache.
 
 (function () {
     "use strict";
 
     const DB_NAME = "happie-cache";
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;
 
     const STORE_DAY_PLAN = "dayPlanCache";
     const STORE_CALENDAR = "calendarCache";
     const STORE_MUTATION = "mutationQueue";
     const STORE_SAVED_DISHES = "savedDishCache";
+    const STORE_GUESTS = "guestCache";
 
     let _db = null;
 
@@ -44,6 +45,11 @@
                 if (!db.objectStoreNames.contains(STORE_SAVED_DISHES)) {
                     var savedDishStore = db.createObjectStore(STORE_SAVED_DISHES, { keyPath: "key" });
                     savedDishStore.createIndex("byHousehold", "householdId", { unique: false });
+                }
+
+                if (!db.objectStoreNames.contains(STORE_GUESTS)) {
+                    var guestStore = db.createObjectStore(STORE_GUESTS, { keyPath: "key" });
+                    guestStore.createIndex("byHousehold", "householdId", { unique: false });
                 }
             };
 
@@ -434,10 +440,57 @@
         });
     }
 
+    // Returns the cached guest list entry or null.
+    function getGuests(householdId) {
+        var key = householdId;
+        return new Promise(function (resolve, reject) {
+            var tx = _db.transaction(STORE_GUESTS, "readonly");
+            var store = tx.objectStore(STORE_GUESTS);
+            var request = store.get(key);
+
+            request.onsuccess = function () {
+                resolve(request.result || null);
+            };
+
+            request.onerror = function () {
+                reject(request.error);
+            };
+        });
+    }
+
+    // Stores or overwrites a guest list entry.
+    function putGuests(householdId, responseJson, timestamp) {
+        var key = householdId;
+        return new Promise(function (resolve, reject) {
+            var tx = _db.transaction(STORE_GUESTS, "readwrite");
+            var store = tx.objectStore(STORE_GUESTS);
+            store.put({
+                key: key,
+                householdId: householdId,
+                responseJson: responseJson,
+                timestamp: timestamp
+            });
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+        });
+    }
+
+    // Deletes a guest list entry by key.
+    function deleteGuests(householdId) {
+        var key = householdId;
+        return new Promise(function (resolve, reject) {
+            var tx = _db.transaction(STORE_GUESTS, "readwrite");
+            var store = tx.objectStore(STORE_GUESTS);
+            store.delete(key);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+        });
+    }
+
     // Deletes all entries across all stores for the given householdId.
     function clearAll(householdId) {
         return new Promise(function (resolve, reject) {
-            var tx = _db.transaction([STORE_DAY_PLAN, STORE_CALENDAR, STORE_MUTATION, STORE_SAVED_DISHES], "readwrite");
+            var tx = _db.transaction([STORE_DAY_PLAN, STORE_CALENDAR, STORE_MUTATION, STORE_SAVED_DISHES, STORE_GUESTS], "readwrite");
 
             // Clear dayPlanCache entries.
             var dayPlanStore = tx.objectStore(STORE_DAY_PLAN);
@@ -487,6 +540,18 @@
                 }
             };
 
+            // Clear guestCache entries.
+            var guestStore = tx.objectStore(STORE_GUESTS);
+            var guestIndex = guestStore.index("byHousehold");
+            var guestRequest = guestIndex.openCursor(IDBKeyRange.only(householdId));
+            guestRequest.onsuccess = function (e) {
+                var cursor = e.target.result;
+                if (cursor) {
+                    cursor.delete();
+                    cursor.continue();
+                }
+            };
+
             tx.oncomplete = function () { resolve(); };
             tx.onerror = function () { reject(tx.error); };
         });
@@ -521,6 +586,9 @@
         getSavedDishes: getSavedDishes,
         putSavedDishes: putSavedDishes,
         deleteSavedDishes: deleteSavedDishes,
+        getGuests: getGuests,
+        putGuests: putGuests,
+        deleteGuests: deleteGuests,
         enqueueMutation: enqueueMutation,
         dequeueMutation: dequeueMutation,
         peekAllMutations: peekAllMutations,

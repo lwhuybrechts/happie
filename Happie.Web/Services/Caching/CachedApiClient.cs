@@ -24,6 +24,7 @@ public class CachedApiClient : ICachedApiClient
     public event Action<DayPlanResponse>? OnDayPlanUpdated;
     public event Action<DateOnly, CalendarResponse>? OnCalendarUpdated;
     public event Action<IReadOnlyList<SavedDishDto>>? OnSavedDishesUpdated;
+    public event Action<IReadOnlyList<GuestDto>>? OnGuestsUpdated;
 
     public bool IsColdCacheFetch { get; private set; }
     public bool HasLoadError { get; private set; }
@@ -383,6 +384,250 @@ public class CachedApiClient : ICachedApiClient
         return true;
     }
 
+    public async Task<GuestsFetchResult> GetGuestsAsync()
+    {
+        var householdId = await GetHouseholdIdAsync();
+        if (householdId is null)
+        {
+            await RedirectToLoginAsync();
+            return new GuestsFetchResult(null, false, false);
+        }
+
+        var cached = await _cacheStore.GetGuestsAsync(householdId);
+
+        if (cached is not null)
+        {
+            // Stale-while-revalidate: return cached immediately, background refresh if online.
+            var cachedGuests = JsonSerializer.Deserialize<IReadOnlyList<GuestDto>>(cached.ResponseJson);
+
+            if (_connectivityService.IsOnline)
+                _ = BackgroundRefreshGuestsAsync(householdId, cached.ResponseJson);
+
+            return new GuestsFetchResult(cachedGuests, false, false);
+        }
+
+        // Cold cache path.
+        if (!_connectivityService.IsOnline)
+            return new GuestsFetchResult(null, true, false);
+
+        var guests = await FetchAndCacheGuestsAsync(householdId);
+        if (guests is null)
+            return new GuestsFetchResult(null, false, true);
+
+        return new GuestsFetchResult(guests, false, false);
+    }
+
+    public async Task RefreshGuestsCacheAsync()
+    {
+        var householdId = await GetHouseholdIdAsync();
+        if (householdId is null)
+            return;
+
+        try
+        {
+            var response = await _httpClient.GetAsync("guests");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                // Refetch failed: delete the cache entry so next access triggers a fresh fetch.
+                await _cacheStore.DeleteGuestsAsync(householdId);
+                return;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            await _cacheStore.PutGuestsAsync(householdId, json);
+
+            var guests = JsonSerializer.Deserialize<IReadOnlyList<GuestDto>>(json);
+            if (guests is not null)
+                OnGuestsUpdated?.Invoke(guests);
+        }
+        catch
+        {
+            // Network error: delete cache entry so next access triggers fresh fetch.
+            await _cacheStore.DeleteGuestsAsync(householdId);
+        }
+    }
+
+    public async Task<GuestMutationResult> CreateGuestAsync(string name, string? password)
+    {
+        return await SendGuestMutationAsync(() => _httpClient.PostAsJsonAsync("guests", new AddGuestRequest(name, password)));
+    }
+
+    public async Task<GuestMutationResult> UpdateGuestAsync(Guid guestId, string? name, string? color)
+    {
+        return await SendGuestMutationAsync(() => _httpClient.PutAsJsonAsync($"guests/{guestId}", new UpdateGuestRequest(name, color)));
+    }
+
+    public async Task<bool> ReorderGuestsAsync(IReadOnlyList<Guid> orderedIds)
+    {
+        return await SendGuestListMutationAsync(() => _httpClient.PostAsJsonAsync("guests/reorder", new ReorderGuestsRequest(orderedIds.ToList())));
+    }
+
+    public async Task<bool> DeleteGuestAsync(Guid guestId)
+    {
+        return await SendGuestListMutationAsync(() => _httpClient.DeleteAsync($"guests/{guestId}"));
+    }
+
+    public async Task<bool> AddGuestToDayAsync(string date, Guid guestId)
+    {
+        return await SendDayGuestMutationAsync(date, () => _httpClient.PostAsJsonAsync($"days/{date}/guests", new AddDayGuestRequest(guestId)));
+    }
+
+    public async Task<bool> RemoveGuestFromDayAsync(string date, Guid guestId)
+    {
+        return await SendDayGuestMutationAsync(date, () => _httpClient.DeleteAsync($"days/{date}/guests/{guestId}"));
+    }
+
+    public async Task<bool> SaveGuestChefStatusAsync(string date, Guid guestId, bool isChef)
+    {
+        return await SendDayGuestMutationAsync(date, () => _httpClient.PutAsJsonAsync($"days/{date}/guests/{guestId}/chef", new UpdateGuestChefRequest(isChef)));
+    }
+
+    private async Task<GuestMutationResult> SendGuestMutationAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        var householdId = await GetHouseholdIdAsync();
+        if (householdId is null || !_connectivityService.IsOnline)
+            return new GuestMutationResult(false, null, null, null);
+
+        try
+        {
+            var response = await send();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await ReadApiErrorAsync(response);
+                return new GuestMutationResult(false, null, error?.Code, error?.Error);
+            }
+
+            var guest = await response.Content.ReadFromJsonAsync<GuestDto>();
+            await RefreshGuestsCacheAsync();
+            return new GuestMutationResult(true, guest, null, null);
+        }
+        catch
+        {
+            return new GuestMutationResult(false, null, null, null);
+        }
+    }
+
+    private async Task<bool> SendGuestListMutationAsync(Func<Task<HttpResponseMessage>> send)
+    {
+        var householdId = await GetHouseholdIdAsync();
+        if (householdId is null || !_connectivityService.IsOnline)
+            return false;
+
+        try
+        {
+            var response = await send();
+            if (!response.IsSuccessStatusCode)
+                return false;
+
+            await RefreshGuestsCacheAsync();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private async Task<bool> SendDayGuestMutationAsync(string date, Func<Task<HttpResponseMessage>> send)
+    {
+        var householdId = await GetHouseholdIdAsync();
+        if (householdId is null || !_connectivityService.IsOnline)
+            return false;
+
+        try
+        {
+            var response = await send();
+            if (!response.IsSuccessStatusCode)
+                return false;
+
+            // The cached day plan and the calendar month no longer match the server, so refetch the day plan and drop the month.
+            await FetchAndCacheDayPlanAsync(householdId, date);
+            var month = DateOnly.ParseExact(date, "yyyy-MM-dd").ToString("yyyy-MM");
+            await _cacheStore.DeleteCalendarAsync(householdId, month);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static async Task<ApiErrorResponse?> ReadApiErrorAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            return await response.Content.ReadFromJsonAsync<ApiErrorResponse>();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task<IReadOnlyList<GuestDto>?> FetchAndCacheGuestsAsync(string householdId)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync("guests");
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await ClearSessionAndRedirectAsync(householdId);
+                return null;
+            }
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var json = await response.Content.ReadAsStringAsync();
+            await _cacheStore.PutGuestsAsync(householdId, json);
+            return JsonSerializer.Deserialize<IReadOnlyList<GuestDto>>(json);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private async Task BackgroundRefreshGuestsAsync(string householdId, string previousJson)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync("guests");
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await ClearSessionAndRedirectAsync(householdId);
+                return;
+            }
+
+            if (!response.IsSuccessStatusCode)
+                return;
+
+            var freshJson = await response.Content.ReadAsStringAsync();
+
+            if (freshJson == previousJson)
+            {
+                // Identical data: just update the timestamp.
+                await _cacheStore.PutGuestsAsync(householdId, previousJson);
+                return;
+            }
+
+            // Data changed: update cache and notify subscribers.
+            await _cacheStore.PutGuestsAsync(householdId, freshJson);
+
+            var freshGuests = JsonSerializer.Deserialize<IReadOnlyList<GuestDto>>(freshJson);
+            if (freshGuests is not null)
+                OnGuestsUpdated?.Invoke(freshGuests);
+        }
+        catch
+        {
+            // Network error or unexpected failure: retain the cached data silently.
+        }
+    }
+
     private async Task<DayPlanResponse?> FetchAndCacheDayPlanAsync(string householdId, string date)
     {
         try
@@ -599,6 +844,10 @@ public class CachedApiClient : ICachedApiClient
     {
         try
         {
+            // Guest sessions cannot access saved dishes.
+            if (await IsGuestSessionAsync())
+                return;
+
             // Only pre-populate if no cache entry exists yet.
             var existing = await _cacheStore.GetSavedDishesAsync(householdId);
             if (existing is not null)
@@ -793,6 +1042,12 @@ public class CachedApiClient : ICachedApiClient
     {
         var value = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", "activeHousemateId");
         return Guid.TryParse(value, out var parsed) ? parsed : null;
+    }
+
+    private async Task<bool> IsGuestSessionAsync()
+    {
+        var role = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", ActiveHousemateService.RoleStorageKey);
+        return role == ActiveHousemateService.GuestRole;
     }
 
     private async Task<string?> GetHouseholdIdAsync()
