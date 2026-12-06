@@ -221,6 +221,48 @@ public class SyncServiceTests
         Assert.Equal("Sync_FailureMessage", _syncToastState.VisibleToasts[0].Message);
     }
 
+    [Fact]
+    public async Task ReplayMutationAsync_RejectedGuestAdd_RemovesGuestFromCachedDayPlan()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var date = new DateOnly(2025, 1, 15);
+        var sut = CreateSutWithStatusCode(HttpStatusCode.Forbidden);
+        var mutation = CreateGuestMutation("POST", $"days/2025-01-15/guests", date, JsonSerializer.Serialize(new AddDayGuestRequest(guestId)));
+        SetupDequeueReturnsOnce(mutation);
+        SetupCacheWithGuestAttendance(date, guestId, false);
+        var storedJson = SetupCaptureDayPlanPut();
+        await sut.InitializeAsync();
+
+        // Act.
+        _connectivityChangedHandler?.Invoke(true);
+        await _fakeDelayService.TriggerTimerAsync();
+
+        // Assert.
+        Assert.Empty(JsonSerializer.Deserialize<DayPlanResponse>(storedJson.Value!)!.GuestAttendance!);
+    }
+
+    [Fact]
+    public async Task ReplayMutationAsync_RejectedGuestChef_RevertsChefStatusInCachedDayPlan()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var date = new DateOnly(2025, 1, 15);
+        var sut = CreateSutWithStatusCode(HttpStatusCode.Forbidden);
+        var mutation = CreateGuestMutation("PUT", $"days/2025-01-15/guests/{guestId}/chef", date, JsonSerializer.Serialize(new UpdateGuestChefRequest(true)));
+        SetupDequeueReturnsOnce(mutation);
+        SetupCacheWithGuestAttendance(date, guestId, true);
+        var storedJson = SetupCaptureDayPlanPut();
+        await sut.InitializeAsync();
+
+        // Act.
+        _connectivityChangedHandler?.Invoke(true);
+        await _fakeDelayService.TriggerTimerAsync();
+
+        // Assert.
+        Assert.False(JsonSerializer.Deserialize<DayPlanResponse>(storedJson.Value!)!.GuestAttendance!.Single().IsChef);
+    }
+
     private void SetupLocalStorageGetItem(string key, string? value)
     {
         _jsRuntimeMock
@@ -228,6 +270,34 @@ public class SyncServiceTests
                 "localStorage.getItem",
                 It.Is<object[]>(x => x.Length == 1 && x[0].ToString() == key)))
             .ReturnsAsync(value);
+    }
+
+    private void SetupCacheWithGuestAttendance(DateOnly date, Guid guestId, bool isChef)
+    {
+        var dayPlan = new DayPlanResponse(
+            date,
+            null,
+            new List<AttendanceDto>(),
+            new List<CommentDto>(),
+            new List<HistoryEntryDto>(),
+            new List<AttendanceDto> { new(guestId, "Guest", "#00FF00", AttendanceStatus.EatingIn, isChef) });
+
+        var json = JsonSerializer.Serialize(dayPlan);
+
+        _cacheStoreMock
+            .Setup(x => x.GetDayPlanAsync(HouseholdId, date.ToString("yyyy-MM-dd")))
+            .ReturnsAsync(new CachedDayPlan(date.ToString("yyyy-MM-dd"), json, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+    }
+
+    private StoredValue SetupCaptureDayPlanPut()
+    {
+        var stored = new StoredValue();
+        _cacheStoreMock
+            .Setup(x => x.PutDayPlanAsync(HouseholdId, It.IsAny<string>(), It.IsAny<string>()))
+            .Callback<string, string, string>((_, _, json) => stored.Value = json)
+            .Returns(Task.CompletedTask);
+
+        return stored;
     }
 
     private void SetupDequeueReturnsOnce(QueuedMutation mutation)
@@ -262,6 +332,39 @@ public class SyncServiceTests
             .ReturnsAsync(cachedDayPlan);
     }
 
+    private SyncService CreateSutWithStatusCode(HttpStatusCode statusCode)
+    {
+        var httpClient = new HttpClient(new FakeHttpMessageHandler(statusCode))
+        {
+            BaseAddress = new Uri("http://localhost/api/")
+        };
+
+        return new SyncService(
+            _mutationQueueMock.Object,
+            _cacheStoreMock.Object,
+            _connectivityServiceMock.Object,
+            _loadingIndicatorState,
+            _syncToastState,
+            httpClient,
+            _fakeDelayService,
+            _localizerMock.Object,
+            _jsRuntimeMock.Object);
+    }
+
+    private static QueuedMutation CreateGuestMutation(string method, string url, DateOnly date, string body)
+    {
+        return new QueuedMutation(
+            1,
+            HouseholdId,
+            method,
+            url,
+            new Dictionary<string, string> { { "Authorization", "Bearer test-token" } },
+            body,
+            DateTimeOffset.UtcNow,
+            date,
+            "attendance");
+    }
+
     private static QueuedMutation CreateMutation()
     {
         return new QueuedMutation(
@@ -288,6 +391,11 @@ public class SyncServiceTests
             DateTimeOffset.UtcNow,
             date,
             "attendance");
+    }
+
+    private sealed class StoredValue
+    {
+        public string? Value { get; set; }
     }
 
     private sealed class FakeHttpMessageHandler : HttpMessageHandler

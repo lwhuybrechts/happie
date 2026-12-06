@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using ExpectedObjects;
 using Happie.Shared.Contracts;
+using Happie.Shared.Domain;
 using Happie.Web.Services;
 using Happie.Web.Services.Caching;
 using Happie.Web.Tests.Helpers;
@@ -244,17 +246,67 @@ public class CachedApiClientGuestsTests
     }
 
     [Fact]
-    public async Task AddGuestToDayAsync_Offline_ReturnsFalseWithoutRequest()
+    public async Task AddGuestToDayAsync_Offline_QueuesMutationAndAddsGuestToCachedDayPlan()
     {
         // Arrange.
+        var guest = CreateGuests()[0];
         SetupConnectivityOffline();
+        SetupGuestCacheReturns(new List<GuestDto> { guest });
+        SetupDayPlanCacheReturns(new List<AttendanceDto>());
+        var storedDayPlan = SetupCaptureDayPlanPut();
 
         // Act.
-        var result = await _sut.AddGuestToDayAsync(Date, Guid.NewGuid());
+        var result = await _sut.AddGuestToDayAsync(Date, guest.Id);
 
         // Assert.
-        Assert.False(result);
+        Assert.True(result);
+        _mutationQueueMock.Verify(x => x.EnqueueAsync(HouseholdId, It.Is<QueuedMutation>(y =>
+            y.Method == "POST" && y.Url == $"days/{Date}/guests" && y.MutationType == "attendance")), Times.Once);
+        new AttendanceDto(guest.Id, guest.Name, guest.Color, AttendanceStatus.EatingIn, false)
+            .ToExpectedObject()
+            .ShouldEqual(JsonSerializer.Deserialize<DayPlanResponse>(storedDayPlan.Value!)!.GuestAttendance!.Single());
         _mockHttp.VerifyNoOutstandingRequest();
+    }
+
+    [Fact]
+    public async Task RemoveGuestFromDayAsync_Offline_QueuesMutationAndRemovesGuestAndCommentFromCachedDayPlan()
+    {
+        // Arrange.
+        var guest = CreateGuests()[0];
+        SetupConnectivityOffline();
+        SetupDayPlanCacheReturns(
+            new List<AttendanceDto> { new(guest.Id, guest.Name, guest.Color, AttendanceStatus.EatingIn, false) },
+            new List<CommentDto> { new(guest.Id, guest.Name, guest.Color, "Hi", DateTimeOffset.UtcNow) });
+        var storedDayPlan = SetupCaptureDayPlanPut();
+
+        // Act.
+        var result = await _sut.RemoveGuestFromDayAsync(Date, guest.Id);
+
+        // Assert.
+        Assert.True(result);
+        _mutationQueueMock.Verify(x => x.EnqueueAsync(HouseholdId, It.Is<QueuedMutation>(y =>
+            y.Method == "DELETE" && y.Url == $"days/{Date}/guests/{guest.Id}" && y.Body == null)), Times.Once);
+        var stored = JsonSerializer.Deserialize<DayPlanResponse>(storedDayPlan.Value!)!;
+        Assert.Equal(0, stored.GuestAttendance!.Count + stored.Comments.Count);
+    }
+
+    [Fact]
+    public async Task SaveGuestChefStatusAsync_Offline_QueuesMutationAndSetsChefInCachedDayPlan()
+    {
+        // Arrange.
+        var guest = CreateGuests()[0];
+        SetupConnectivityOffline();
+        SetupDayPlanCacheReturns(new List<AttendanceDto> { new(guest.Id, guest.Name, guest.Color, AttendanceStatus.EatingIn, false) });
+        var storedDayPlan = SetupCaptureDayPlanPut();
+
+        // Act.
+        var result = await _sut.SaveGuestChefStatusAsync(Date, guest.Id, true);
+
+        // Assert.
+        Assert.True(result);
+        _mutationQueueMock.Verify(x => x.EnqueueAsync(HouseholdId, It.Is<QueuedMutation>(y =>
+            y.Method == "PUT" && y.Url == $"days/{Date}/guests/{guest.Id}/chef" && y.Body == """{"isChef":true}""")), Times.Once);
+        Assert.True(JsonSerializer.Deserialize<DayPlanResponse>(storedDayPlan.Value!)!.GuestAttendance!.Single().IsChef);
     }
 
     [Fact]
@@ -312,6 +364,32 @@ public class CachedApiClientGuestsTests
             .ReturnsAsync(new CachedGuests(JsonSerializer.Serialize(guests), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
     }
 
+    private void SetupDayPlanCacheReturns(List<AttendanceDto> guestAttendance, List<CommentDto>? comments = null)
+    {
+        var dayPlan = new DayPlanResponse(
+            DateOnly.Parse(Date),
+            null,
+            new List<AttendanceDto>(),
+            comments ?? new List<CommentDto>(),
+            new List<HistoryEntryDto>(),
+            guestAttendance);
+
+        _cacheStoreMock
+            .Setup(x => x.GetDayPlanAsync(HouseholdId, Date))
+            .ReturnsAsync(new CachedDayPlan(Date, JsonSerializer.Serialize(dayPlan), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+    }
+
+    private StoredValue SetupCaptureDayPlanPut()
+    {
+        var stored = new StoredValue();
+        _cacheStoreMock
+            .Setup(x => x.PutDayPlanAsync(HouseholdId, Date, It.IsAny<string>()))
+            .Callback<string, string, string>((_, _, json) => stored.Value = json)
+            .Returns(Task.CompletedTask);
+
+        return stored;
+    }
+
     private void SetupGetGuests(List<GuestDto> guests)
     {
         _mockHttp
@@ -325,6 +403,11 @@ public class CachedApiClientGuestsTests
         _mockHttp
             .When(HttpMethod.Get, $"http://localhost/api/days/{Date}")
             .Respond("application/json", JsonSerializer.Serialize(dayPlan));
+    }
+
+    private sealed class StoredValue
+    {
+        public string? Value { get; set; }
     }
 
     private static List<GuestDto> CreateGuests() =>

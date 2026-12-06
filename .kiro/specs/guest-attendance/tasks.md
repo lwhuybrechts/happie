@@ -67,20 +67,20 @@ This plan implements guest attendance per the design: guests as person records w
   - [x] 8.2 Extend `NudgeModal` recipients to active persons (housemates and guests, minus sender), and allow guest sessions to send and receive nudges via the existing person-keyed push subscription flow. _Requirements: 5.4, 5.5, 5.6_
   - [x] 8.3 Integration tests: nudge from a guest to a housemate and from a housemate to a guest; recipient set equals attending persons minus sender. _Requirements: 5.4, 5.5, 5.6_
 
-- [ ] 9. Statistics (checkpoint)
+- [x] 9. Statistics (checkpoint)
 
   - [x] 9.1 Update `DishStatisticsHandler` and `HousemateStatisticsHandler` person filters to include non-deleted guests, and add range-visibility: a guest appears in a range only with at least one attendance record inside it; deleted guests never appear. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
-  - [ ] 9.2 FsCheck property tests P11 (aggregation parity) and P12 (range visibility and deleted exclusion) with 100+ iterations. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
+  - [x] 9.2 FsCheck property tests P11 (aggregation parity) and P12 (range visibility and deleted exclusion) with 100+ iterations. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 10. Remaining property-based and regression tests (checkpoint)
+- [x] 10. Remaining property-based and regression tests (checkpoint)
 
-  - [ ] 10.1 FsCheck property tests P6 (password policy: 11/12 length boundary, uniqueness against households and guests, all-alphabetic acceptance), P7 (color uniqueness under generated mutation sequences), P8 (hard/soft delete branching and active-list exclusion), P10 (nudge recipient set), P3 (chef toggle authorization and state), P4 (guest access policy completeness: accepted iff the function method declares the `AllowGuests` policy per `FunctionAuthorizationMetadataResolver`, rejected otherwise), P5 (past-date guard). _Requirements: 1.4, 1.7, 2.2, 2.3, 2.4, 3.2, 3.3, 3.4, 4.1, 4.3, 4.7, 4.12, 5.4, 5.5, 5.6_
-  - [ ] 10.2 Run the full test suite (unit, bUnit, integration, FsCheck) and fix regressions; verify existing housemate flows are unchanged. _Requirements: 2.3, 2.4, 3.6, 4.7, 5.1_
+  - [x] 10.1 FsCheck property tests P6 (password policy: 11/12 length boundary, uniqueness against households and guests, all-alphabetic acceptance), P7 (color uniqueness under generated mutation sequences), P8 (hard/soft delete branching and active-list exclusion), P10 (nudge recipient set), P3 (chef toggle authorization and state), P4 (guest access policy completeness: accepted iff the function method declares the `AllowGuests` policy per `FunctionAuthorizationMetadataResolver`, rejected otherwise), P5 (past-date guard). _Requirements: 1.4, 1.7, 2.2, 2.3, 2.4, 3.2, 3.3, 3.4, 4.1, 4.3, 4.7, 4.12, 5.4, 5.5, 5.6_
+  - [x] 10.2 Run the full test suite (unit, bUnit, integration, FsCheck) and fix regressions; verify existing housemate flows are unchanged. _Requirements: 2.3, 2.4, 3.6, 4.7, 5.1_
 
-- [ ] 11. Localization and polish (checkpoint)
+- [x] 11. Localization and polish (checkpoint)
 
-  - [ ] 11.1 Add Dutch and English resx strings for all new guest UI (modal, section, buttons, validation messages) and keep the browser tab title `Happie` everywhere. _Requirements: 1.1, 1.2, 2.1_
-  - [ ] 11.2 Update the offline cache behavior for the new guest endpoints where applicable (queueing guest add/remove like other mutations). _Requirements: 1.6_
+  - [x] 11.1 Add Dutch and English resx strings for all new guest UI (modal, section, buttons, validation messages) and keep the browser tab title `Happie` everywhere. _Requirements: 1.1, 1.2, 2.1_
+  - [x] 11.2 Update the offline cache behavior for the new guest endpoints where applicable (queueing guest add/remove like other mutations). _Requirements: 1.6_
 
 ## Task Dependency Graph
 

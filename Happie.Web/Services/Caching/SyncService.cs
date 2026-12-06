@@ -242,6 +242,7 @@ public class SyncService : ISyncService
     {
         return mutation.MutationType switch
         {
+            "attendance" when IsGuestDayMutation(mutation) => RollbackGuestAttendance(dayPlan, mutation),
             "attendance" => RollbackAttendance(dayPlan, mutation),
             "dish" => RollbackDish(dayPlan, mutation),
             "comment" => RollbackComment(dayPlan, mutation),
@@ -265,6 +266,55 @@ public class SyncService : ISyncService
             .ToList();
 
         return dayPlan with { Attendance = updatedAttendance };
+    }
+
+    private static bool IsGuestDayMutation(QueuedMutation mutation)
+    {
+        // Guest day URLs: days/{date}/guests, days/{date}/guests/{guestId}, days/{date}/guests/{guestId}/chef.
+        var segments = mutation.Url.Split('/');
+        return segments.Length >= 3 && segments[2] == "guests";
+    }
+
+    private static DayPlanResponse? RollbackGuestAttendance(DayPlanResponse dayPlan, QueuedMutation mutation)
+    {
+        var guestAttendance = dayPlan.GuestAttendance;
+        if (guestAttendance is null)
+            return null;
+
+        var segments = mutation.Url.Split('/');
+
+        if (mutation.Method == "POST")
+        {
+            // The add was optimistically applied: take the guest out again.
+            if (mutation.Body is null)
+                return null;
+
+            var addRequest = JsonSerializer.Deserialize<AddDayGuestRequest>(mutation.Body);
+            if (addRequest is null)
+                return null;
+
+            return dayPlan with { GuestAttendance = guestAttendance.Where(x => x.HousemateId != addRequest.GuestId).ToList() };
+        }
+
+        if (mutation.Method == "DELETE")
+        {
+            // The removal was optimistically applied. We cannot restore the guest, so the next background refresh restores the correct state.
+            return dayPlan;
+        }
+
+        // PUT chef: revert to the opposite of the status that was optimistically applied.
+        if (segments.Length < 5 || !Guid.TryParse(segments[3], out var guestId) || mutation.Body is null)
+            return null;
+
+        var chefRequest = JsonSerializer.Deserialize<UpdateGuestChefRequest>(mutation.Body);
+        if (chefRequest is null)
+            return null;
+
+        var updatedGuestAttendance = guestAttendance
+            .Select(x => x.HousemateId == guestId ? x with { IsChef = !chefRequest.IsChef } : x)
+            .ToList();
+
+        return dayPlan with { GuestAttendance = updatedGuestAttendance };
     }
 
     private static DayPlanResponse? RollbackDish(DayPlanResponse dayPlan, QueuedMutation mutation)

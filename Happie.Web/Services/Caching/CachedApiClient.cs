@@ -470,17 +470,36 @@ public class CachedApiClient : ICachedApiClient
 
     public async Task<bool> AddGuestToDayAsync(string date, Guid guestId)
     {
-        return await SendDayGuestMutationAsync(date, () => _httpClient.PostAsJsonAsync($"days/{date}/guests", new AddDayGuestRequest(guestId)));
+        var request = new AddDayGuestRequest(guestId);
+
+        return await SendDayGuestMutationAsync(
+            date,
+            HttpMethod.Post,
+            $"days/{date}/guests",
+            request,
+            householdId => ApplyGuestAddOptimisticUpdate(householdId, date, guestId));
     }
 
     public async Task<bool> RemoveGuestFromDayAsync(string date, Guid guestId)
     {
-        return await SendDayGuestMutationAsync(date, () => _httpClient.DeleteAsync($"days/{date}/guests/{guestId}"));
+        return await SendDayGuestMutationAsync(
+            date,
+            HttpMethod.Delete,
+            $"days/{date}/guests/{guestId}",
+            null,
+            householdId => ApplyGuestRemoveOptimisticUpdate(householdId, date, guestId));
     }
 
     public async Task<bool> SaveGuestChefStatusAsync(string date, Guid guestId, bool isChef)
     {
-        return await SendDayGuestMutationAsync(date, () => _httpClient.PutAsJsonAsync($"days/{date}/guests/{guestId}/chef", new UpdateGuestChefRequest(isChef)));
+        var request = new UpdateGuestChefRequest(isChef);
+
+        return await SendDayGuestMutationAsync(
+            date,
+            HttpMethod.Put,
+            $"days/{date}/guests/{guestId}/chef",
+            request,
+            householdId => ApplyGuestChefOptimisticUpdate(householdId, date, guestId, isChef));
     }
 
     private async Task<GuestMutationResult> SendGuestMutationAsync(Func<Task<HttpResponseMessage>> send)
@@ -530,15 +549,28 @@ public class CachedApiClient : ICachedApiClient
         }
     }
 
-    private async Task<bool> SendDayGuestMutationAsync(string date, Func<Task<HttpResponseMessage>> send)
+    private async Task<bool> SendDayGuestMutationAsync(string date, HttpMethod method, string url, object? request, Func<string, Task> applyOptimisticUpdate)
     {
         var householdId = await GetHouseholdIdAsync();
-        if (householdId is null || !_connectivityService.IsOnline)
+        if (householdId is null)
             return false;
+
+        if (!_connectivityService.IsOnline)
+        {
+            // Offline: enqueue mutation and apply optimistic update, like the other day plan mutations.
+            var body = request is null ? null : JsonSerializer.Serialize(request, request.GetType());
+            await EnqueueMutationAsync(householdId, method.Method, url, body, date, "attendance");
+            await applyOptimisticUpdate(householdId);
+            return true;
+        }
 
         try
         {
-            var response = await send();
+            using var message = new HttpRequestMessage(method, url);
+            if (request is not null)
+                message.Content = JsonContent.Create(request, request.GetType());
+
+            var response = await _httpClient.SendAsync(message);
             if (!response.IsSuccessStatusCode)
                 return false;
 
@@ -923,6 +955,117 @@ public class CachedApiClient : ICachedApiClient
         var updatedCalendar = calendar with { Days = updatedDays };
         var updatedJson = JsonSerializer.Serialize(updatedCalendar);
         await _cacheStore.PutCalendarAsync(householdId, month, updatedJson, month);
+    }
+
+    private async Task ApplyGuestAddOptimisticUpdate(string householdId, string date, Guid guestId)
+    {
+        var dayPlan = await GetCachedDayPlanAsync(householdId, date);
+        if (dayPlan is null)
+            return;
+
+        var guestAttendance = dayPlan.GuestAttendance ?? new List<AttendanceDto>();
+        if (guestAttendance.Any(x => x.HousemateId == guestId))
+            return;
+
+        var guest = await FindGuestProfileAsync(householdId, guestId);
+        if (guest is null)
+            return;
+
+        var updatedGuestAttendance = guestAttendance
+            .Append(new AttendanceDto(guestId, guest.Name, guest.Color, AttendanceStatus.EatingIn, false))
+            .ToList();
+
+        await SaveDayPlanUpdateAsync(householdId, date, dayPlan with { GuestAttendance = updatedGuestAttendance });
+        await UpdateCalendarColorAsync(householdId, date, guest.Color, true);
+    }
+
+    private async Task ApplyGuestRemoveOptimisticUpdate(string householdId, string date, Guid guestId)
+    {
+        var dayPlan = await GetCachedDayPlanAsync(householdId, date);
+        if (dayPlan is null)
+            return;
+
+        var guestAttendance = dayPlan.GuestAttendance ?? new List<AttendanceDto>();
+        var removed = guestAttendance.FirstOrDefault(x => x.HousemateId == guestId);
+
+        // Removing a guest from the day also removes the guest's comment, like the server does.
+        var updatedDayPlan = dayPlan with
+        {
+            GuestAttendance = guestAttendance.Where(x => x.HousemateId != guestId).ToList(),
+            Comments = dayPlan.Comments.Where(x => x.HousemateId != guestId).ToList()
+        };
+
+        await SaveDayPlanUpdateAsync(householdId, date, updatedDayPlan);
+
+        if (removed is not null)
+            await UpdateCalendarColorAsync(householdId, date, removed.Color, false);
+    }
+
+    private async Task ApplyGuestChefOptimisticUpdate(string householdId, string date, Guid guestId, bool isChef)
+    {
+        var dayPlan = await GetCachedDayPlanAsync(householdId, date);
+        if (dayPlan?.GuestAttendance is null)
+            return;
+
+        var updatedGuestAttendance = dayPlan.GuestAttendance
+            .Select(x => x.HousemateId == guestId ? x with { IsChef = isChef } : x)
+            .ToList();
+
+        await SaveDayPlanUpdateAsync(householdId, date, dayPlan with { GuestAttendance = updatedGuestAttendance });
+    }
+
+    private async Task UpdateCalendarColorAsync(string householdId, string date, string color, bool isEatingIn)
+    {
+        var parsedDate = DateOnly.ParseExact(date, "yyyy-MM-dd");
+        var month = parsedDate.ToString("yyyy-MM");
+
+        var cached = await _cacheStore.GetCalendarAsync(householdId, month);
+        if (cached is null)
+            return;
+
+        var calendar = JsonSerializer.Deserialize<CalendarResponse>(cached.ResponseJson);
+        if (calendar is null)
+            return;
+
+        var updatedDays = calendar.Days.Select(x =>
+        {
+            if (x.Date != parsedDate)
+                return x;
+
+            var colors = x.EatingInColors.ToList();
+            if (isEatingIn && !colors.Contains(color))
+                colors.Add(color);
+            else if (!isEatingIn)
+                colors.Remove(color);
+
+            return x with { EatingInColors = colors };
+        }).ToList();
+
+        var updatedJson = JsonSerializer.Serialize(calendar with { Days = updatedDays });
+        await _cacheStore.PutCalendarAsync(householdId, month, updatedJson, month);
+    }
+
+    private async Task<GuestDto?> FindGuestProfileAsync(string householdId, Guid guestId)
+    {
+        var cachedGuests = await _cacheStore.GetGuestsAsync(householdId);
+        if (cachedGuests is not null)
+        {
+            var guests = JsonSerializer.Deserialize<IReadOnlyList<GuestDto>>(cachedGuests.ResponseJson);
+            var match = guests?.FirstOrDefault(x => x.Id == guestId);
+            if (match is not null)
+                return match;
+        }
+
+        // A guest session has no guest list, but knows its own profile.
+        if (await GetActiveHousemateIdAsync() != guestId)
+            return null;
+
+        var name = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", "activeHousemateName");
+        var color = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", "activeHousemateColor");
+        if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(color))
+            return null;
+
+        return new GuestDto(guestId, name, color, false);
     }
 
     private async Task ApplyDishOptimisticUpdate(string householdId, string date, string description, int? dinnerTimeHour, int? dinnerTimeMinute, IReadOnlyList<Guid>? savedDishIds = null)

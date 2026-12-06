@@ -108,7 +108,7 @@ All day-plan, calendar, and saved dishes read operations in **pages and componen
 | PUT saved dish links | `SaveDishLinksAsync(date, savedDishIds)` |
 | GET guests (housemate sessions only) | `GetGuestsAsync()` (stale-while-revalidate, `OnGuestsUpdated` event) |
 | POST/PUT/DELETE guests, POST reorder | `CreateGuestAsync`, `UpdateGuestAsync`, `ReorderGuestsAsync`, `DeleteGuestAsync` (online only; each refreshes the guest cache) |
-| POST/DELETE day guest, PUT guest chef | `AddGuestToDayAsync`, `RemoveGuestFromDayAsync`, `SaveGuestChefStatusAsync` (online only; refetch the day plan, drop the calendar month) |
+| POST/DELETE day guest, PUT guest chef | `AddGuestToDayAsync`, `RemoveGuestFromDayAsync`, `SaveGuestChefStatusAsync` (online: refetch the day plan, drop the calendar month; offline: queued as `attendance` mutation with optimistic `GuestAttendance` update, rolled back by `SyncService` on rejection) |
 | PUT chef status | `SaveChefStatusAsync(date, housemateId, isChef)` |
 | PUT comment | `SaveCommentAsync(date, housemateId, text)` |
 | DELETE comment | `DeleteCommentAsync(date, housemateId)` |

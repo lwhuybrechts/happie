@@ -151,6 +151,112 @@
         "chatSessionId": "sess_60216a94-b6b6-4f91-bacb-aab287087bad",
         "timestamp": 1796564907318
       }
+    ],
+    "9.2 FsCheck property tests P11 (aggregation parity) and P12 (range visibility and deleted exclusion) with 100+ iterations. _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572114691
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572118693
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572240741
+      }
+    ],
+    "10.1 FsCheck property tests P6 (password policy: 11/12 length boundary, uniqueness against households and guests, all-alphabetic acceptance), P7 (color uniqueness under generated mutation sequences), P8 (hard/soft delete branching and active-list exclusion), P10 (nudge recipient set), P3 (chef toggle authorization and state), P4 (guest access policy completeness: accepted iff the function method declares the `AllowGuests` policy per `FunctionAuthorizationMetadataResolver`, rejected otherwise), P5 (past-date guard). _Requirements: 1.4, 1.7, 2.2, 2.3, 2.4, 3.2, 3.3, 3.4, 4.1, 4.3, 4.7, 4.12, 5.4, 5.5, 5.6_": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572114807
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572247277
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572663122
+      }
+    ],
+    "10.2 Run the full test suite (unit, bUnit, integration, FsCheck) and fix regressions; verify existing housemate flows are unchanged. _Requirements: 2.3, 2.4, 3.6, 4.7, 5.1_": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572114871
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572666077
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572815188
+      }
+    ],
+    "11.1 Add Dutch and English resx strings for all new guest UI (modal, section, buttons, validation messages) and keep the browser tab title `Happie` everywhere. _Requirements: 1.1, 1.2, 2.1_": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572114951
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572247487
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572663869
+      }
+    ],
+    "11.2 Update the offline cache behavior for the new guest endpoints where applicable (queueing guest add/remove like other mutations). _Requirements: 1.6_": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572115053
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572248214
+      },
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572661316
+      }
+    ],
+    "9. Statistics (checkpoint)": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572240845
+      }
+    ],
+    "11. Localization and polish (checkpoint)": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572663987
+      }
+    ],
+    "10. Remaining property-based and regression tests (checkpoint)": [
+      {
+        "executionId": "948e72e9-ba09-4757-bd8d-55e4d70ee1ac",
+        "chatSessionId": "sess_e253bbd0-5b9d-46b7-b9c8-e73ab7d079bb",
+        "timestamp": 1796572815319
+      }
     ]
   }
 }

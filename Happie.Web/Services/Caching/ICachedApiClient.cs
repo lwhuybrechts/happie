@@ -72,13 +72,13 @@ public interface ICachedApiClient
     /// <summary>Deletes a guest. Requires connectivity. Refreshes the guest list cache on success.</summary>
     Task<bool> DeleteGuestAsync(Guid guestId);
 
-    /// <summary>Adds a guest to a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    /// <summary>Adds a guest to a day. Online it refreshes the cached day plan on success; offline it queues the mutation with an optimistic cache update.</summary>
     Task<bool> AddGuestToDayAsync(string date, Guid guestId);
 
-    /// <summary>Removes a guest from a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    /// <summary>Removes a guest from a day. Online it refreshes the cached day plan on success; offline it queues the mutation with an optimistic cache update.</summary>
     Task<bool> RemoveGuestFromDayAsync(string date, Guid guestId);
 
-    /// <summary>Saves a guest's chef status for a day. Requires connectivity. Refreshes the cached day plan on success.</summary>
+    /// <summary>Saves a guest's chef status for a day. Online it refreshes the cached day plan on success; offline it queues the mutation with an optimistic cache update.</summary>
     Task<bool> SaveGuestChefStatusAsync(string date, Guid guestId, bool isChef);
 
     /// <summary>Retries the last failed cold cache fetch.</summary>
