@@ -1019,4 +1019,92 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Opslaan bereidingswijze mislukt. Probeer het opnieuw.</value>
     <comment>Error message when batch saving instructions fails.</comment>
   </data>
+  <data name="Attendance_AddGuestAriaLabel" xml:space="preserve">
+    <value>Gast toevoegen</value>
+    <comment>Aria label for the add-guest icon next to the attendance title.</comment>
+  </data>
+  <data name="Attendance_JoinDayAriaLabel" xml:space="preserve">
+    <value>Mij toevoegen aan deze dag</value>
+    <comment>Aria label for the add-guest icon in a guest session, which adds the guest to the day.</comment>
+  </data>
+  <data name="Attendance_GuestsDivider" xml:space="preserve">
+    <value>Gasten</value>
+    <comment>Aria label for the divider between housemate rows and guest rows.</comment>
+  </data>
+  <data name="Attendance_RemoveGuestAriaLabel" xml:space="preserve">
+    <value>{0} verwijderen van deze dag</value>
+    <comment>Aria label for the X button on a guest row. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_Title" xml:space="preserve">
+    <value>Gast toevoegen</value>
+    <comment>Title of the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_LoadError" xml:space="preserve">
+    <value>Gasten laden mislukt.</value>
+    <comment>Shown in the guest selection modal when the guest list cannot be loaded.</comment>
+  </data>
+  <data name="GuestModal_Empty" xml:space="preserve">
+    <value>Geen andere gasten. Voeg hieronder een nieuwe gast toe.</value>
+    <comment>Shown in the guest selection modal when no guest can be selected.</comment>
+  </data>
+  <data name="GuestModal_AddGuestAriaLabel" xml:space="preserve">
+    <value>{0} toevoegen aan deze dag</value>
+    <comment>Aria label for an existing guest in the guest selection modal. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_NewGuestHeading" xml:space="preserve">
+    <value>Nieuwe gast</value>
+    <comment>Heading above the new guest form in the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_NamePlaceholder" xml:space="preserve">
+    <value>Naam gast</value>
+    <comment>Placeholder for the guest name field in the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_PasswordPlaceholder" xml:space="preserve">
+    <value>Wachtwoord (optioneel)</value>
+    <comment>Placeholder for the optional guest password field.</comment>
+  </data>
+  <data name="GuestModal_PasswordHintOptional" xml:space="preserve">
+    <value>Optioneel. Met een wachtwoord van minimaal {0} tekens kan de gast zelf inloggen.</value>
+    <comment>Hint below an empty guest password field. {0} is the minimum length.</comment>
+  </data>
+  <data name="GuestModal_PasswordHintLength" xml:space="preserve">
+    <value>{0} van minimaal {1} tekens</value>
+    <comment>Live length hint below the guest password field. {0} is the current length, {1} the minimum length.</comment>
+  </data>
+  <data name="GuestModal_CreateButton" xml:space="preserve">
+    <value>Gast aanmaken en toevoegen</value>
+    <comment>Button that creates a new guest and adds the guest to the day.</comment>
+  </data>
+  <data name="GuestModal_PasswordRejected" xml:space="preserve">
+    <value>Dit wachtwoord kan niet worden gebruikt. Kies een ander wachtwoord.</value>
+    <comment>Shown when the API rejects the guest password, for example because it is already in use.</comment>
+  </data>
+  <data name="GuestModal_SaveError" xml:space="preserve">
+    <value>Toevoegen mislukt. Probeer het opnieuw.</value>
+    <comment>Shown when creating a guest or adding a guest to the day fails.</comment>
+  </data>
+  <data name="Guests_Title" xml:space="preserve">
+    <value>Gasten</value>
+    <comment>Heading of the Guests section on the housemates page.</comment>
+  </data>
+  <data name="Guests_AddButton" xml:space="preserve">
+    <value>Gast toevoegen</value>
+    <comment>Aria label for the add button of the Guests section.</comment>
+  </data>
+  <data name="Guests_NamePlaceholder" xml:space="preserve">
+    <value>Naam nieuwe gast</value>
+    <comment>Placeholder for the name field of the add guest form on the housemates page.</comment>
+  </data>
+  <data name="Guests_LoadError" xml:space="preserve">
+    <value>Gasten laden mislukt.</value>
+    <comment>Shown in the Guests section when the guest list cannot be loaded.</comment>
+  </data>
+  <data name="Guests_Empty" xml:space="preserve">
+    <value>Nog geen gasten.</value>
+    <comment>Shown in the Guests section when the household has no guests.</comment>
+  </data>
+  <data name="Guests_RemoveConfirmTitle" xml:space="preserve">
+    <value>Gast verwijderen</value>
+    <comment>Title of the guest remove confirmation dialog.</comment>
+  </data>
 </root>

@@ -50,6 +50,12 @@
     opacity: 0.4;
 }
 
+/* Day before the earliest visible date (past days in a guest session): keeps the grid layout, shows nothing. */
+.calendar-grid__cell--hidden {
+    cursor: default;
+    pointer-events: none;
+}
+
 .calendar-grid__cell--today {
     background-color: rgba(76, 175, 80, 0.06);
     border: 2px solid rgba(76, 175, 80, 0.4);

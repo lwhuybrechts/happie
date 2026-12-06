@@ -27,6 +27,13 @@
                 var isOutsideMonth = cell.Date.Month != ViewedMonth.Month || cell.Date.Year != ViewedMonth.Year;
                 var colors = GetColorsForDate(cell.Date);
 
+                @if (EarliestVisibleDate.HasValue && cell.Date < EarliestVisibleDate.Value)
+                {
+                    @* Hidden day: keeps its place in the grid but shows nothing and cannot be opened. *@
+                    <span class="calendar-grid__cell calendar-grid__cell--hidden" aria-hidden="true"></span>
+                    continue;
+                }
+
                 <button class="calendar-grid__cell @(isSelected ? "calendar-grid__cell--selected" : isToday ? "calendar-grid__cell--today" : "") @(isOutsideMonth ? "calendar-grid__cell--outside" : "")"
                         @onclick="() => OnDayClicked.InvokeAsync(cell.Date)"
                         aria-label="@cell.Date.ToString("d MMMM yyyy", culture)">
@@ -55,6 +62,10 @@
     /// <summary>Optional date to highlight as "selected" (from DayPlanPage navigation).</summary>
     [Parameter]
     public DateOnly? SelectedDate { get; set; }
+
+    /// <summary>Optional first date to show. Earlier days render as empty cells, which guest sessions use to hide the past.</summary>
+    [Parameter]
+    public DateOnly? EarliestVisibleDate { get; set; }
 
     /// <summary>Callback when user clicks a day.</summary>
     [Parameter]

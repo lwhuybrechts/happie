@@ -66,6 +66,7 @@
         <CalendarGrid Days="@_days"
                       ViewedMonth="@_viewedMonth"
                       SelectedDate="@_selectedDate"
+                      EarliestVisibleDate="@(ActiveHousemateService.IsGuest ? (DateOnly?)today : null)"
                       OnDayClicked="OnDayClicked" />
     }
 

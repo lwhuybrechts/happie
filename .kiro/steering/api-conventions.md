@@ -144,7 +144,7 @@ JwtBearer validates the token. The isolated worker does not enforce `[Authorize]
 - Use `[AllowAnonymous]` only for the login endpoint. Any new anonymous endpoint needs an explicit decision.
 - Any other `[Authorize(Policy = ...)]` or `[Authorize(Roles = ...)]` is enforced. Register new policies in `AddFunctionsAuthorization`.
 - Read the signed-in identity from `FunctionContext.Items` via `FunctionContextKeys` (`HouseholdId`, `HousemateId`, and `PersonId`/`Role` for guests). NEVER parse the token or headers in a function.
-- NEVER require a positive housemate role or any claim that older tokens lack. Tokens on cached clients live for 30 days and only carry `householdId` (new tokens also carry `iss` and `aud`). Changes to token validation must keep existing tokens valid, or be rolled out in two steps (see task 10.3 for issuer/audience).
+- NEVER require a positive housemate role or any claim that older tokens lack. Tokens on cached clients live for 30 days and only carry `householdId` (new tokens also carry `iss` and `aud`). Changes to token validation must keep existing tokens valid, or be rolled out in two steps (issuer/audience validation is such a second step, see the remarks on `JwtBearerConfiguration.CreateTokenValidationParameters`).
 
 ```csharp
 // Guest-accessible function: opted in with the AllowGuests policy.

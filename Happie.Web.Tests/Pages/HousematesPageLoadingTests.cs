@@ -1,5 +1,6 @@
 using System.Net;
 using Bunit;
+using Happie.Shared.Contracts;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
@@ -21,6 +22,7 @@ public class HousematesPageLoadingTests : BunitContext
     private readonly MockHttp _mockHttp = new();
     private readonly Mock<IStringLocalizer<AppStrings>> _localizerMock = new();
     private readonly Mock<IConnectivityService> _connectivityMock = new();
+    private readonly Mock<ICachedApiClient> _cachedApiMock = new();
 
     public HousematesPageLoadingTests()
     {
@@ -51,7 +53,8 @@ public class HousematesPageLoadingTests : BunitContext
                 serviceProvider.GetRequiredService<IConfiguration>(),
                 NullLogger<PushNotificationService>.Instance));
         Services.AddSingleton(new SyncToastState(new FakeDelayService()));
-        Services.AddSingleton(new Mock<ICachedApiClient>().Object);
+        SetupGetGuests();
+        Services.AddSingleton(_cachedApiMock.Object);
     }
 
     [Fact]
@@ -127,5 +130,12 @@ public class HousematesPageLoadingTests : BunitContext
         _localizerMock
             .Setup(x => x[It.IsAny<string>(), It.IsAny<object[]>()])
             .Returns((string key, object[] _) => new LocalizedString(key, key));
+    }
+
+    private void SetupGetGuests()
+    {
+        _cachedApiMock
+            .Setup(x => x.GetGuestsAsync())
+            .ReturnsAsync(new GuestsFetchResult(new List<GuestDto>(), false, false));
     }
 }

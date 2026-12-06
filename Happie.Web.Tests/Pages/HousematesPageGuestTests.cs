@@ -95,6 +95,7 @@ public class HousematesPageGuestTests : BunitContext
     {
         // Arrange.
         SetupHousemates();
+        SetupGetGuests();
 
         // Act.
         var cut = Render<HousematesPage>();
@@ -123,6 +124,13 @@ public class HousematesPageGuestTests : BunitContext
         _mockHttp
             .When(HttpMethod.Get, "http://localhost/api/housemates")
             .Respond("application/json", System.Text.Json.JsonSerializer.Serialize(housemates));
+    }
+
+    private void SetupGetGuests()
+    {
+        _cachedApiMock
+            .Setup(x => x.GetGuestsAsync())
+            .ReturnsAsync(new GuestsFetchResult(new List<GuestDto>(), false, false));
     }
 
     private void SetupLocalizer()

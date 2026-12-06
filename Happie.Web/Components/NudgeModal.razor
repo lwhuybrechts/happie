@@ -120,11 +120,11 @@
 @implements IDisposable
 
 @code {
-    /// <summary>All attendance entries for the day; the modal filters to Unknown status excluding the active housemate.</summary>
+    /// <summary>All attendance entries for the day: the housemates followed by the attending guests. Every person except the sender is a recipient; those with Unknown status are pre-selected.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<AttendanceDto> Attendance { get; set; } = [];
 
-    /// <summary>The active housemate's ID, excluded from the recipient list.</summary>
+    /// <summary>The sender's ID (the active housemate, or the pinned guest in a guest session), excluded from the recipient list.</summary>
     [Parameter, EditorRequired]
     public Guid ActiveHousemateId { get; set; }
 
@@ -142,7 +142,7 @@
     private List<AttendanceDto> _recipients = [];
     private HashSet<Guid> _selectedIds = [];
 
-    /// <summary>Opens the modal, showing all non-active housemates as recipient chips and pre-selecting those with Unknown status.</summary>
+    /// <summary>Opens the modal, showing every person except the sender as recipient chips and pre-selecting those with Unknown status. Guests always attend, so they start unselected.</summary>
     public void Open()
     {
         _recipients = Attendance

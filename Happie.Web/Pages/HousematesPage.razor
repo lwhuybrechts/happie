@@ -13,6 +13,7 @@
 @inject SyncToastState SyncToastState
 @inject NavigationManager NavigationManager
 @inject IConfiguration Configuration
+@implements IDisposable
 
 <PageTitle>Happie</PageTitle>
 
@@ -231,6 +232,181 @@
 
     }
 
+    @* Guests section — housemate sessions only, below the housemates. *@
+    @if (!ActiveHousemateService.IsGuest && !_isLoading && !_loadError)
+    {
+        <div class="housemates-page__header">
+            <h2 class="housemates-page__title">@Localizer["Guests_Title"]</h2>
+            <button class="housemates-page__add-btn"
+                    @onclick="ToggleAddGuestForm"
+                    aria-label="@Localizer["Guests_AddButton"]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+            </button>
+        </div>
+
+        @if (_showAddGuestForm)
+        {
+            <div class="housemates-page__add-panel">
+                <div class="housemates-page__guest-fields">
+                    <input class="housemates-page__input"
+                           @ref="_addGuestInputRef"
+                           @bind="_newGuestName"
+                           @bind:event="oninput"
+                           @onkeydown="OnAddGuestKeyDownAsync"
+                           maxlength="50"
+                           placeholder="@Localizer["Guests_NamePlaceholder"]"
+                           aria-label="@Localizer["Guests_NamePlaceholder"]" />
+                    <input class="housemates-page__input"
+                           type="password"
+                           autocomplete="new-password"
+                           @bind="_newGuestPassword"
+                           @bind:event="oninput"
+                           @onkeydown="OnAddGuestKeyDownAsync"
+                           placeholder="@Localizer["GuestModal_PasswordPlaceholder"]"
+                           aria-label="@Localizer["GuestModal_PasswordPlaceholder"]"
+                           aria-describedby="guests-password-hint" />
+                    <p id="guests-password-hint"
+                       class="housemates-page__hint @(IsNewGuestPasswordTooShort ? "housemates-page__hint--invalid" : "")">
+                        @NewGuestPasswordHint
+                    </p>
+                </div>
+                <button class="housemates-page__action-btn housemates-page__action-btn--accept"
+                        @onclick="AddGuestAsync"
+                        disabled="@(!CanAddGuest)"
+                        aria-label="@Localizer["Housemates_SaveRename"]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+                </button>
+                <button class="housemates-page__action-btn housemates-page__action-btn--discard"
+                        @onclick="CancelAddGuest"
+                        aria-label="@Localizer["Housemates_CancelRename"]">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m15 9-6 6" />
+                        <path d="m9 9 6 6" />
+                    </svg>
+                </button>
+            </div>
+        }
+
+        @if (_isGuestsLoading)
+        {
+            <div class="loading-delayed">
+                <LoadingDots />
+            </div>
+        }
+        else if (_guestsLoadError)
+        {
+            <p class="housemates-page__section-message" role="alert">@Localizer["Guests_LoadError"]</p>
+        }
+        else if (_guests.Count == 0)
+        {
+            <p class="housemates-page__section-message">@Localizer["Guests_Empty"]</p>
+        }
+        else
+        {
+            <ul class="housemates-page__list @(_isSavingGuest ? "housemates-page__list--saving" : "")" aria-label="@Localizer["Guests_Title"]">
+                @for (var i = 0; i < _guests.Count; i++)
+                {
+                    var guest = _guests[i];
+                    var index = i;
+
+                    <li class="housemates-page__item">
+                        @if (_editingGuestId == guest.Id)
+                        {
+                            @* Rename mode: input + V/X buttons. *@
+                            <div class="housemates-page__edit-row">
+                                <HousemateAvatar Name="@guest.Name" Color="@guest.Color" />
+                                <input class="housemates-page__input"
+                                       @ref="_editGuestInputRef"
+                                       @bind="_editGuestName"
+                                       @bind:event="oninput"
+                                       @onkeydown="OnRenameGuestKeyDownAsync"
+                                       maxlength="50"
+                                       aria-label="@Localizer["Housemates_RenameAriaLabel", guest.Name]" />
+                                <button class="housemates-page__action-btn housemates-page__action-btn--accept"
+                                        @onclick="() => SaveGuestRenameAsync(guest)"
+                                        disabled="@(!IsValidGuestRename(guest.Name))"
+                                        aria-label="@Localizer["Housemates_SaveRename"]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="m9 12 2 2 4-4" />
+                                    </svg>
+                                </button>
+                                <button class="housemates-page__action-btn housemates-page__action-btn--discard"
+                                        @onclick="CancelGuestRename"
+                                        aria-label="@Localizer["Housemates_CancelRename"]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="m15 9-6 6" />
+                                        <path d="m9 9 6 6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="housemates-page__row">
+                                <div class="housemates-page__identity">
+                                    <HousemateAvatar Name="@guest.Name" Color="@guest.Color" />
+                                    <span class="housemates-page__name">@guest.Name</span>
+                                </div>
+                                <div class="housemates-page__actions">
+                                    <button class="housemates-page__icon-btn"
+                                            @onclick="() => NavigateToGuestStatistics(guest)"
+                                            aria-label="@Localizer["Housemates_Statistics", guest.Name]">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="18" y1="20" x2="18" y2="10" />
+                                            <line x1="12" y1="20" x2="12" y2="4" />
+                                            <line x1="6" y1="20" x2="6" y2="14" />
+                                        </svg>
+                                    </button>
+                                    <button class="housemates-page__icon-btn"
+                                            @onclick="() => StartGuestRename(guest)"
+                                            aria-label="@Localizer["Housemates_Rename", guest.Name]">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg>
+                                    </button>
+                                    <button class="housemates-page__icon-btn"
+                                            @onclick="() => OpenGuestColorPicker(guest)"
+                                            aria-label="@Localizer["Housemates_ChangeColor", guest.Name]">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <circle cx="13.5" cy="6.5" r="2.5" />
+                                            <circle cx="17.5" cy="10.5" r="2.5" />
+                                            <circle cx="8.5" cy="7.5" r="2.5" />
+                                            <circle cx="6.5" cy="12.5" r="2.5" />
+                                            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12c0 2.4.846 4.604 2.256 6.328.39.477.863.672 1.394.672H8.5a1.5 1.5 0 0 0 1.5-1.5V17a2 2 0 0 1 2-2z" />
+                                        </svg>
+                                    </button>
+                                    <OverflowMenu IsFirst="@(index == 0)"
+                                                  IsLast="@(index == _guests.Count - 1)"
+                                                  OnMoveUp="() => MoveGuestAsync(index, -1)"
+                                                  OnMoveDown="() => MoveGuestAsync(index, 1)"
+                                                  OnDelete="() => ConfirmRemoveGuest(guest)" />
+                                </div>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    }
+
     @* Logout button — always visible regardless of loading state. *@
     <div class="housemates-page__footer-row">
         <span class="housemates-page__version">v@(Configuration["AppVersion"])</span>
@@ -265,6 +441,20 @@
             <div class="modal-actions">
                 <button class="modal-btn modal-btn--cancel" @onclick="CancelRemove">@Localizer["Housemates_RemoveCancel"]</button>
                 <button class="modal-btn modal-btn--danger" @onclick="RemoveHousemateAsync">@Localizer["Housemates_RemoveConfirm"]</button>
+            </div>
+        </div>
+    }
+
+    @* Guest remove confirmation modal. *@
+    @if (_confirmRemoveGuest is not null)
+    {
+        <div class="modal-overlay" @onclick="CancelRemoveGuest" aria-hidden="true"></div>
+        <div class="modal-dialog" role="alertdialog" aria-labelledby="remove-guest-dialog-title">
+            <h2 id="remove-guest-dialog-title">@Localizer["Guests_RemoveConfirmTitle"]</h2>
+            <p>@Localizer["Housemates_RemoveConfirmMessage", _confirmRemoveGuest.Name]</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn--cancel" @onclick="CancelRemoveGuest">@Localizer["Housemates_RemoveCancel"]</button>
+                <button class="modal-btn modal-btn--danger" @onclick="RemoveGuestAsync">@Localizer["Housemates_RemoveConfirm"]</button>
             </div>
         </div>
     }
@@ -313,6 +503,39 @@
     private HousemateDto? _confirmRemoveHousemate;
     private bool _isLastHousemate;
 
+    // Guests section state.
+    private List<GuestDto> _guests = new();
+    private bool _isGuestsLoading = true;
+    private bool _guestsLoadError;
+    private bool _isSavingGuest;
+
+    // Add guest form state.
+    private bool _showAddGuestForm;
+    private string _newGuestName = string.Empty;
+    private string _newGuestPassword = string.Empty;
+    private ElementReference _addGuestInputRef;
+    private bool _shouldFocusAddGuest;
+
+    // Guest rename state.
+    private Guid? _editingGuestId;
+    private string _editGuestName = string.Empty;
+    private ElementReference _editGuestInputRef;
+    private bool _shouldFocusEditGuest;
+
+    // Guest color picker and remove confirmation state.
+    private GuestDto? _colorPickerGuest;
+    private GuestDto? _confirmRemoveGuest;
+
+    private bool IsNewGuestPasswordTooShort =>
+        _newGuestPassword.Length > 0 && _newGuestPassword.Length < GuestSelectionModal.MinimumPasswordLength;
+
+    private bool CanAddGuest =>
+        !string.IsNullOrWhiteSpace(_newGuestName) && _newGuestName.Trim().Length <= 50 && !IsNewGuestPasswordTooShort;
+
+    private string NewGuestPasswordHint => _newGuestPassword.Length == 0
+        ? Localizer["GuestModal_PasswordHintOptional", GuestSelectionModal.MinimumPasswordLength]
+        : Localizer["GuestModal_PasswordHintLength", _newGuestPassword.Length, GuestSelectionModal.MinimumPasswordLength];
+
     private bool IsValidNewName => !string.IsNullOrWhiteSpace(_newHousemateName) && _newHousemateName.Trim().Length <= 50;
 
     private bool IsValidRename(string currentName)
@@ -329,7 +552,17 @@
     {
         await ActiveHousemateService.InitializeAsync();
         _activeHousemateId = ActiveHousemateService.Id ?? Guid.Empty;
+
+        // Guest sessions cannot list guests, so the Guests section only loads for housemates.
+        var guestsTask = Task.CompletedTask;
+        if (!ActiveHousemateService.IsGuest)
+        {
+            CachedApi.OnGuestsUpdated += HandleGuestsUpdated;
+            guestsTask = LoadGuestsAsync();
+        }
+
         await LoadHousematesAsync();
+        await guestsTask;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -344,6 +577,18 @@
         {
             _shouldFocusEdit = false;
             try { await _editInputRef.FocusAsync(); } catch { }
+        }
+
+        if (_shouldFocusAddGuest)
+        {
+            _shouldFocusAddGuest = false;
+            try { await _addGuestInputRef.FocusAsync(); } catch { }
+        }
+
+        if (_shouldFocusEditGuest)
+        {
+            _shouldFocusEditGuest = false;
+            try { await _editGuestInputRef.FocusAsync(); } catch { }
         }
     }
 
@@ -536,9 +781,13 @@
     private void OpenColorModal(HousemateDto housemate)
     {
         _colorPickerHousemate = housemate;
+        _colorPickerGuest = null;
+
+        // Colors are unique among all active persons, so guest colors are taken too.
         var colorsInUse = _housemates
             .Where(x => x.Id != housemate.Id)
-            .Select(x => x.Color);
+            .Select(x => x.Color)
+            .Concat(_guests.Select(x => x.Color));
         _colorPickerModal?.Open(housemate.Name, housemate.Color, colorsInUse);
     }
 
@@ -547,6 +796,12 @@
         if (ActiveHousemateService.IsGuest)
         {
             await OnGuestColorSelectedAsync(newColor);
+            return;
+        }
+
+        if (_colorPickerGuest is not null)
+        {
+            await SaveGuestColorAsync(newColor);
             return;
         }
 
@@ -717,11 +972,259 @@
         }
     }
 
+    // --- Guests section ---
+
+    // The loading flag starts true and is only cleared here, so reloads after a mutation keep the list visible.
+    private async Task LoadGuestsAsync()
+    {
+        _guestsLoadError = false;
+
+        var result = await CachedApi.GetGuestsAsync();
+
+        if (result.Guests is not null)
+            _guests = SortGuests(result.Guests);
+        else
+            _guestsLoadError = true;
+
+        _isGuestsLoading = false;
+    }
+
+    private void HandleGuestsUpdated(IReadOnlyList<GuestDto> guests)
+    {
+        _guests = SortGuests(guests);
+        _guestsLoadError = false;
+        _isGuestsLoading = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private static List<GuestDto> SortGuests(IEnumerable<GuestDto> guests) =>
+        guests.OrderBy(x => x.SortOrder).ToList();
+
+    private void ToggleAddGuestForm()
+    {
+        _showAddGuestForm = !_showAddGuestForm;
+        _newGuestName = string.Empty;
+        _newGuestPassword = string.Empty;
+
+        if (_showAddGuestForm)
+            _shouldFocusAddGuest = true;
+    }
+
+    private void CancelAddGuest()
+    {
+        _showAddGuestForm = false;
+        _newGuestName = string.Empty;
+        _newGuestPassword = string.Empty;
+    }
+
+    private async Task OnAddGuestKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await AddGuestAsync();
+        else if (args.Key == "Escape")
+            CancelAddGuest();
+    }
+
+    private async Task AddGuestAsync()
+    {
+        if (!CanAddGuest)
+            return;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        var password = _newGuestPassword.Length == 0 ? null : _newGuestPassword;
+        _isSavingGuest = true;
+
+        try
+        {
+            var result = await CachedApi.CreateGuestAsync(_newGuestName.Trim(), password);
+
+            // Keep the form open on failure so a rejected password can be changed.
+            if (!result.IsSuccess)
+            {
+                ShowError();
+                return;
+            }
+
+            CancelAddGuest();
+            await LoadGuestsAsync();
+        }
+        finally
+        {
+            _isSavingGuest = false;
+        }
+    }
+
+    private void NavigateToGuestStatistics(GuestDto guest)
+    {
+        NavigationManager.NavigateTo($"/housemates/{guest.Id}/stats");
+    }
+
+    private bool IsValidGuestRename(string currentName)
+    {
+        var trimmed = _editGuestName.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed) || trimmed.Length > 50)
+            return false;
+        return !string.Equals(trimmed, currentName, StringComparison.Ordinal);
+    }
+
+    private void StartGuestRename(GuestDto guest)
+    {
+        _editingGuestId = guest.Id;
+        _editGuestName = guest.Name;
+        _shouldFocusEditGuest = true;
+    }
+
+    private void CancelGuestRename()
+    {
+        _editingGuestId = null;
+        _editGuestName = string.Empty;
+    }
+
+    private async Task OnRenameGuestKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            var guest = _guests.FirstOrDefault(x => x.Id == _editingGuestId);
+            if (guest is not null)
+                await SaveGuestRenameAsync(guest);
+        }
+        else if (args.Key == "Escape")
+        {
+            CancelGuestRename();
+        }
+    }
+
+    private async Task SaveGuestRenameAsync(GuestDto guest)
+    {
+        if (!IsValidGuestRename(guest.Name))
+            return;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        var trimmedName = _editGuestName.Trim();
+        CancelGuestRename();
+        await SaveGuestUpdateAsync(guest.Id, trimmedName, null);
+    }
+
+    private void OpenGuestColorPicker(GuestDto guest)
+    {
+        _colorPickerGuest = guest;
+        _colorPickerHousemate = null;
+
+        var colorsInUse = _housemates
+            .Select(x => x.Color)
+            .Concat(_guests.Where(x => x.Id != guest.Id).Select(x => x.Color));
+        _colorPickerModal?.Open(guest.Name, guest.Color, colorsInUse);
+    }
+
+    private async Task SaveGuestColorAsync(string newColor)
+    {
+        if (_colorPickerGuest is not { } guest)
+            return;
+
+        _colorPickerGuest = null;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        await SaveGuestUpdateAsync(guest.Id, null, newColor);
+    }
+
+    private async Task SaveGuestUpdateAsync(Guid guestId, string? name, string? color)
+    {
+        _isSavingGuest = true;
+
+        try
+        {
+            var result = await CachedApi.UpdateGuestAsync(guestId, name, color);
+
+            if (result.IsSuccess)
+                await LoadGuestsAsync();
+            else
+                ShowError();
+        }
+        finally
+        {
+            _isSavingGuest = false;
+        }
+    }
+
+    private async Task MoveGuestAsync(int currentIndex, int direction)
+    {
+        var newIndex = currentIndex + direction;
+        if (newIndex < 0 || newIndex >= _guests.Count)
+            return;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        // Swap in the local list for immediate UI feedback.
+        (_guests[currentIndex], _guests[newIndex]) = (_guests[newIndex], _guests[currentIndex]);
+
+        var success = await CachedApi.ReorderGuestsAsync(_guests.Select(x => x.Id).ToList());
+
+        // Restore the server order when saving failed.
+        if (!success)
+        {
+            ShowError();
+            await LoadGuestsAsync();
+        }
+    }
+
+    private void ConfirmRemoveGuest(GuestDto guest)
+    {
+        _confirmRemoveGuest = guest;
+    }
+
+    private void CancelRemoveGuest()
+    {
+        _confirmRemoveGuest = null;
+    }
+
+    private async Task RemoveGuestAsync()
+    {
+        if (_confirmRemoveGuest is not { } guest)
+            return;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            ShowOfflineError();
+            return;
+        }
+
+        _confirmRemoveGuest = null;
+
+        if (await CachedApi.DeleteGuestAsync(guest.Id))
+            await LoadGuestsAsync();
+        else
+            ShowError();
+    }
+
     // --- Logout ---
 
     private async Task LogoutAsync()
     {
         await SessionService.LogoutAsync();
+    }
+
+    public void Dispose()
+    {
+        CachedApi.OnGuestsUpdated -= HandleGuestsUpdated;
     }
 
     // --- Error toast ---

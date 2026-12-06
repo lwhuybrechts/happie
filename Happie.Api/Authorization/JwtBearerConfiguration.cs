@@ -16,6 +16,8 @@ public static class JwtBearerConfiguration
     /// Tokens issued before issuer and audience were added carry neither claim and live for up to
     /// 30 days. Switch <c>ValidateIssuer</c> and <c>ValidateAudience</c> to true no earlier than
     /// 30 days after the change that added iss and aud to new tokens has been deployed.
+    /// This is a separate follow-up after the guest attendance release, not part of that feature.
+    /// It must be added later, together with tests that tokens without iss or aud are rejected.
     /// </remarks>
     public static TokenValidationParameters CreateTokenValidationParameters(
         string signingKey,

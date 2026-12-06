@@ -51,19 +51,20 @@ This plan implements guest attendance per the design: guests as person records w
 
 - [ ] 6. DayPlanPage guest UI (checkpoint)
 
-  - [ ] 6.1 Build the `GuestSelectionModal` component: existing guests list (loaded from `GET /api/guests` when the modal opens) with color dots, add-new form with name and optional password field (live length hint, client-side 12-character minimum), wired to the guest and day-guest endpoints. _Requirements: 1.1, 1.2, 1.3, 1.4, 3.3_
-  - [ ] 6.2 Render guest rows below the housemate rows: `HousemateAvatar`, name, chef button, X remove button, and no three-state toggle; add the add-guest icon next to the attendance section title. _Requirements: 1.1, 1.3, 1.5, 1.6, 1.7_
+  - [x] 6.1 Build the `GuestSelectionModal` component: existing guests list (loaded from `GET /api/guests` when the modal opens) with color dots, add-new form with name and optional password field (live length hint, client-side 12-character minimum), wired to the guest and day-guest endpoints. _Requirements: 1.1, 1.2, 1.3, 1.4, 3.3_
+  - [x] 6.2 Render guest rows below the housemate rows: `HousemateAvatar`, name, chef button, X remove button, and no three-state toggle; add the add-guest icon next to the attendance section title. _Requirements: 1.1, 1.3, 1.5, 1.6, 1.7_ (in a guest session the icon adds the guest to the day directly, only the own guest row is editable, and housemate toggles are disabled; comments, history and nudges receive housemates and attending guests, and the new-comment slot only shows for a person on the day's list)
   - [ ] 6.3 bUnit tests: guest row renders without V/? buttons and with X and chef buttons; modal lists existing guests and creates new ones; eating-in count includes guests. _Requirements: 1.2, 1.5, 1.6, 1.7, 5.1_
+  - [ ] 6.4 Hide dish editing, dinner-time editing, and the saved dish controls in `DishPanel` for guest sessions so the dish shows read-only (the API already rejects these changes from guests), with bUnit tests. _Requirements: 4.8_
 
 - [ ] 7. HousematesPage Guests section (checkpoint)
 
-  - [ ] 7.1 Add the "Guests" section below housemates: rows with avatar, name, rename, color (ColorPickerModal), reorder, delete, per-guest statistics link, and an add button, reusing existing housemate controls pointed at the guest endpoints. _Requirements: 2.1, 2.2, 2.6, 2.7_
+  - [x] 7.1 Add the "Guests" section below housemates: rows with avatar, name, rename, color (ColorPickerModal), reorder, delete, per-guest statistics link, and an add button, reusing existing housemate controls pointed at the guest endpoints. _Requirements: 2.1, 2.2, 2.6, 2.7_
   - [ ] 7.2 bUnit tests for the section: rendering, rename, color change with conflict, reorder, and stats link navigation. _Requirements: 2.1, 2.2, 2.6_
 
 - [ ] 8. Calendar and nudges (checkpoint)
 
-  - [ ] 8.1 Show guest color dots on `CalendarPage` (colors come from the extended calendar response) and hide past days in guest mode. _Requirements: 5.3, 4.12_
-  - [ ] 8.2 Extend `NudgeModal` recipients to active persons (housemates and guests, minus sender), and allow guest sessions to send and receive nudges via the existing person-keyed push subscription flow. _Requirements: 5.4, 5.5, 5.6_
+  - [x] 8.1 Show guest color dots on `CalendarPage` (colors come from the extended calendar response) and hide past days in guest mode. _Requirements: 5.3, 4.12_
+  - [x] 8.2 Extend `NudgeModal` recipients to active persons (housemates and guests, minus sender), and allow guest sessions to send and receive nudges via the existing person-keyed push subscription flow. _Requirements: 5.4, 5.5, 5.6_
   - [ ] 8.3 Integration tests: nudge from a guest to a housemate and from a housemate to a guest; recipient set equals attending persons minus sender. _Requirements: 5.4, 5.5, 5.6_
 
 - [ ] 9. Statistics (checkpoint)
@@ -75,7 +76,6 @@ This plan implements guest attendance per the design: guests as person records w
 
   - [ ] 10.1 FsCheck property tests P6 (password policy: 11/12 length boundary, uniqueness against households and guests, all-alphabetic acceptance), P7 (color uniqueness under generated mutation sequences), P8 (hard/soft delete branching and active-list exclusion), P10 (nudge recipient set), P3 (chef toggle authorization and state), P4 (guest access policy completeness: accepted iff the function method declares the `AllowGuests` policy per `FunctionAuthorizationMetadataResolver`, rejected otherwise), P5 (past-date guard). _Requirements: 1.4, 1.7, 2.2, 2.3, 2.4, 3.2, 3.3, 3.4, 4.1, 4.3, 4.7, 4.12, 5.4, 5.5, 5.6_
   - [ ] 10.2 Run the full test suite (unit, bUnit, integration, FsCheck) and fix regressions; verify existing housemate flows are unchanged. _Requirements: 2.3, 2.4, 3.6, 4.7, 5.1_
-  - [ ] 10.3 At least 30 days after deploying issuer/audience on new tokens (task 1.10), enable ValidateIssuer and ValidateAudience in JwtBearerConfiguration and add tests that tokens without iss/aud are rejected. _Requirements: 4.7_
 
 - [ ] 11. Localization and polish (checkpoint)
 
@@ -94,7 +94,7 @@ This plan implements guest attendance per the design: guests as person records w
     { "id": 4, "tasks": ["4.3", "4.4"] },
     { "id": 5, "tasks": ["5.1", "5.2", "5.3"] },
     { "id": 6, "tasks": ["6.1", "6.2", "7.1", "8.1", "8.2"] },
-    { "id": 7, "tasks": ["6.3", "7.2", "8.3", "9.1"] },
+    { "id": 7, "tasks": ["6.3", "6.4", "7.2", "8.3", "9.1"] },
     { "id": 8, "tasks": ["9.2"] },
     { "id": 9, "tasks": ["10.1", "10.2", "11.1", "11.2"] }
   ]

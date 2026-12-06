@@ -1,0 +1,260 @@
+@using Happie.Shared.Contracts
+@using Happie.Web.Services.Caching
+@inject ICachedApiClient CachedApi
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (_isOpen)
+{
+    <div class="guest-modal__overlay" @onclick="Close" aria-hidden="true"></div>
+
+    <div class="guest-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="guest-modal-title">
+
+        <div class="guest-modal__header">
+            <h2 id="guest-modal-title" class="guest-modal__title">@Localizer["GuestModal_Title"]</h2>
+            <button class="guest-modal__close-btn"
+                    @onclick="Close"
+                    aria-label="@Localizer["NudgeModal_Close"]">
+                <span aria-hidden="true">✕</span>
+            </button>
+        </div>
+
+        <div class="guest-modal__body @(_isSaving ? "guest-modal__body--saving" : "")">
+            @if (_isLoading)
+            {
+                <div class="loading-delayed guest-modal__loading">
+                    <LoadingDots />
+                </div>
+            }
+            else if (_loadError)
+            {
+                <p class="guest-modal__message" role="alert">@Localizer["GuestModal_LoadError"]</p>
+            }
+            else if (_selectableGuests.Count == 0)
+            {
+                <p class="guest-modal__message">@Localizer["GuestModal_Empty"]</p>
+            }
+            else
+            {
+                <ul class="guest-modal__list">
+                    @foreach (var guest in _selectableGuests)
+                    {
+                        <li class="guest-modal__list-item">
+                            <button class="guest-modal__guest-btn"
+                                    @onclick="() => AddExistingGuestAsync(guest)"
+                                    disabled="@_isSaving"
+                                    aria-label="@Localizer["GuestModal_AddGuestAriaLabel", guest.Name]">
+                                <span class="guest-modal__dot" style="background-color: @guest.Color;" aria-hidden="true"></span>
+                                <span class="guest-modal__guest-name">@guest.Name</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <h3 class="guest-modal__section-header">@Localizer["GuestModal_NewGuestHeading"]</h3>
+
+            <div class="guest-modal__form">
+                <input class="guest-modal__input"
+                       type="text"
+                       maxlength="50"
+                       @bind="_newName"
+                       @bind:event="oninput"
+                       placeholder="@Localizer["GuestModal_NamePlaceholder"]"
+                       aria-label="@Localizer["GuestModal_NamePlaceholder"]" />
+                <input class="guest-modal__input"
+                       type="password"
+                       autocomplete="new-password"
+                       @bind="_newPassword"
+                       @bind:event="oninput"
+                       placeholder="@Localizer["GuestModal_PasswordPlaceholder"]"
+                       aria-label="@Localizer["GuestModal_PasswordPlaceholder"]"
+                       aria-describedby="guest-modal-password-hint" />
+                <p id="guest-modal-password-hint"
+                   class="guest-modal__hint @(IsPasswordTooShort ? "guest-modal__hint--invalid" : "")">
+                    @PasswordHint
+                </p>
+            </div>
+        </div>
+
+        @if (_errorMessage is not null)
+        {
+            <div class="guest-modal__error" role="alert">@_errorMessage</div>
+        }
+
+        <div class="guest-modal__footer">
+            <button class="guest-modal__create-btn"
+                    @onclick="CreateAndAddGuestAsync"
+                    disabled="@(!CanCreate)">
+                @Localizer["GuestModal_CreateButton"]
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>The minimum length of an optional guest password, matching the API rule.</summary>
+    public const int MinimumPasswordLength = 12;
+
+    private const int MaximumNameLength = 50;
+
+    // The API error code for a rejected payload; the name is validated here, so it refers to the password.
+    private const string ValidationErrorCode = "VALIDATION_ERROR";
+
+    /// <summary>The date the selected guest is added to, in yyyy-MM-dd format.</summary>
+    [Parameter, EditorRequired]
+    public string Date { get; set; } = string.Empty;
+
+    /// <summary>Callback invoked after a guest was added to the day, passing the guest's ID.</summary>
+    [Parameter]
+    public EventCallback<Guid> OnGuestAdded { get; set; }
+
+    private bool _isOpen;
+    private bool _isLoading;
+    private bool _loadError;
+    private bool _isSaving;
+    private string? _errorMessage;
+    private string _newName = string.Empty;
+    private string _newPassword = string.Empty;
+    private HashSet<Guid> _attendingGuestIds = [];
+    private List<GuestDto> _selectableGuests = [];
+
+    private bool IsPasswordTooShort => _newPassword.Length > 0 && _newPassword.Length < MinimumPasswordLength;
+
+    private bool IsValidName
+    {
+        get
+        {
+            var trimmed = _newName.Trim();
+            return trimmed.Length > 0 && trimmed.Length <= MaximumNameLength;
+        }
+    }
+
+    private bool CanCreate => !_isSaving && IsValidName && !IsPasswordTooShort;
+
+    private string PasswordHint => _newPassword.Length == 0
+        ? Localizer["GuestModal_PasswordHintOptional", MinimumPasswordLength]
+        : Localizer["GuestModal_PasswordHintLength", _newPassword.Length, MinimumPasswordLength];
+
+    /// <summary>Opens the modal and loads the household's guests, leaving out the guests that already attend the day.</summary>
+    public async Task OpenAsync(IEnumerable<Guid> attendingGuestIds)
+    {
+        _attendingGuestIds = attendingGuestIds.ToHashSet();
+        _newName = string.Empty;
+        _newPassword = string.Empty;
+        _errorMessage = null;
+        _isSaving = false;
+        _loadError = false;
+        _isLoading = true;
+        _isOpen = true;
+        StateHasChanged();
+
+        // Lock background scroll while modal is open.
+        _ = JS.InvokeVoidAsync("happie.lockScroll");
+
+        await LoadGuestsAsync();
+    }
+
+    private async Task LoadGuestsAsync()
+    {
+        try
+        {
+            var result = await CachedApi.GetGuestsAsync();
+
+            if (result.Guests is null)
+                _loadError = true;
+            else
+                _selectableGuests = SelectableGuests(result.Guests);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private List<GuestDto> SelectableGuests(IEnumerable<GuestDto> guests) =>
+        guests
+            .Where(x => !_attendingGuestIds.Contains(x.Id))
+            .OrderBy(x => x.SortOrder)
+            .ToList();
+
+    private void Close()
+    {
+        _isOpen = false;
+
+        // Restore background scroll.
+        _ = JS.InvokeVoidAsync("happie.unlockScroll");
+    }
+
+    private async Task AddExistingGuestAsync(GuestDto guest)
+    {
+        if (!TryStartSaving())
+            return;
+
+        await AddToDayAsync(guest.Id);
+    }
+
+    private async Task CreateAndAddGuestAsync()
+    {
+        if (!CanCreate || !TryStartSaving())
+            return;
+
+        var password = _newPassword.Length == 0 ? null : _newPassword;
+        var result = await CachedApi.CreateGuestAsync(_newName.Trim(), password);
+
+        if (!result.IsSuccess || result.Guest is null)
+        {
+            _errorMessage = result.ErrorCode == ValidationErrorCode && password is not null
+                ? Localizer["GuestModal_PasswordRejected"]
+                : Localizer["GuestModal_SaveError"];
+            _isSaving = false;
+            return;
+        }
+
+        await AddToDayAsync(result.Guest.Id);
+    }
+
+    private bool TryStartSaving()
+    {
+        if (_isSaving)
+            return false;
+
+        _errorMessage = null;
+
+        if (!ConnectivityService.IsOnline)
+        {
+            _errorMessage = Localizer["Error_RequiresInternet"];
+            return false;
+        }
+
+        _isSaving = true;
+        return true;
+    }
+
+    private async Task AddToDayAsync(Guid guestId)
+    {
+        var success = await CachedApi.AddGuestToDayAsync(Date, guestId);
+        _isSaving = false;
+
+        if (!success)
+        {
+            _errorMessage = Localizer["GuestModal_SaveError"];
+            return;
+        }
+
+        Close();
+        await OnGuestAdded.InvokeAsync(guestId);
+    }
+
+    public void Dispose()
+    {
+        if (_isOpen)
+            _ = JS.InvokeVoidAsync("happie.unlockScroll");
+    }
+}

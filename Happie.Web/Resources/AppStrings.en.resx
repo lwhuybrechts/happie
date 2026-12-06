@@ -1019,4 +1019,92 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <value>Failed to save instructions. Please try again.</value>
     <comment>Error message when batch saving instructions fails.</comment>
   </data>
+  <data name="Attendance_AddGuestAriaLabel" xml:space="preserve">
+    <value>Add guest</value>
+    <comment>Aria label for the add-guest icon next to the attendance title.</comment>
+  </data>
+  <data name="Attendance_JoinDayAriaLabel" xml:space="preserve">
+    <value>Add me to this day</value>
+    <comment>Aria label for the add-guest icon in a guest session, which adds the guest to the day.</comment>
+  </data>
+  <data name="Attendance_GuestsDivider" xml:space="preserve">
+    <value>Guests</value>
+    <comment>Aria label for the divider between housemate rows and guest rows.</comment>
+  </data>
+  <data name="Attendance_RemoveGuestAriaLabel" xml:space="preserve">
+    <value>Remove {0} from this day</value>
+    <comment>Aria label for the X button on a guest row. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_Title" xml:space="preserve">
+    <value>Add guest</value>
+    <comment>Title of the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_LoadError" xml:space="preserve">
+    <value>Failed to load guests.</value>
+    <comment>Shown in the guest selection modal when the guest list cannot be loaded.</comment>
+  </data>
+  <data name="GuestModal_Empty" xml:space="preserve">
+    <value>No other guests. Add a new guest below.</value>
+    <comment>Shown in the guest selection modal when no guest can be selected.</comment>
+  </data>
+  <data name="GuestModal_AddGuestAriaLabel" xml:space="preserve">
+    <value>Add {0} to this day</value>
+    <comment>Aria label for an existing guest in the guest selection modal. {0} is the guest name.</comment>
+  </data>
+  <data name="GuestModal_NewGuestHeading" xml:space="preserve">
+    <value>New guest</value>
+    <comment>Heading above the new guest form in the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_NamePlaceholder" xml:space="preserve">
+    <value>Guest name</value>
+    <comment>Placeholder for the guest name field in the guest selection modal.</comment>
+  </data>
+  <data name="GuestModal_PasswordPlaceholder" xml:space="preserve">
+    <value>Password (optional)</value>
+    <comment>Placeholder for the optional guest password field.</comment>
+  </data>
+  <data name="GuestModal_PasswordHintOptional" xml:space="preserve">
+    <value>Optional. With a password of at least {0} characters the guest can log in.</value>
+    <comment>Hint below an empty guest password field. {0} is the minimum length.</comment>
+  </data>
+  <data name="GuestModal_PasswordHintLength" xml:space="preserve">
+    <value>{0} of at least {1} characters</value>
+    <comment>Live length hint below the guest password field. {0} is the current length, {1} the minimum length.</comment>
+  </data>
+  <data name="GuestModal_CreateButton" xml:space="preserve">
+    <value>Create and add guest</value>
+    <comment>Button that creates a new guest and adds the guest to the day.</comment>
+  </data>
+  <data name="GuestModal_PasswordRejected" xml:space="preserve">
+    <value>This password cannot be used. Choose another password.</value>
+    <comment>Shown when the API rejects the guest password, for example because it is already in use.</comment>
+  </data>
+  <data name="GuestModal_SaveError" xml:space="preserve">
+    <value>Failed to add the guest. Please try again.</value>
+    <comment>Shown when creating a guest or adding a guest to the day fails.</comment>
+  </data>
+  <data name="Guests_Title" xml:space="preserve">
+    <value>Guests</value>
+    <comment>Heading of the Guests section on the housemates page.</comment>
+  </data>
+  <data name="Guests_AddButton" xml:space="preserve">
+    <value>Add guest</value>
+    <comment>Aria label for the add button of the Guests section.</comment>
+  </data>
+  <data name="Guests_NamePlaceholder" xml:space="preserve">
+    <value>New guest name</value>
+    <comment>Placeholder for the name field of the add guest form on the housemates page.</comment>
+  </data>
+  <data name="Guests_LoadError" xml:space="preserve">
+    <value>Failed to load guests.</value>
+    <comment>Shown in the Guests section when the guest list cannot be loaded.</comment>
+  </data>
+  <data name="Guests_Empty" xml:space="preserve">
+    <value>No guests yet.</value>
+    <comment>Shown in the Guests section when the household has no guests.</comment>
+  </data>
+  <data name="Guests_RemoveConfirmTitle" xml:space="preserve">
+    <value>Remove guest</value>
+    <comment>Title of the guest remove confirmation dialog.</comment>
+  </data>
 </root>

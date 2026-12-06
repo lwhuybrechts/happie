@@ -87,6 +87,34 @@
     border-color: #388E3C;
 }
 
+/* Guest add form: name, optional password and the password hint stacked. */
+.housemates-page__guest-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Password length hint below the guest password field. */
+.housemates-page__hint {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.housemates-page__hint--invalid {
+    color: #b45309;
+}
+
+/* Empty or error message of the Guests section. */
+.housemates-page__section-message {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+    padding: 0 4px;
+}
+
 /* V/X action buttons — same style as CommentsSection. */
 .housemates-page__action-btn {
     display: flex;

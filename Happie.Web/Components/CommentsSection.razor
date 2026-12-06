@@ -117,7 +117,7 @@
                 </div>
             </div>
         }
-        else if (!(_isEditing || _isClosing) && !ActiveHousemateHasComment)
+        else if (!(_isEditing || _isClosing) && !ActiveHousemateHasComment && IsActivePersonListed)
         {
             <div class="comments-section__row"
                  @onclick="StartNewComment"
@@ -149,7 +149,7 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<CommentDto> Comments { get; set; } = [];
 
-    /// <summary>The attendance list used to resolve housemate info.</summary>
+    /// <summary>The attendance list of housemates and attending guests, used to resolve person info.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<AttendanceDto> Attendance { get; set; } = [];
 
@@ -187,6 +187,10 @@
 
     private bool ActiveHousemateHasComment =>
         Comments.Any(x => x.HousemateId == ActiveHousemateId);
+
+    // A guest only gets a comment slot on days the guest attends, so the new-comment row needs an attendance entry.
+    private bool IsActivePersonListed =>
+        Attendance.Any(x => x.HousemateId == ActiveHousemateId);
 
     private string ActiveHousemateName =>
         Attendance.FirstOrDefault(x => x.HousemateId == ActiveHousemateId)?.HousemateName ?? string.Empty;

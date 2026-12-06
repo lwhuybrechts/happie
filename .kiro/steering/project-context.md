@@ -73,6 +73,7 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `LoadingIndicator` | Spinner shown during background API operations |
 | `LocaleSwitcher` | Language toggle between Dutch and English |
 | `HousemateAvatar` | Colored circle with housemate initial |
+| `GuestSelectionModal` | Day plan modal listing the household's guests that do not attend yet, plus a form to create a new guest (name, optional password of at least 12 characters) and add them to the day |
 | `GuestAwareRouteView` | Replaces `RouteView` in `App.razor`; redirects guest sessions to today's day plan unless the page declares `[AllowGuests]` |
 
 ## API Conventions

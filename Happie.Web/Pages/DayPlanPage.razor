@@ -48,18 +48,21 @@
 
                     <AttendanceSection Date="@_prevDate.ToString("yyyy-MM-dd")"
                                        Attendance="@_prevDayPlan.Attendance"
+                                       GuestAttendance="@GuestsOf(_prevDayPlan)"
+                                       ActivePersonId="@_activeHousemateId"
+                                       IsGuestSession="@ActiveHousemateService.IsGuest"
                                        OnNudgeClicked="@(() => { })"
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
 
                     <CommentsSection Date="@_prevDate.ToString("yyyy-MM-dd")"
                                      Comments="@_prevDayPlan.Comments"
-                                     Attendance="@_prevDayPlan.Attendance"
+                                     Attendance="@PersonsOf(_prevDayPlan)"
                                      ActiveHousemateId="@_activeHousemateId"
                                      OnCommentChanged="@(_ => Task.CompletedTask)" />
 
                     <HistorySection History="@_prevDayPlan.History"
-                                    Attendance="@_prevDayPlan.Attendance" />
+                                    Attendance="@PersonsOf(_prevDayPlan)" />
                 </div>
             }
             else
@@ -99,18 +102,23 @@
 
                     <AttendanceSection Date="@Date"
                                        Attendance="@_dayPlan.Attendance"
+                                       GuestAttendance="@GuestsOf(_dayPlan)"
+                                       ActivePersonId="@_activeHousemateId"
+                                       IsGuestSession="@ActiveHousemateService.IsGuest"
                                        OnNudgeClicked="OpenNudgeModal"
                                        OnStatusChanged="OnAttendanceChangedAsync"
-                                       OnChefChanged="OnChefChangedAsync" />
+                                       OnChefChanged="OnChefChangedAsync"
+                                       OnAddGuestClicked="OpenGuestModalAsync"
+                                       OnGuestChanged="OnGuestChangedAsync" />
 
                     <CommentsSection Date="@Date"
                                      Comments="@_dayPlan.Comments"
-                                     Attendance="@_dayPlan.Attendance"
+                                     Attendance="@PersonsOf(_dayPlan)"
                                      ActiveHousemateId="@_activeHousemateId"
                                      OnCommentChanged="OnCommentChangedAsync" />
 
                     <HistorySection History="@_dayPlan.History"
-                                    Attendance="@_dayPlan.Attendance" />
+                                    Attendance="@PersonsOf(_dayPlan)" />
                 }
             </div>
         </div>
@@ -127,18 +135,21 @@
 
                     <AttendanceSection Date="@_nextDate.ToString("yyyy-MM-dd")"
                                        Attendance="@_nextDayPlan.Attendance"
+                                       GuestAttendance="@GuestsOf(_nextDayPlan)"
+                                       ActivePersonId="@_activeHousemateId"
+                                       IsGuestSession="@ActiveHousemateService.IsGuest"
                                        OnNudgeClicked="@(() => { })"
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
 
                     <CommentsSection Date="@_nextDate.ToString("yyyy-MM-dd")"
                                      Comments="@_nextDayPlan.Comments"
-                                     Attendance="@_nextDayPlan.Attendance"
+                                     Attendance="@PersonsOf(_nextDayPlan)"
                                      ActiveHousemateId="@_activeHousemateId"
                                      OnCommentChanged="@(_ => Task.CompletedTask)" />
 
                     <HistorySection History="@_nextDayPlan.History"
-                                    Attendance="@_nextDayPlan.Attendance" />
+                                    Attendance="@PersonsOf(_nextDayPlan)" />
                 </div>
             }
             else
@@ -154,10 +165,14 @@
     @if (_dayPlan is not null)
     {
         <NudgeModal @ref="_nudgeModal"
-                    Attendance="@_dayPlan.Attendance"
+                    Attendance="@PersonsOf(_dayPlan)"
                     ActiveHousemateId="@_activeHousemateId"
                     Date="@Date" />
     }
+
+    <GuestSelectionModal @ref="_guestModal"
+                         Date="@Date"
+                         OnGuestAdded="OnGuestChangedAsync" />
 
     <SavedDishModal @ref="_savedDishModal"
                     OnConfirm="HandleSavedDishConfirm"
@@ -178,6 +193,7 @@
     private ElementReference _carouselElement;
     private DotNetObjectReference<DayPlanPage>? _dotNetRef;
     private NudgeModal? _nudgeModal;
+    private GuestSelectionModal? _guestModal;
     private SavedDishModal _savedDishModal = default!;
     private DishPanel? _activeDishPanel;
 
@@ -669,9 +685,31 @@
         InvokeAsync(StateHasChanged);
     }
 
+    // The attending guests of a day plan; null for day plans cached before guests existed.
+    private static IReadOnlyList<AttendanceDto> GuestsOf(DayPlanResponse dayPlan) => dayPlan.GuestAttendance ?? [];
+
+    // Housemates followed by attending guests, for the surfaces that list every person of the day.
+    private static IReadOnlyList<AttendanceDto> PersonsOf(DayPlanResponse dayPlan) => dayPlan.Attendance.Concat(GuestsOf(dayPlan)).ToList();
+
     private void OpenNudgeModal()
     {
         _nudgeModal?.Open();
+    }
+
+    private async Task OpenGuestModalAsync()
+    {
+        if (_guestModal is null || _dayPlan is null)
+            return;
+
+        await _guestModal.OpenAsync(GuestsOf(_dayPlan).Select(x => x.HousemateId));
+    }
+
+    private async Task OnGuestChangedAsync(Guid guestId)
+    {
+        // The guest mutation already refetched the day plan into the cache, so read it from there.
+        var fetchResult = await CachedApi.GetDayPlanAsync(Date);
+        if (fetchResult.Data is not null)
+            _dayPlan = fetchResult.Data;
     }
 
     private async Task OnDishChangedAsync(string? newDescription)
@@ -724,7 +762,7 @@
             // If it's a new comment (not yet in the list), add it.
             if (change.Text is not null && !_dayPlan.Comments.Any(x => x.HousemateId == change.HousemateId))
             {
-                var housemate = _dayPlan.Attendance.FirstOrDefault(x => x.HousemateId == change.HousemateId);
+                var housemate = PersonsOf(_dayPlan).FirstOrDefault(x => x.HousemateId == change.HousemateId);
                 if (housemate is not null)
                     updatedComments.Add(new CommentDto(change.HousemateId, housemate.HousemateName, housemate.Color, change.Text, DateTimeOffset.Now));
             }

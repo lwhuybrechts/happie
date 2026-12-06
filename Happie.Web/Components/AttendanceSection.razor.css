@@ -41,6 +41,66 @@
     background-color: rgba(76, 175, 80, 0.08);
 }
 
+/* Title with the add-guest icon next to it. */
+.attendance-section__title-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Add-guest icon button — muted, same green as the nudge button on hover. */
+.attendance-section__add-guest-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #78909c;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.attendance-section__add-guest-btn:hover {
+    color: #4CAF50;
+    background-color: rgba(76, 175, 80, 0.08);
+}
+
+/* Divider between the housemate rows and the guest rows. */
+.attendance-section__divider {
+    height: 1px;
+    background-color: #e5e7eb;
+    margin: 4px 0;
+}
+
+/* Remove-guest button — circular outline matching the status buttons. */
+.attendance-section__remove-guest-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #d1d5db;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #9ca3af;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.attendance-section__remove-guest-btn:hover:not(:disabled) {
+    border-color: #F44336;
+    color: #F44336;
+}
+
+.attendance-section__remove-guest-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Housemate list. */
 .attendance-section__list {
     display: flex;
