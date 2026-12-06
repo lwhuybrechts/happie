@@ -1,8 +1,10 @@
+using Happie.Api.Authorization;
 using Happie.Api.Constants;
 using Happie.Api.Handlers;
 using Happie.Api.Http;
 using Happie.Api.Results;
 using Happie.Shared.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -22,6 +24,7 @@ public class LoginFunction
 
     /// <summary>Validates the household password and returns a signed JWT with the active housemate list.</summary>
     [Function("Login")]
+    [AllowAnonymous]
     public async Task<IActionResult> Run(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "auth/login")] HttpRequest request,
         CancellationToken cancellationToken)

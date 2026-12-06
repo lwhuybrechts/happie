@@ -2,14 +2,15 @@ using Azure.Data.Tables;
 using Azure.Identity;
 using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using Azure.Security.KeyVault.Secrets;
+using Happie.Api.Authorization;
 using Happie.Api.Handlers;
-using Happie.Shared.Resources;
 using Happie.Api.Infrastructure;
 using Happie.Api.Infrastructure.Mappers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Middleware;
 using Happie.Api.Options;
 using Happie.Api.Services;
+using Happie.Shared.Resources;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,9 @@ using HappieSentryOptions = Happie.Api.Options.SentryOptions;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
+// ConfigureFunctionsWebApplication activates the ASP.NET Core integration (UseAspNetCoreIntegration):
+// requests flow through a real ASP.NET Core pipeline with HttpContext, and the functions bind
+// to HttpRequest and IActionResult.
 builder.ConfigureFunctionsWebApplication();
 
 // FunctionsApplicationBuilder implements IHostApplicationBuilder, which exposes
@@ -80,16 +84,8 @@ builder.Services.AddSingleton<IIngredientRepository, IngredientRepository>();
 builder.Services.AddSingleton<ICookingInstructionRepository, CookingInstructionRepository>();
 builder.Services.AddSingleton<IIngredientCheckRepository, IngredientCheckRepository>();
 
-// Register SentryOptions with startup validation.
-builder.Services
-    .Configure<HappieSentryOptions>(builder.Configuration.GetSection(HappieSentryOptions.SectionName))
-    .AddOptionsWithValidateOnStart<HappieSentryOptions>();
-
-// Register JwtOptions with startup validation.
-// JwtSigningKey is loaded from Key Vault as a flat secret and mapped to JwtOptions.SigningKey.
-builder.Services
-    .Configure<JwtOptions>(x => x.SigningKey = builder.Configuration["JwtSigningKey"] ?? string.Empty)
-    .AddOptionsWithValidateOnStart<JwtOptions>();
+// Register SentryOptions with startup validation. The DSN is optional.
+builder.Services.AddSentryOptions();
 
 // Register authentication handlers.
 builder.Services.AddSingleton<ILoginHandler, LoginHandler>();
@@ -114,18 +110,12 @@ builder.Services.AddSingleton<IHousemateStatisticsHandler, HousemateStatisticsHa
 builder.Services.AddSingleton<SharedStringResolver>();
 
 // Register push notification services.
-builder.Services
-    .Configure<VapidOptions>(x =>
-    {
-        x.PublicKey = builder.Configuration["VapidPublicKey"] ?? string.Empty;
-        x.PrivateKey = builder.Configuration["VapidPrivateKey"] ?? string.Empty;
-    })
-    .AddOptionsWithValidateOnStart<VapidOptions>();
+builder.Services.AddVapidOptions();
 
 builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
 builder.Services.AddSingleton<IPushHandler, PushHandler>();
 
-// Register Sentry as an ILogger provider; DSN is read from SentryOptions at startup.
+// Register Sentry as an ILogger provider; DSN is read directly from the Sentry:Dsn configuration key at startup.
 // All ILogger.Log* calls and unhandled exceptions flow to Sentry automatically.
 builder.Logging.AddSentry(x =>
 {
@@ -134,7 +124,11 @@ builder.Logging.AddSentry(x =>
     x.MinimumEventLevel = LogLevel.Warning;
 });
 
-// Register JWT authentication middleware.
-builder.UseMiddleware<JwtMiddleware>();
+// Register JwtOptions (JwtSigningKey from Key Vault, validated at startup), ASP.NET Core JWT
+// bearer authentication, and the authorization policies (default policy and AllowGuests).
+builder.Services.AddFunctionsAuthorization();
+
+// Register the authentication and authorization middleware.
+builder.UseMiddleware<FunctionsAuthorizationMiddleware>();
 
 builder.Build().Run();

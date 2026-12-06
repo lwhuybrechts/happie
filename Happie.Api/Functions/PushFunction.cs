@@ -1,7 +1,9 @@
+using Happie.Api.Authorization;
 using Happie.Api.Constants;
 using Happie.Api.Handlers;
 using Happie.Api.Http;
 using Happie.Shared.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -20,7 +22,9 @@ public class PushFunction
     }
 
     /// <summary>Registers or renews the push subscription for the active housemate.</summary>
+    // Guest-accessible: registers the guest's own subscription.
     [Function("PushSubscribe")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> SubscribeAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "push/subscribe")] HttpRequest request,
         FunctionContext context,
@@ -39,7 +43,9 @@ public class PushFunction
     }
 
     /// <summary>Sends a nudge push notification to selected housemates for the given date.</summary>
+    // Guest-accessible: guests can send nudges.
     [Function("PostNudge")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> NudgeAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "days/{date}/nudge")] HttpRequest request,
         string date,

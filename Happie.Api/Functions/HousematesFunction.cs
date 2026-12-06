@@ -1,8 +1,10 @@
+using Happie.Api.Authorization;
 using Happie.Api.Constants;
 using Happie.Api.Handlers;
 using Happie.Api.Http;
 using Happie.Api.Results;
 using Happie.Shared.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -21,7 +23,9 @@ public class HousematesFunction
     }
 
     /// <summary>Returns all active (non-deleted) housemates for the authenticated household.</summary>
+    // Guest-accessible: read-only person listing, needed to render names and colors.
     [Function("GetHousemates")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> GetAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "housemates")] HttpRequest request,
         FunctionContext context,

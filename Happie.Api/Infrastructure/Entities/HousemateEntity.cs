@@ -1,4 +1,5 @@
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Shared.Domain;
 
 namespace Happie.Api.Infrastructure.Entities;
 
@@ -29,4 +30,10 @@ public class HousemateEntity : MyTableEntity
 
     /// <summary>The last reported app version, or null if never reported.</summary>
     public string? AppVersion { get; set; }
+
+    /// <summary>The person kind as an integer: 0 = housemate, 1 = guest. Stored as int so the enum can be renamed freely.</summary>
+    public int Kind { get; set; } = (int)PersonKind.Housemate;
+
+    /// <summary>The BCrypt password hash for guest login, or null for housemates and password-less guests.</summary>
+    public string? PasswordHash { get; set; }
 }

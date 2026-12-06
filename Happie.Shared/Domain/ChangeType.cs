@@ -9,4 +9,7 @@ public enum ChangeType
     ChefStatusChanged,
     DinnerTime,
     DishAndDinnerTime,
+    GuestAdded,
+    GuestRemoved,
+    GuestChefStatus,
 }

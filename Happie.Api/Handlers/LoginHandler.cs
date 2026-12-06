@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Happie.Api.Results;
@@ -7,6 +6,7 @@ using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Domain;
 using Happie.Shared.Domain;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Happie.Api.Handlers;
@@ -55,16 +55,15 @@ public class LoginHandler : ILoginHandler
         var securityKey = new SymmetricSecurityKey(keyBytes);
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
+        var tokenDescriptor = new SecurityTokenDescriptor
         {
-            new Claim("householdId", householdId.ToString()),
+            Subject = new ClaimsIdentity([new Claim("householdId", householdId.ToString())]),
+            Issuer = _jwtOptions.Issuer,
+            Audience = _jwtOptions.Audience,
+            Expires = DateTime.UtcNow.AddDays(30),
+            SigningCredentials = credentials,
         };
 
-        var tokenDescriptor = new JwtSecurityToken(
-            claims: claims,
-            expires: DateTime.UtcNow.AddDays(30),
-            signingCredentials: credentials);
-
-        return new JwtSecurityTokenHandler().WriteToken(tokenDescriptor);
+        return new JsonWebTokenHandler().CreateToken(tokenDescriptor);
     }
 }

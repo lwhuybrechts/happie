@@ -1,5 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Text;
 using ExpectedObjects;
 using Happie.Api.Handlers;
@@ -8,6 +6,7 @@ using Happie.Api.Options;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Domain;
 using Happie.Shared.Domain;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
 using MsOptions = Microsoft.Extensions.Options;
@@ -85,11 +84,34 @@ public class LoginHandlerTests
             ClockSkew = TimeSpan.Zero,
         };
 
-        var handler = new JwtSecurityTokenHandler();
-        var principal = handler.ValidateToken(result!.Token, validationParameters, out _);
-        var claim = principal.FindFirst("householdId");
+        var validationResult = await new JsonWebTokenHandler().ValidateTokenAsync(result!.Token, validationParameters);
 
-        Assert.Equal(householdId.ToString(), claim?.Value);
+        Assert.True(validationResult.IsValid);
+        Assert.Equal(householdId.ToString(), validationResult.ClaimsIdentity.FindFirst("householdId")?.Value);
+    }
+
+    /// <summary>New tokens carry the configured issuer and audience, keep the short claim names, HS256, and a 30-day expiry.</summary>
+    [Fact]
+    public async Task HandleAsync_CorrectPassword_ReturnsTokenWithIssuerAudienceAndThirtyDayExpiry()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword("correct-password");
+
+        SetupGetAllHouseholds(new List<Household> { new(householdId, "Test Household", passwordHash) });
+        SetupGetAllHousemates(householdId, new List<Housemate>());
+
+        // Act.
+        var result = await _sut.HandleAsync("correct-password");
+
+        // Assert.
+        var token = new JsonWebTokenHandler().ReadJsonWebToken(result!.Token);
+
+        Assert.Equal(JwtOptions.DefaultIssuer, token.Issuer);
+        Assert.Contains(JwtOptions.DefaultAudience, token.Audiences);
+        Assert.Equal(SecurityAlgorithms.HmacSha256, token.Alg);
+        Assert.Equal(householdId.ToString(), token.GetClaim("householdId").Value);
+        Assert.InRange(token.ValidTo, DateTime.UtcNow.AddDays(30).AddMinutes(-1), DateTime.UtcNow.AddDays(30).AddMinutes(1));
     }
 
     /// <summary>Correct password excludes soft-deleted housemates from the result.</summary>

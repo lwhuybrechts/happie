@@ -8,4 +8,10 @@ public static class FunctionContextKeys
 
     /// <summary>Key for the validated housemate ID (Guid).</summary>
     public const string HousemateId = "HousemateId";
+
+    /// <summary>Key for the pinned person ID of a guest session (Guid).</summary>
+    public const string PersonId = "PersonId";
+
+    /// <summary>Key for the session role, e.g. "guest" (string).</summary>
+    public const string Role = "Role";
 }

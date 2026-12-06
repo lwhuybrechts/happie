@@ -135,6 +135,32 @@ return new NotFoundObjectResult(new ApiErrorResponse("Housemate not found.", Api
 _ => throw new InvalidOperationException($"Unhandled {nameof(MyOutcome)}: {outcome}"),
 ```
 
+### Authentication and authorization (MUST follow)
+
+JwtBearer validates the token. The isolated worker does not enforce `[Authorize]` itself (Azure/azure-functions-dotnet-worker#903), so `FunctionsAuthorizationMiddleware` reads each function's `[Authorize]` and `[AllowAnonymous]` attributes and evaluates them the way ASP.NET Core's `UseAuthorization` does.
+
+- A new function needs no attribute. The default policy requires a signed-in user who is not a guest.
+- To open a function to guests, add `[Authorize(Policy = AuthorizationPolicies.AllowGuests)]` and list the route in the guest-accessible endpoints of the guest-attendance design. A guest function that acts on a specific person also needs a self-only check (guest-attendance design, task 3.4).
+- Use `[AllowAnonymous]` only for the login endpoint. Any new anonymous endpoint needs an explicit decision.
+- Any other `[Authorize(Policy = ...)]` or `[Authorize(Roles = ...)]` is enforced. Register new policies in `AddFunctionsAuthorization`.
+- Read the signed-in identity from `FunctionContext.Items` via `FunctionContextKeys` (`HouseholdId`, `HousemateId`, and `PersonId`/`Role` for guests). NEVER parse the token or headers in a function.
+- NEVER require a positive housemate role or any claim that older tokens lack. Tokens on cached clients live for 30 days and only carry `householdId` (new tokens also carry `iss` and `aud`). Changes to token validation must keep existing tokens valid, or be rolled out in two steps (see task 10.3 for issuer/audience).
+
+```csharp
+// Guest-accessible function: opted in with the AllowGuests policy.
+[Function("GetDayPlan")]
+[Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+public async Task<IActionResult> GetAsync(
+    [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "days/{date}")] HttpRequest request,
+    string date,
+    FunctionContext context,
+    CancellationToken cancellationToken)
+{
+    var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+    ...
+}
+```
+
 ---
 
 ## Configuration — Options Pattern (MUST follow)
@@ -144,9 +170,12 @@ _ => throw new InvalidOperationException($"Unhandled {nameof(MyOutcome)}: {outco
 - **ALWAYS use the Options Pattern** — NEVER inject `IConfiguration` directly into services
 - Create strongly-typed options classes in `Happie.Api/Options/`
 - Options class naming: `{Feature}Options.cs` (e.g., `JwtOptions`, `VapidOptions`)
-- Include a `const string SectionName` property for the configuration section name
+- Options filled from Key Vault secrets are read by the secret name: declare a `const string` per secret (`JwtOptions.KeyVaultSecretName`, `VapidOptions.PublicKeySecretName`/`PrivateKeySecretName`) and read it in `.Configure<IConfiguration>(...)`
+- Options bound from a configuration section declare `const string SectionName` and use `.BindConfiguration(SectionName)` (e.g. `SentryOptions`)
 - Add `DataAnnotations` validation attributes to options properties (`[Required]`, `[Range]`, etc.)
-- Register options using `.AddOptionsWithValidateOnStart<TOptions>()` to validate at startup, not at first use
+- Register options with `services.AddOptions<TOptions>()`, then bind (`.BindConfiguration(...)` or `.Configure(...)`), then `.ValidateDataAnnotations().ValidateOnStart()`. `ValidateOnStart()` alone (and `AddOptionsWithValidateOnStart<T>()`) does NOT check the `[Required]` attributes; `ValidateDataAnnotations()` is what does
+- Put each registration in an extension method (e.g. `AddVapidOptions`) so a unit test can build the same registration and call `IStartupValidator.Validate()`
+- Make a value optional only by design (no `[Required]`, nullable property, comment why), e.g. the Sentry DSN (`SentryOptions.Dsn` is `string?`)
 - Inject options into services using `IOptions<TOptions>`
 
 ```csharp
@@ -155,6 +184,12 @@ using System.ComponentModel.DataAnnotations;
 public class VapidOptions
 {
     public const string SectionName = "Vapid";
+
+    // The Key Vault secret name used to populate PublicKey.
+    public const string PublicKeySecretName = "VapidPublicKey";
+
+    // The Key Vault secret name used to populate PrivateKey.
+    public const string PrivateKeySecretName = "VapidPrivateKey";
 
     [Required(ErrorMessage = "Vapid:PublicKey is required.")]
     public string PublicKey { get; set; } = string.Empty;
@@ -165,9 +200,16 @@ public class VapidOptions
 ```
 
 ```csharp
-// Registration with startup validation.
-services.Configure<VapidOptions>(configuration.GetSection(VapidOptions.SectionName))
-        .AddOptionsWithValidateOnStart<VapidOptions>();
+// Registration with startup validation (DataAnnotations are only checked because of ValidateDataAnnotations).
+services
+    .AddOptions<VapidOptions>()
+    .Configure<IConfiguration>((options, configuration) =>
+    {
+        options.PublicKey = configuration[VapidOptions.PublicKeySecretName] ?? string.Empty;
+        options.PrivateKey = configuration[VapidOptions.PrivateKeySecretName] ?? string.Empty;
+    })
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 ```
 
 ```csharp

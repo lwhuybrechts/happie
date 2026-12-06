@@ -1,9 +1,11 @@
+using Happie.Api.Authorization;
 using Happie.Api.Constants;
 using Happie.Api.Handlers;
 using Happie.Api.Http;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
 using Happie.Shared.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -32,7 +34,9 @@ public class DaysFunction
     }
 
     /// <summary>Returns the full day plan for the given date.</summary>
+    // Guest-accessible: date must be today or later, enforced in the day scoping for guest sessions.
     [Function("GetDayPlan")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> GetAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "days/{date}")] HttpRequest request,
         string date,
@@ -50,7 +54,9 @@ public class DaysFunction
     }
 
     /// <summary>Returns attendance summaries for a date range, used by the calendar view.</summary>
+    // Guest-accessible: the range is clamped to start at today for guest sessions.
     [Function("GetCalendar")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> GetCalendarAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "days")] HttpRequest request,
         FunctionContext context,
@@ -185,7 +191,9 @@ public class DaysFunction
     }
 
     /// <summary>Upserts the comment for a housemate on the given date.</summary>
+    // Guest-accessible: self only, only when attending.
     [Function("PutComment")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> PutCommentAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "days/{date}/comments/{housemateId}")] HttpRequest request,
         string date,
@@ -249,7 +257,9 @@ public class DaysFunction
     }
 
     /// <summary>Deletes the comment for a housemate on the given date.</summary>
+    // Guest-accessible: self only.
     [Function("DeleteComment")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> DeleteCommentAsync(
         [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "days/{date}/comments/{housemateId}")] HttpRequest request,
         string date,

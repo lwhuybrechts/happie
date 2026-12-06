@@ -24,6 +24,7 @@ All secrets are stored in Azure Key Vault. The Functions app loads them at start
 | `TableStorageConnectionString` | Connection string for Azure Table Storage |
 | `VapidPublicKey` | VAPID public key for Web Push |
 | `VapidPrivateKey` | VAPID private key for Web Push |
+| `Sentry--Dsn` | Sentry DSN for server-side error monitoring, read as `Sentry:Dsn`. Optional: Sentry stays off without it |
 
 For local development, set `KeyVaultUri` in `local.settings.json` and authenticate via `az login`.
 
@@ -102,6 +103,7 @@ Unhandled enum values in switch expressions throw `InvalidOperationException` ra
 3. JWT stored in `localStorage`, sent as `Bearer` token on all requests
 4. `ActiveHousemateId` stored separately in `localStorage`, sent as `X-Housemate-Id`
 5. On return visits the stored JWT is validated; if still valid the user skips the password screen
+6. The API validates the token with ASP.NET Core JwtBearer and checks access with authorization policies per function (see `api-conventions.md`)
 
 ## Running Locally
 

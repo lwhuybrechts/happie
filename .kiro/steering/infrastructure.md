@@ -36,7 +36,9 @@ All resources use the base name `happie` with suffixes:
 | `TableStorageConnectionString` | Full connection string for the Storage Account |
 | `VapidPublicKey` | VAPID public key for Web Push |
 | `VapidPrivateKey` | VAPID private key for Web Push |
-| `SentryDsn` | Sentry Data Source Name for error monitoring |
+| `Sentry--Dsn` | Sentry Data Source Name for server-side error monitoring (read as `Sentry:Dsn`) |
+
+The Key Vault configuration provider maps `--` in secret names to the `:` configuration separator, so `Sentry--Dsn` is read as `Sentry:Dsn`. Nested configuration keys must use `--` in secret names.
 
 ## Common Infrastructure Commands
 
