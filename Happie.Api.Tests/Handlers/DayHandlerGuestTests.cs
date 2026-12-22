@@ -335,6 +335,145 @@ public class DayHandlerGuestTests
         _attendanceRepositoryMock.Verify(x => x.UpsertChefStatusAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    /// <summary>The chef toggle is accepted for a guest that is unsure.</summary>
+    [Fact]
+    public async Task UpsertGuestChefStatusAsync_UnknownGuest_ReturnsTrue()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, new AttendanceRecord(HouseholdId, guest.Id, FarDate, AttendanceStatus.Unknown, false, null));
+
+        // Act.
+        var result = await _sut.UpsertGuestChefStatusAsync(HouseholdId, FarDate, guest.Id, true, guest.Id);
+
+        // Assert.
+        Assert.True(result);
+    }
+
+    /// <summary>Adding a guest that is unsure keeps the status and writes nothing.</summary>
+    [Fact]
+    public async Task AddGuestToDayAsync_AlreadyUnknown_DoesNothing()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, new AttendanceRecord(HouseholdId, guest.Id, FarDate, AttendanceStatus.Unknown, false, null));
+
+        // Act.
+        var result = await _sut.AddGuestToDayAsync(HouseholdId, FarDate, guest.Id, guest.Id);
+
+        // Assert.
+        Assert.True(result);
+        _attendanceRepositoryMock.Verify(x => x.UpsertAsync(It.IsAny<AttendanceRecord>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>Setting an attending guest to unsure stores the status, keeps the chef flag and writes an Attendance entry.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_EatingInGuestToUnknown_StoresStatusAndWritesHistory()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, new AttendanceRecord(HouseholdId, guest.Id, FarDate, AttendanceStatus.EatingIn, true, null));
+
+        // Act.
+        var result = await _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, guest.Id, AttendanceStatus.Unknown, guest.Id);
+
+        // Assert.
+        Assert.True(result);
+        _attendanceRepositoryMock.Verify(x => x.UpsertAsync(
+            It.Is<AttendanceRecord>(y => y.HousemateId == guest.Id && y.Status == AttendanceStatus.Unknown && y.IsChef),
+            It.IsAny<CancellationToken>()), Times.Once);
+        _dayHistoryRepositoryMock.Verify(x => x.AddAsync(
+            It.Is<DayHistoryEntry>(y => y.ChangeType == ChangeType.Attendance
+                && y.TranslationKey == TranslationKeys.HistoryAttendanceSetSelf
+                && JsonSerializer.Deserialize<Dictionary<string, string>>(y.Parameters)!["status"] == "Unknown"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>A housemate that changes a guest status gets the key for changing someone else.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_ChangedByHousemate_UsesOtherPersonKey()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, new AttendanceRecord(HouseholdId, guest.Id, FarDate, AttendanceStatus.Unknown, false, null));
+
+        // Act.
+        await _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, guest.Id, AttendanceStatus.EatingIn, Guid.NewGuid());
+
+        // Assert.
+        _dayHistoryRepositoryMock.Verify(x => x.AddAsync(
+            It.Is<DayHistoryEntry>(y => y.TranslationKey == TranslationKeys.HistoryAttendanceSet),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>Setting the status a guest already has writes nothing.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_SameStatus_DoesNothing()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, new AttendanceRecord(HouseholdId, guest.Id, FarDate, AttendanceStatus.EatingIn, false, null));
+
+        // Act.
+        var result = await _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, guest.Id, AttendanceStatus.EatingIn, guest.Id);
+
+        // Assert.
+        Assert.True(result);
+        _attendanceRepositoryMock.Verify(x => x.UpsertAsync(It.IsAny<AttendanceRecord>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>Setting the status is rejected for a guest that does not attend.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_NotAttending_ReturnsFalse()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, FarDate, null);
+
+        // Act.
+        var result = await _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, guest.Id, AttendanceStatus.Unknown, guest.Id);
+
+        // Assert.
+        Assert.False(result);
+        _attendanceRepositoryMock.Verify(x => x.UpsertAsync(It.IsAny<AttendanceRecord>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>Setting the status is rejected for a housemate.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_Housemate_ReturnsFalse()
+    {
+        // Arrange.
+        var housemate = CreatePerson(PersonKind.Housemate);
+        SetupPerson(housemate);
+        SetupAttendance(housemate.Id, FarDate, new AttendanceRecord(HouseholdId, housemate.Id, FarDate, AttendanceStatus.EatingIn, false, null));
+
+        // Act.
+        var result = await _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, housemate.Id, AttendanceStatus.Unknown, housemate.Id);
+
+        // Assert.
+        Assert.False(result);
+    }
+
+    /// <summary>A guest cannot be set to not eating in, because leaving the day removes the guest.</summary>
+    [Fact]
+    public async Task UpsertGuestStatusAsync_NotEatingIn_Throws()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+
+        // Act.
+        var act = () => _sut.UpsertGuestStatusAsync(HouseholdId, FarDate, guestId, AttendanceStatus.NotEatingIn, guestId);
+
+        // Assert.
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(act);
+    }
+
     private void SetupPerson(Housemate person)
     {
         _housemateRepositoryMock

@@ -310,6 +310,25 @@ public class CachedApiClientGuestsTests
     }
 
     [Fact]
+    public async Task SaveGuestStatusAsync_Offline_QueuesMutationAndSetsStatusInCachedDayPlan()
+    {
+        // Arrange.
+        var guest = CreateGuests()[0];
+        SetupConnectivityOffline();
+        SetupDayPlanCacheReturns(new List<AttendanceDto> { new(guest.Id, guest.Name, guest.Color, AttendanceStatus.EatingIn, false) });
+        var storedDayPlan = SetupCaptureDayPlanPut();
+
+        // Act.
+        var result = await _sut.SaveGuestStatusAsync(Date, guest.Id, AttendanceStatus.Unknown);
+
+        // Assert.
+        Assert.True(result);
+        _mutationQueueMock.Verify(x => x.EnqueueAsync(HouseholdId, It.Is<QueuedMutation>(y =>
+            y.Method == "PUT" && y.Url == $"days/{Date}/guests/{guest.Id}/status" && y.Body == """{"status":0}""")), Times.Once);
+        Assert.Equal(AttendanceStatus.Unknown, JsonSerializer.Deserialize<DayPlanResponse>(storedDayPlan.Value!)!.GuestAttendance!.Single().Status);
+    }
+
+    [Fact]
     public async Task GetDayPlanAsync_GuestSession_DoesNotPrePopulateSavedDishes()
     {
         // Arrange.

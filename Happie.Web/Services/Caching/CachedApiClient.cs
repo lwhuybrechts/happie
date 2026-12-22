@@ -507,6 +507,18 @@ public class CachedApiClient : ICachedApiClient
             householdId => ApplyGuestChefOptimisticUpdate(householdId, date, guestId, isChef));
     }
 
+    public async Task<bool> SaveGuestStatusAsync(string date, Guid guestId, AttendanceStatus status)
+    {
+        var request = new UpdateGuestStatusRequest(status);
+
+        return await SendDayGuestMutationAsync(
+            date,
+            HttpMethod.Put,
+            $"days/{date}/guests/{guestId}/status",
+            request,
+            householdId => ApplyGuestStatusOptimisticUpdate(householdId, date, guestId, status));
+    }
+
     private async Task<GuestMutationResult> SendGuestMutationAsync(Func<Task<HttpResponseMessage>> send)
     {
         var householdId = await GetHouseholdIdAsync();
@@ -1004,6 +1016,21 @@ public class CachedApiClient : ICachedApiClient
 
         if (removed is not null)
             await UpdateCalendarColorAsync(householdId, date, removed.Color, false);
+    }
+
+    private async Task ApplyGuestStatusOptimisticUpdate(string householdId, string date, Guid guestId, AttendanceStatus status)
+    {
+        var dayPlan = await GetCachedDayPlanAsync(householdId, date);
+        var guest = dayPlan?.GuestAttendance?.FirstOrDefault(x => x.HousemateId == guestId);
+        if (dayPlan?.GuestAttendance is null || guest is null)
+            return;
+
+        var updatedGuestAttendance = dayPlan.GuestAttendance
+            .Select(x => x.HousemateId == guestId ? x with { Status = status } : x)
+            .ToList();
+
+        await SaveDayPlanUpdateAsync(householdId, date, dayPlan with { GuestAttendance = updatedGuestAttendance });
+        await UpdateCalendarColorAsync(householdId, date, guest.Color, status == AttendanceStatus.EatingIn);
     }
 
     private async Task ApplyGuestChefOptimisticUpdate(string householdId, string date, Guid guestId, bool isChef)

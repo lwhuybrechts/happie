@@ -10,7 +10,7 @@ This keeps calendar dots, eating-in counts, nudges, history, and statistics near
 
 1. **One person table, not two.** `HousemateEntity` gains a `Kind` property (`int`: 0 = Housemate, 1 = Guest, append-only enum `PersonKind` in `Happie.Shared.Domain`) and a nullable `PasswordHash` (BCrypt, guests only). The table name `Housemates` stays; no data migration of partition/row keys. The domain record `Housemate` is renamed conceptually but kept as-is with the two added fields to limit blast radius; handlers filter by `Kind` where the surfaces differ.
 
-2. **Attendance records are person-keyed.** `AttendanceRecord.HousemateId` already works as an opaque person GUID; guests write records with the same shape. A guest's record always has `Status = EatingIn`. "Guest added to a day" is defined as: an attendance record exists for that guest on that date. Removal deletes the record and the guest's comment for that date.
+2. **Attendance records are person-keyed.** `AttendanceRecord.HousemateId` already works as an opaque person GUID; guests write records with the same shape. A guest's record has `Status = EatingIn` when the guest is added and may change to `Unknown` (the ? button). A guest never has another stored status: the ✗ button removes the guest from the day instead. "Guest added to a day" is defined as: an attendance record exists for that guest on that date. Removal deletes the record and the guest's comment for that date.
 
 3. **Guest sessions are pinned in the token.** The JWT gains `personId` and `role` claims. For housemate logins, `personId` is absent and `X-Housemate-Id` may be any active housemate (current behavior preserved). For guest logins, `personId` is the guest's ID; the authorization middleware rejects any `X-Housemate-Id` that differs. This makes identity spoofing by guests impossible without touching the housemate flow.
 
@@ -72,6 +72,7 @@ flowchart TD
 | POST | `/api/days/{date}/guests` | housemate, guest (self) | Add guest to the day (creates EatingIn record) |
 | DELETE | `/api/days/{date}/guests/{guestId}` | housemate, guest (self) | Remove guest; deletes record and comment |
 | PUT | `/api/days/{date}/guests/{guestId}/chef` | housemate, guest (self) | Toggle chef/helping status |
+| PUT | `/api/days/{date}/guests/{guestId}/status` | housemate, guest (self) | Set the status of an attending guest to `EatingIn` or `Unknown` |
 
 `GET /api/days/{date}` and `GET /api/days` (the calendar/days list) are unchanged in shape; the response already carries attendance, comments, and per-person colors, extended to guests. The day plan response gains `guestAttendance` (the attending guests, same shape as `attendance`) and `attendance` lists housemates only. The full guest list is not part of the day plan: guest sessions would see non-attending guests, and most requests do not need it. The client loads it from `GET /api/guests` (housemate only) when the Guest Selection Modal opens, caches it like saved dishes, and refreshes the cache after every guest mutation.
 
@@ -87,6 +88,7 @@ Enforcement is policy-driven: a route is guest-accessible if and only if its fun
 - `POST /api/days/{date}/guests` — self only
 - `DELETE /api/days/{date}/guests/{guestId}` — self only
 - `PUT /api/days/{date}/guests/{guestId}/chef` — self only
+- `PUT /api/days/{date}/guests/{guestId}/status` — self only
 - `PUT /api/days/{date}/comments/{guestId}` — self only, only when attending
 - `DELETE /api/days/{date}/comments/{guestId}` — self only
 - `POST /api/days/{date}/nudge` — send

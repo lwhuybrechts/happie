@@ -52,7 +52,7 @@ public interface IDayHandler
 
     /// <summary>
     /// Adds an active guest to a day by creating an <c>EatingIn</c> attendance record and writes a history entry.
-    /// Does nothing when the guest already attends. Returns <c>false</c> if the guest does not exist, is deleted, or is not a guest.
+    /// Does nothing when the guest already attends, whether eating in or unsure. Returns <c>false</c> if the guest does not exist, is deleted, or is not a guest.
     /// </summary>
     Task<bool> AddGuestToDayAsync(Guid householdId, DateOnly date, Guid guestId, Guid actingPersonId, CancellationToken cancellationToken = default);
 
@@ -67,6 +67,13 @@ public interface IDayHandler
     /// Returns <c>false</c> if the guest does not exist, is deleted, is not a guest, or does not attend that day.
     /// </summary>
     Task<bool> UpsertGuestChefStatusAsync(Guid householdId, DateOnly date, Guid guestId, bool isChef, Guid actingPersonId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sets the status of an attending guest to <c>EatingIn</c> or <c>Unknown</c>, keeps the chef flag and writes a history entry.
+    /// Does nothing when the status is unchanged. Returns <c>false</c> if the guest does not exist, is deleted, is not a guest, or does not attend that day.
+    /// Throws <see cref="ArgumentOutOfRangeException"/> for any other status, because a guest leaves the day with <see cref="RemoveGuestFromDayAsync"/>.
+    /// </summary>
+    Task<bool> UpsertGuestStatusAsync(Guid householdId, DateOnly date, Guid guestId, AttendanceStatus status, Guid actingPersonId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Returns attendance summaries (housemate color + status) for all days in the given date range.

@@ -123,6 +123,27 @@ public class DayHandlerGetDayPlanGuestTests
             .ShouldEqual(result.GuestAttendance!.ToList());
     }
 
+    /// <summary>A guest that is unsure attends the day and keeps the Unknown status.</summary>
+    [Fact]
+    public async Task GetDayPlanAsync_UnknownGuest_GuestAttendanceKeepsUnknownStatus()
+    {
+        // Arrange.
+        var guest = CreatePerson("Gina", PersonKind.Guest, 0);
+        SetupGetAllHousemates(new List<Housemate> { guest });
+        SetupGetAttendanceByDate(new List<AttendanceRecord>
+        {
+            new(HouseholdId, guest.Id, Date, AttendanceStatus.Unknown, false, null),
+        });
+
+        // Act.
+        var result = await _sut.GetDayPlanAsync(HouseholdId, Date);
+
+        // Assert.
+        new List<AttendanceDto> { new(guest.Id, guest.Name, guest.Color, AttendanceStatus.Unknown, false) }
+            .ToExpectedObject()
+            .ShouldEqual(result.GuestAttendance!.ToList());
+    }
+
     /// <summary>The calendar shows the color of a guest that is eating in and ignores a deleted guest.</summary>
     [Fact]
     public async Task GetCalendarAsync_ActiveAndDeletedGuestEatingIn_ContainsOnlyActiveGuestColor()

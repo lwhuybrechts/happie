@@ -94,14 +94,19 @@
         {
             var guestId = guest.HousemateId;
             var canEdit = CanEditGuest(guestId);
+            var guestStatus = GetStatus(guestId);
+            var isGuestExpanded = _stateManager.IsCollapseEnabled && _stateManager.IsExpanded(guestId);
+            var isGuestCollapsed = _stateManager.IsCollapseEnabled && !_stateManager.IsExpanded(guestId);
 
-            <div class="attendance-section__row attendance-section__row--guest">
+            <div class="attendance-section__row attendance-section__row--guest"
+                 @onmouseenter="() => HandleMouseEnterAsync(guestId)"
+                 @onmouseleave="() => HandleMouseLeaveAsync(guestId)">
                 <div class="attendance-section__housemate">
                     <HousemateAvatar Name="@guest.HousemateName" Color="@guest.Color" />
-                    <span class="attendance-section__name">@guest.HousemateName</span>
+                    <span class="attendance-section__name @(isGuestExpanded ? "attendance-section__name--truncated" : "")">@guest.HousemateName</span>
                 </div>
                 <div class="attendance-section__buttons attendance-section__buttons--guest">
-                    <button class="attendance-section__chef-btn @(GetIsChef(guestId) ? "attendance-section__chef-btn--active" : "")"
+                    <button class="attendance-section__chef-btn @(GetIsChef(guestId) ? "attendance-section__chef-btn--active" : "") @GetChefCollapseClass(guestId)"
                             @onclick="() => ToggleChefAsync(guestId, isGuest: true)"
                             disabled="@(!canEdit || _chefSavingIds.Contains(guestId))"
                             aria-pressed="@(GetIsChef(guestId) ? "true" : "false")"
@@ -111,12 +116,25 @@
                             <rect stroke-width="1.4" x="5.5" y="14.5" width="11" height="4" rx="1"/>
                         </svg>
                     </button>
-                    <button class="attendance-section__remove-guest-btn"
-                            @onclick="() => RemoveGuestAsync(guestId)"
-                            disabled="@(!canEdit || _removingGuestIds.Contains(guestId))"
-                            aria-label="@Localizer["Attendance_RemoveGuestAriaLabel", guest.HousemateName]">
-                        <span aria-hidden="true">✗</span>
-                    </button>
+                    <div class="attendance-section__btn-group @GetBtnGroupClass(guestId)">
+                        @foreach (var status in _statusOrder)
+                        {
+                            // A guest that attends the day is eating in or unsure. The cross removes the guest, so it is never active.
+                            var isActive = guestStatus == status;
+                            var btnClass = GetStatusButtonClass(status, guestStatus);
+
+                            <button class="attendance-section__btn @btnClass @(isActive ? "attendance-section__btn--active" : "")"
+                                    @onclick="() => HandleGuestButtonClickAsync(guestId, status)"
+                                    disabled="@(!canEdit || _removingGuestIds.Contains(guestId))"
+                                    aria-pressed="@(isActive ? "true" : "false")"
+                                    aria-expanded="@(isActive ? (isGuestExpanded ? "true" : "false") : null)"
+                                    aria-hidden="@(!isActive && isGuestCollapsed ? "true" : null)"
+                                    tabindex="@(!isActive && isGuestCollapsed ? -1 : (int?)null)"
+                                    aria-label="@GetGuestStatusAriaLabel(status, guest.HousemateName)">
+                                @GetStatusSymbol(status)
+                            </button>
+                        }
+                    </div>
                 </div>
             </div>
         }
@@ -234,7 +252,7 @@
             var keysToRemove = _optimisticOverrides
                 .Where(x =>
                 {
-                    var item = Attendance.FirstOrDefault(a => a.HousemateId == x.Key);
+                    var item = FindAttendance(x.Key);
                     return item is not null && item.Status == x.Value;
                 })
                 .Select(x => x.Key)
@@ -367,6 +385,78 @@
         }
     }
 
+    // A guest row behaves like a housemate row, except that the cross removes the guest from the day.
+    private async Task HandleGuestButtonClickAsync(Guid guestId, AttendanceStatus clickedStatus)
+    {
+        if (_stateManager.IsAnimating(guestId))
+            return;
+
+        if (!_stateManager.IsCollapseEnabled)
+        {
+            // Wide viewport: every button is visible, so the click takes effect directly.
+            await SetGuestStatusAsync(guestId, clickedStatus, GetStatus(guestId));
+            return;
+        }
+
+        if (!_stateManager.IsExpanded(guestId))
+        {
+            // Collapsed state: the active button expands the row.
+            await _stateManager.HandleActiveButtonClickAsync(guestId);
+            await UpdateOutsideClickRegistrationAsync();
+            StateHasChanged();
+            return;
+        }
+
+        // Expanded state: show the new status on the clicked button before the row collapses, so nothing flickers.
+        var currentStatus = GetStatus(guestId);
+        if (clickedStatus != currentStatus && clickedStatus != AttendanceStatus.NotEatingIn)
+        {
+            _optimisticOverrides[guestId] = clickedStatus;
+            StateHasChanged();
+            await Task.Delay(20);
+        }
+
+        await _stateManager.HandleExpandedButtonClickAsync(guestId, currentStatus, clickedStatus);
+        await UpdateOutsideClickRegistrationAsync();
+        await SetGuestStatusAsync(guestId, clickedStatus, currentStatus);
+        StateHasChanged();
+    }
+
+    private async Task SetGuestStatusAsync(Guid guestId, AttendanceStatus newStatus, AttendanceStatus previousStatus)
+    {
+        // The cross leaves the day instead of storing a status.
+        if (newStatus == AttendanceStatus.NotEatingIn)
+        {
+            await RemoveGuestAsync(guestId);
+            return;
+        }
+
+        if (newStatus == previousStatus)
+            return;
+
+        // Optimistic update.
+        _optimisticOverrides[guestId] = newStatus;
+        _errorHousemateId = null;
+
+        var success = await CachedApi.SaveGuestStatusAsync(Date, guestId, newStatus);
+
+        if (!success)
+        {
+            // Rollback: remove the optimistic override so the original value shows.
+            _optimisticOverrides.Remove(guestId);
+            _errorHousemateId = guestId;
+            return;
+        }
+
+        // Success: keep the override until the parent passes the refreshed GuestAttendance.
+        await OnGuestChanged.InvokeAsync(guestId);
+    }
+
+    private string GetGuestStatusAriaLabel(AttendanceStatus status, string guestName) =>
+        status == AttendanceStatus.NotEatingIn
+            ? Localizer["Attendance_RemoveGuestAriaLabel", guestName]
+            : GetStatusAriaLabel(status);
+
     private async Task HandleMouseEnterAsync(Guid housemateId)
     {
         if (_disposed || !_hasPointerDevice || !_isNarrowViewport)
@@ -393,7 +483,7 @@
             return;
 
         var hasExpandedRow = _stateManager.IsCollapseEnabled &&
-            Attendance.Any(x => _stateManager.IsExpanded(x.HousemateId));
+            Attendance.Concat(GuestAttendance).Any(x => _stateManager.IsExpanded(x.HousemateId));
 
         if (hasExpandedRow && !_outsideClickRegistered)
         {
@@ -467,7 +557,7 @@
         if (_optimisticOverrides.TryGetValue(housemateId, out var overrideStatus))
             return overrideStatus;
 
-        var item = Attendance.FirstOrDefault(x => x.HousemateId == housemateId);
+        var item = FindAttendance(housemateId);
         return item?.Status ?? AttendanceStatus.Unknown;
     }
 

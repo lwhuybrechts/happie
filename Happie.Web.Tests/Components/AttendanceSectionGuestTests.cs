@@ -31,7 +31,7 @@ public class AttendanceSectionGuestTests : BunitContext
     }
 
     [Fact]
-    public void Render_GuestAttendance_RendersGuestRowWithoutStatusButtons()
+    public void Render_GuestAttendance_RendersStatusButtonsWithEatingInActive()
     {
         // Arrange.
         var guest = CreateGuestAttendance(false);
@@ -40,11 +40,14 @@ public class AttendanceSectionGuestTests : BunitContext
         var cut = RenderAttendanceSection(guest);
 
         // Assert.
-        Assert.Empty(cut.FindAll(".attendance-section__row--guest .attendance-section__btn"));
+        var buttons = cut.FindAll(".attendance-section__row--guest .attendance-section__btn");
+        Assert.Equal(
+            new[] { ("✓", true), ("?", false), ("✗", false) },
+            buttons.Select(x => (x.TextContent.Trim(), x.ClassList.Contains("attendance-section__btn--active"))).ToArray());
     }
 
     [Fact]
-    public void Render_GuestAttendance_RendersChefAndRemoveButtons()
+    public void Render_GuestAttendance_RendersChefButtonAndStatusButtonGroup()
     {
         // Arrange.
         var guest = CreateGuestAttendance(false);
@@ -56,11 +59,11 @@ public class AttendanceSectionGuestTests : BunitContext
         Assert.Equal(
             (1, 1),
             (cut.FindAll(".attendance-section__row--guest .attendance-section__chef-btn").Count,
-             cut.FindAll(".attendance-section__row--guest .attendance-section__remove-guest-btn").Count));
+             cut.FindAll(".attendance-section__row--guest .attendance-section__btn-group").Count));
     }
 
     [Fact]
-    public void Render_HousemateAndGuestAttendance_KeepsStatusButtonsOnHousemateRowOnly()
+    public void Render_HousemateAndGuestAttendance_RendersStatusButtonsOnBothRows()
     {
         // Arrange.
         var guest = CreateGuestAttendance(false);
@@ -69,7 +72,7 @@ public class AttendanceSectionGuestTests : BunitContext
         var cut = RenderAttendanceSection(guest);
 
         // Assert.
-        Assert.Equal(3, cut.FindAll(".attendance-section__btn").Count);
+        Assert.Equal(6, cut.FindAll(".attendance-section__btn").Count);
     }
 
     [Fact]
@@ -98,7 +101,7 @@ public class AttendanceSectionGuestTests : BunitContext
     }
 
     [Fact]
-    public async Task RemoveButtonClick_GuestRow_RemovesGuestFromDay()
+    public async Task NotEatingInButtonClick_GuestRowOnWideViewport_RemovesGuestFromDay()
     {
         // Arrange.
         var guest = CreateGuestAttendance(false);
@@ -106,10 +109,121 @@ public class AttendanceSectionGuestTests : BunitContext
         var cut = RenderAttendanceSection(guest);
 
         // Act.
-        await cut.Find(".attendance-section__row--guest .attendance-section__remove-guest-btn").ClickAsync();
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:last-child").ClickAsync();
 
         // Assert.
         _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(Date, _guestId), Times.Once);
+    }
+
+    [Fact]
+    public async Task EatingInButtonClick_GuestRowOnWideViewport_DoesNotRemoveGuest()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false);
+        var cut = RenderAttendanceSection(guest);
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:first-child").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task NotEatingInButtonClick_GuestRowOnNarrowViewport_ExpandsFirstAndRemovesGuestAfterSecondClick()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false);
+        SetupRemoveGuestFromDay();
+        SetupNarrowViewport();
+        var cut = RenderAttendanceSection(guest);
+        var activeButton = cut.Find(".attendance-section__row--guest .attendance-section__btn--active");
+        await activeButton.ClickAsync();
+        _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:last-child").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(Date, _guestId), Times.Once);
+    }
+
+    [Fact]
+    public async Task QuestionMarkButtonClick_GuestRowOnNarrowViewport_SavesUnknownStatusWithoutRemovingGuest()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false);
+        SetupNarrowViewport();
+        SetupSaveGuestStatus(AttendanceStatus.Unknown);
+        var cut = RenderAttendanceSection(guest);
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn--active").ClickAsync();
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:nth-child(2)").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.SaveGuestStatusAsync(Date, _guestId, AttendanceStatus.Unknown), Times.Once);
+        _cachedApiMock.Verify(x => x.RemoveGuestFromDayAsync(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task QuestionMarkButtonClick_GuestRowOnWideViewport_SavesUnknownStatus()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false);
+        SetupSaveGuestStatus(AttendanceStatus.Unknown);
+        var cut = RenderAttendanceSection(guest);
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:nth-child(2)").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.SaveGuestStatusAsync(Date, _guestId, AttendanceStatus.Unknown), Times.Once);
+    }
+
+    [Fact]
+    public async Task CheckButtonClick_UnknownGuestRowOnWideViewport_SavesEatingInStatus()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false) with { Status = AttendanceStatus.Unknown };
+        SetupSaveGuestStatus(AttendanceStatus.EatingIn);
+        var cut = RenderAttendanceSection(guest);
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:first-child").ClickAsync();
+
+        // Assert.
+        _cachedApiMock.Verify(x => x.SaveGuestStatusAsync(Date, _guestId, AttendanceStatus.EatingIn), Times.Once);
+    }
+
+    [Fact]
+    public async Task QuestionMarkButtonClick_GuestRowOnWideViewportSaveFails_RollsBackToEatingIn()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false);
+        _cachedApiMock
+            .Setup(x => x.SaveGuestStatusAsync(Date, _guestId, AttendanceStatus.Unknown))
+            .ReturnsAsync(false);
+        var cut = RenderAttendanceSection(guest);
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest .attendance-section__btn:nth-child(2)").ClickAsync();
+
+        // Assert.
+        Assert.Equal("✓", cut.Find(".attendance-section__row--guest .attendance-section__btn--active").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_UnknownGuestAttendance_RendersQuestionMarkActive()
+    {
+        // Arrange.
+        var guest = CreateGuestAttendance(false) with { Status = AttendanceStatus.Unknown };
+
+        // Act.
+        var cut = RenderAttendanceSection(guest);
+
+        // Assert.
+        Assert.Equal("?", cut.Find(".attendance-section__row--guest .attendance-section__btn--active").TextContent.Trim());
     }
 
     [Fact]
@@ -201,6 +315,18 @@ public class AttendanceSectionGuestTests : BunitContext
         _cachedApiMock
             .Setup(x => x.RemoveGuestFromDayAsync(Date, _guestId))
             .ReturnsAsync(true);
+    }
+
+    private void SetupSaveGuestStatus(AttendanceStatus status)
+    {
+        _cachedApiMock
+            .Setup(x => x.SaveGuestStatusAsync(Date, _guestId, status))
+            .ReturnsAsync(true);
+    }
+
+    private void SetupNarrowViewport()
+    {
+        JSInterop.Setup<bool>("happie.registerViewportListener", _ => true).SetResult(true);
     }
 
     private void SetupLocalizer()

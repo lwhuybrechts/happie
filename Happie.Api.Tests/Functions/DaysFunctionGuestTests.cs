@@ -365,6 +365,87 @@ public class DaysFunctionGuestTests
         Assert.IsType<NotFoundObjectResult>(result);
     }
 
+    /// <summary>A guest changing the status of another guest is forbidden.</summary>
+    [Fact]
+    public async Task PutGuestStatusAsync_GuestOtherPerson_ReturnsForbidden()
+    {
+        // Arrange.
+        var context = CreateGuestContext(Guid.NewGuid());
+        var request = HttpRequestFactory.Create(new UpdateGuestStatusRequest(AttendanceStatus.Unknown));
+
+        // Act.
+        var result = await _sut.PutGuestStatusAsync(request, FutureDate, Guid.NewGuid().ToString(), context, CancellationToken.None);
+
+        // Assert.
+        Assert.Equal(403, Assert.IsType<ObjectResult>(result).StatusCode);
+    }
+
+    /// <summary>A guest changing its own status passes the requested value to the handler.</summary>
+    [Theory]
+    [InlineData(AttendanceStatus.EatingIn)]
+    [InlineData(AttendanceStatus.Unknown)]
+    public async Task PutGuestStatusAsync_GuestSelf_PassesRequestedStatus(AttendanceStatus status)
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var context = CreateGuestContext(guestId);
+        var request = HttpRequestFactory.Create(new UpdateGuestStatusRequest(status));
+        SetupUpsertGuestStatus(guestId, status, guestId, true);
+
+        // Act.
+        var result = await _sut.PutGuestStatusAsync(request, FutureDate, guestId.ToString(), context, CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<NoContentResult>(result);
+    }
+
+    /// <summary>A status that would remove the guest is rejected as a validation error.</summary>
+    [Fact]
+    public async Task PutGuestStatusAsync_NotEatingIn_ReturnsUnprocessableEntity()
+    {
+        // Arrange.
+        var request = HttpRequestFactory.Create(new UpdateGuestStatusRequest(AttendanceStatus.NotEatingIn));
+
+        // Act.
+        var result = await _sut.PutGuestStatusAsync(request, FutureDate, Guid.NewGuid().ToString(), CreateHousemateContext(), CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<UnprocessableEntityObjectResult>(result);
+    }
+
+    /// <summary>A guest that does not attend returns 404.</summary>
+    [Fact]
+    public async Task PutGuestStatusAsync_NotAttending_ReturnsNotFound()
+    {
+        // Arrange.
+        var request = HttpRequestFactory.Create(new UpdateGuestStatusRequest(AttendanceStatus.Unknown));
+        SetupUpsertGuestStatus(null, null, null, false);
+
+        // Act.
+        var result = await _sut.PutGuestStatusAsync(request, FutureDate, Guid.NewGuid().ToString(), CreateHousemateContext(), CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    /// <summary>A guest that is unsure may comment on the day.</summary>
+    [Fact]
+    public async Task PutCommentAsync_UnknownGuestSelf_PassesToHandler()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var context = CreateGuestContext(guestId);
+        var request = HttpRequestFactory.Create(new UpdateCommentRequest("Hello"));
+        SetupGetAttendance(guestId, new AttendanceRecord(Guid.NewGuid(), guestId, DateOnly.FromDateTime(DateTime.UtcNow), AttendanceStatus.Unknown, false, null));
+        SetupUpsertComment(guestId, "Hello");
+
+        // Act.
+        var result = await _sut.PutCommentAsync(request, FutureDate, guestId.ToString(), context, CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<NoContentResult>(result);
+    }
+
     private static string PastDate => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2).ToString("yyyy-MM-dd");
 
     private static string FutureDate => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1).ToString("yyyy-MM-dd");
@@ -415,6 +496,13 @@ public class DaysFunctionGuestTests
     {
         _dayHandlerMock
             .Setup(x => x.UpsertGuestChefStatusAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.Is<Guid>(y => guestId == null || y == guestId), It.Is<bool>(y => isChef == null || y == isChef), It.Is<Guid>(y => actingPersonId == null || y == actingPersonId), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(returns);
+    }
+
+    private void SetupUpsertGuestStatus(Guid? guestId, AttendanceStatus? status, Guid? actingPersonId, bool returns)
+    {
+        _dayHandlerMock
+            .Setup(x => x.UpsertGuestStatusAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.Is<Guid>(y => guestId == null || y == guestId), It.Is<AttendanceStatus>(y => status == null || y == status), It.Is<Guid>(y => actingPersonId == null || y == actingPersonId), It.IsAny<CancellationToken>()))
             .ReturnsAsync(returns);
     }
 

@@ -84,6 +84,9 @@ public interface ICachedApiClient
     /// <summary>Saves a guest's chef status for a day. Online it refreshes the cached day plan on success; offline it queues the mutation with an optimistic cache update.</summary>
     Task<bool> SaveGuestChefStatusAsync(string date, Guid guestId, bool isChef);
 
+    /// <summary>Saves the status (eating in or unknown) of a guest that attends a day. Online it refreshes the cached day plan on success; offline it queues the mutation with an optimistic cache update.</summary>
+    Task<bool> SaveGuestStatusAsync(string date, Guid guestId, AttendanceStatus status);
+
     /// <summary>Retries the last failed cold cache fetch.</summary>
     Task<DayPlanResponse?> RetryDayPlanAsync(string date);
 

@@ -232,7 +232,7 @@ public class DaysFunction
         if (GuestSessionGuard.IsGuest(context))
         {
             var attendance = await _attendanceRepository.GetAsync(householdId, parsedDate, parsedHousemateId, cancellationToken);
-            if (attendance?.Status != AttendanceStatus.EatingIn)
+            if (attendance?.IsGuestAttending != true)
                 return new UnprocessableEntityObjectResult(new ApiErrorResponse("Guests can only comment on a day they are attending.", ApiErrorCodes.ValidationError));
         }
 
@@ -373,6 +373,42 @@ public class DaysFunction
             return guestForbidden;
 
         var found = await _dayHandler.UpsertGuestChefStatusAsync(householdId, parsedDate, parsedGuestId, readResult.Body.IsChef, actingPersonId, cancellationToken);
+
+        if (!found)
+            return new NotFoundObjectResult(new ApiErrorResponse("Attending guest not found.", ApiErrorCodes.NotFound));
+
+        return new NoContentResult();
+    }
+
+    /// <summary>Sets the status of an attending guest on the given date to eating in or unsure.</summary>
+    // Guest-accessible: self only.
+    [Function("PutGuestStatus")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+    public async Task<IActionResult> PutGuestStatusAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "days/{date}/guests/{guestId}/status")] HttpRequest request,
+        string date,
+        string guestId,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+        var actingPersonId = (Guid)context.Items[FunctionContextKeys.HousemateId];
+
+        if (!RouteParser.TryParseDate(date, out var parsedDate, out var dateError))
+            return dateError;
+
+        if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var guidError))
+            return guidError;
+
+        var readResult = await RequestValidator.ReadAndValidateAsync<UpdateGuestStatusRequest>(request, cancellationToken);
+        if (!readResult.IsSuccess)
+            return readResult.Error;
+
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        if (guestForbidden is not null)
+            return guestForbidden;
+
+        var found = await _dayHandler.UpsertGuestStatusAsync(householdId, parsedDate, parsedGuestId, readResult.Body.Status, actingPersonId, cancellationToken);
 
         if (!found)
             return new NotFoundObjectResult(new ApiErrorResponse("Attending guest not found.", ApiErrorCodes.NotFound));

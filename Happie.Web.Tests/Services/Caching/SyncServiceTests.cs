@@ -263,6 +263,27 @@ public class SyncServiceTests
         Assert.False(JsonSerializer.Deserialize<DayPlanResponse>(storedJson.Value!)!.GuestAttendance!.Single().IsChef);
     }
 
+    [Fact]
+    public async Task ReplayMutationAsync_RejectedGuestStatus_RevertsStatusInCachedDayPlan()
+    {
+        // Arrange.
+        var guestId = Guid.NewGuid();
+        var date = new DateOnly(2025, 1, 15);
+        var sut = CreateSutWithStatusCode(HttpStatusCode.Forbidden);
+        var mutation = CreateGuestMutation("PUT", $"days/2025-01-15/guests/{guestId}/status", date, JsonSerializer.Serialize(new UpdateGuestStatusRequest(AttendanceStatus.EatingIn)));
+        SetupDequeueReturnsOnce(mutation);
+        SetupCacheWithGuestAttendance(date, guestId, false);
+        var storedJson = SetupCaptureDayPlanPut();
+        await sut.InitializeAsync();
+
+        // Act.
+        _connectivityChangedHandler?.Invoke(true);
+        await _fakeDelayService.TriggerTimerAsync();
+
+        // Assert.
+        Assert.Equal(AttendanceStatus.Unknown, JsonSerializer.Deserialize<DayPlanResponse>(storedJson.Value!)!.GuestAttendance!.Single().Status);
+    }
+
     private void SetupLocalStorageGetItem(string key, string? value)
     {
         _jsRuntimeMock

@@ -20,6 +20,7 @@ public class FunctionAuthorizationAttributesTests
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.PostDayGuestAsync)}",
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.DeleteDayGuestAsync)}",
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.PutGuestChefStatusAsync)}",
+        $"{nameof(DaysFunction)}.{nameof(DaysFunction.PutGuestStatusAsync)}",
         $"{nameof(GuestsFunction)}.{nameof(GuestsFunction.PutAsync)}",
         $"{nameof(HousematesFunction)}.{nameof(HousematesFunction.GetAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.NudgeAsync)}",

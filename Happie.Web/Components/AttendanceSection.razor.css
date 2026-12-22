@@ -104,33 +104,6 @@
     margin: 4px 0;
 }
 
-/* Remove-guest button — looks like an inactive status button of a housemate. */
-.attendance-section__remove-guest-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 2px solid #d1d5db;
-    background: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #9ca3af;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.attendance-section__remove-guest-btn:hover:not(:disabled) {
-    border-color: #6b7280;
-    color: #6b7280;
-}
-
-.attendance-section__remove-guest-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 /* Housemate list. */
 .attendance-section__list {
     display: flex;

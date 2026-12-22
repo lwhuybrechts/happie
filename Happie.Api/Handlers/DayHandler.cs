@@ -84,13 +84,13 @@ public class DayHandler : IDayHandler
             })
             .ToList();
 
-        // Build the attendance entries of the active guests that attend on this date.
+        // Build the attendance entries of the active guests that attend on this date, eating in or unsure.
         var guestAttendance = allHousemates
             .Where(x => !x.IsDeleted && x.Kind == PersonKind.Guest)
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
-            .Where(x => attendanceByHousemateId.TryGetValue(x.Id, out var guestRecord) && guestRecord.Status == AttendanceStatus.EatingIn)
-            .Select(x => new AttendanceDto(x.Id, x.Name, x.Color, AttendanceStatus.EatingIn, attendanceByHousemateId[x.Id].IsChef))
+            .Where(x => attendanceByHousemateId.TryGetValue(x.Id, out var guestRecord) && guestRecord.IsGuestAttending)
+            .Select(x => new AttendanceDto(x.Id, x.Name, x.Color, attendanceByHousemateId[x.Id].Status, attendanceByHousemateId[x.Id].IsChef))
             .ToList();
 
         // Build dish DTO.
@@ -668,10 +668,10 @@ public class DayHandler : IDayHandler
             return false;
 
         var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
-        if (existingRecord?.Status == AttendanceStatus.EatingIn)
+        if (existingRecord?.IsGuestAttending == true)
             return true;
 
-        // Keep a chef flag that was set before the guest was marked as attending.
+        // A guest joins as eating in. Keep a chef flag that was set before the guest was marked as attending.
         var record = new AttendanceRecord(householdId, guestId, date, AttendanceStatus.EatingIn, existingRecord?.IsChef ?? false, DateTimeOffset.UtcNow);
         var translationKey = actingPersonId == guestId
             ? TranslationKeys.HistoryGuestAddedSelf
@@ -727,7 +727,7 @@ public class DayHandler : IDayHandler
             return false;
 
         var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
-        if (existingRecord?.Status != AttendanceStatus.EatingIn)
+        if (existingRecord?.IsGuestAttending != true)
             return false;
 
         var translationKey = actingPersonId == guestId
@@ -750,6 +750,52 @@ public class DayHandler : IDayHandler
         await Task.WhenAll(
             _attendanceRepository.UpsertChefStatusAsync(householdId, date, guestId, isChef, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
+
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public async Task<bool> UpsertGuestStatusAsync(Guid householdId, DateOnly date, Guid guestId, AttendanceStatus status, Guid actingPersonId, CancellationToken cancellationToken = default)
+    {
+        if (status is not (AttendanceStatus.EatingIn or AttendanceStatus.Unknown))
+            throw new ArgumentOutOfRangeException(nameof(status), status, "A guest status must be EatingIn or Unknown.");
+
+        var guest = await _housemateRepository.GetAsync(householdId, guestId, cancellationToken);
+        if (guest is null || guest.Kind != PersonKind.Guest || guest.IsDeleted)
+            return false;
+
+        var existingRecord = await _attendanceRepository.GetAsync(householdId, date, guestId, cancellationToken);
+        if (existingRecord?.IsGuestAttending != true)
+            return false;
+
+        if (existingRecord.Status == status)
+            return true;
+
+        var record = existingRecord with { Status = status, LastModified = DateTimeOffset.UtcNow };
+        var translationKey = actingPersonId == guestId
+            ? TranslationKeys.HistoryAttendanceSetSelf
+            : TranslationKeys.HistoryAttendanceSet;
+        var parameters = JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["name"] = guestId.ToString(),
+            ["status"] = status.ToString()
+        });
+        var historyEntry = new DayHistoryEntry(
+            householdId,
+            date,
+            DateTimeOffset.UtcNow,
+            actingPersonId,
+            ChangeType.Attendance,
+            translationKey,
+            parameters);
+
+        await Task.WhenAll(
+            _attendanceRepository.UpsertAsync(record, cancellationToken),
+            _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
+
+        // Send auto-notifications for today and tomorrow only, like attendance changes.
+        if (IsTodayOrTomorrow(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
 
         return true;
     }

@@ -270,7 +270,7 @@ public class SyncService : ISyncService
 
     private static bool IsGuestDayMutation(QueuedMutation mutation)
     {
-        // Guest day URLs: days/{date}/guests, days/{date}/guests/{guestId}, days/{date}/guests/{guestId}/chef.
+        // Guest day URLs: days/{date}/guests, days/{date}/guests/{guestId}, days/{date}/guests/{guestId}/chef, days/{date}/guests/{guestId}/status.
         var segments = mutation.Url.Split('/');
         return segments.Length >= 3 && segments[2] == "guests";
     }
@@ -302,10 +302,25 @@ public class SyncService : ISyncService
             return dayPlan;
         }
 
-        // PUT chef: revert to the opposite of the status that was optimistically applied.
         if (segments.Length < 5 || !Guid.TryParse(segments[3], out var guestId) || mutation.Body is null)
             return null;
 
+        if (segments[4] == "status")
+        {
+            // PUT status: a guest is either eating in or unknown, so revert to the other one.
+            var statusRequest = JsonSerializer.Deserialize<UpdateGuestStatusRequest>(mutation.Body);
+            if (statusRequest is null)
+                return null;
+
+            var revertedStatus = statusRequest.Status == AttendanceStatus.EatingIn ? AttendanceStatus.Unknown : AttendanceStatus.EatingIn;
+            var revertedGuestAttendance = guestAttendance
+                .Select(x => x.HousemateId == guestId ? x with { Status = revertedStatus } : x)
+                .ToList();
+
+            return dayPlan with { GuestAttendance = revertedGuestAttendance };
+        }
+
+        // PUT chef: revert to the opposite of the status that was optimistically applied.
         var chefRequest = JsonSerializer.Deserialize<UpdateGuestChefRequest>(mutation.Body);
         if (chefRequest is null)
             return null;
