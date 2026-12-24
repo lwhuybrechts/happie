@@ -121,7 +121,8 @@ builder.Services.AddSingleton<IPushHandler, PushHandler>();
 // All ILogger.Log* calls and unhandled exceptions flow to Sentry automatically.
 builder.Logging.AddSentry(x =>
 {
-    x.Dsn = builder.Configuration[$"{HappieSentryOptions.SectionName}:{nameof(HappieSentryOptions.Dsn)}"];
+    // An empty DSN disables Sentry. A null DSN makes the Sentry SDK throw at startup.
+    x.Dsn = builder.Configuration[$"{HappieSentryOptions.SectionName}:{nameof(HappieSentryOptions.Dsn)}"] ?? string.Empty;
     x.MinimumBreadcrumbLevel = LogLevel.Information;
     x.MinimumEventLevel = LogLevel.Warning;
 });
