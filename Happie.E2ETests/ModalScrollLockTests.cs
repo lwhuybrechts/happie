@@ -3,7 +3,6 @@ using Microsoft.Playwright;
 
 namespace Happie.E2ETests;
 
-[Collection(AppCollection.Name)]
 public class ModalScrollLockTests : E2ETestBase
 {
     public ModalScrollLockTests(HappieAppFixture fixture) : base(fixture)

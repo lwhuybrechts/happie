@@ -40,7 +40,7 @@ public sealed class HappieAppFixture : IAsyncLifetime
     /// <summary>The API client, signed in as the seeded housemate.</summary>
     public HappieApiClient Api { get; private set; } = new(ApiUrl);
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _repositoryRoot = FindRepositoryRoot();
 
@@ -61,7 +61,7 @@ public sealed class HappieAppFixture : IAsyncLifetime
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_browser is not null)
             await _browser.CloseAsync();

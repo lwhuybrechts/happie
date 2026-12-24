@@ -66,6 +66,11 @@ public static class ModalScenarios
         }
 
         await page.Locator(DialogSelector).WaitForAsync();
+
+        // The add guest dialog opens with loading dots when its guests take longer than 200 ms, which happens when
+        // tests run in parallel. Wait for the list so tests never measure a half-loaded dialog.
+        if (scenario == ModalScenario.AddGuest)
+            await page.Locator(".guest-modal__loading").WaitForAsync(new() { State = WaitForSelectorState.Detached });
     }
 
     /// <summary>

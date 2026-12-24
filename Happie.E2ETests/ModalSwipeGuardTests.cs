@@ -4,7 +4,6 @@ using Microsoft.Playwright;
 namespace Happie.E2ETests;
 
 /// <summary>Swipe navigation is touch-only, so these tests run on the phone device only.</summary>
-[Collection(AppCollection.Name)]
 public class ModalSwipeGuardTests : E2ETestBase
 {
     private const float SwipeY = 400;
@@ -41,6 +40,7 @@ public class ModalSwipeGuardTests : E2ETestBase
         // Arrange.
         var page = await NewPageAsync(DeviceType.Phone);
         await ModalScenarios.OpenAsync(page, scenario);
+        await WatchCarouselAsync(page);
 
         // Act.
         await TouchGestures.SwipeAsync(page, 300, 30, 60, 30);
@@ -56,6 +56,7 @@ public class ModalSwipeGuardTests : E2ETestBase
         // Arrange.
         var page = await NewPageAsync(DeviceType.Phone);
         await ModalScenarios.OpenAsync(page, scenario);
+        await WatchCarouselAsync(page);
         var dialog = await GetBoundingBoxAsync(page, ModalScenarios.DialogSelector);
         var startX = dialog.X + dialog.Width - 40;
         var startY = dialog.Y + 30;
@@ -67,11 +68,26 @@ public class ModalSwipeGuardTests : E2ETestBase
         await AssertStaysOnDayPlanAsync(page);
     }
 
+    // The carousel handler moves the carousel through its inline style while it follows a drag, before any navigation.
+    // Recording style changes therefore shows directly whether the handler reacted, without waiting for an animation.
+    private static async Task WatchCarouselAsync(IPage page)
+    {
+        await page.EvaluateAsync("""
+            () => {
+                window.__carouselMoved = false;
+                const carousel = document.querySelector('.swipe-carousel');
+                new MutationObserver(() => { window.__carouselMoved = true; })
+                    .observe(carousel, { attributes: true, attributeFilter: ['style'] });
+            }
+            """);
+    }
+
     private static async Task AssertStaysOnDayPlanAsync(IPage page)
     {
-        // A swipe navigation animates for about 300 ms, so wait longer than that before checking.
-        await Task.Delay(1500);
+        // The handler applies drag offsets in an animation frame, so let two frames pass before reading the result.
+        await page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
 
+        Assert.False(await page.EvaluateAsync<bool>("window.__carouselMoved"), "The carousel followed the swipe.");
         Assert.Equal(ModalScenarios.DayPlanPath, new Uri(page.Url).AbsolutePath);
         Assert.Equal(1, await page.Locator(ModalScenarios.DialogSelector).CountAsync());
     }

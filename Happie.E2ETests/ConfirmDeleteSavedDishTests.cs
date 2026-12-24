@@ -3,7 +3,6 @@ using Microsoft.Playwright;
 
 namespace Happie.E2ETests;
 
-[Collection(AppCollection.Name)]
 public class ConfirmDeleteSavedDishTests : E2ETestBase
 {
     public ConfirmDeleteSavedDishTests(HappieAppFixture fixture) : base(fixture)

@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 namespace Happie.E2ETests.Infrastructure;
 
 /// <summary>Base class that opens fresh, logged-in pages for a test and closes them afterwards.</summary>
-public abstract class E2ETestBase : IAsyncLifetime
+public abstract class E2ETestBase : IAsyncDisposable
 {
     private readonly List<IPage> _pages = [];
 
@@ -14,12 +14,7 @@ public abstract class E2ETestBase : IAsyncLifetime
 
     protected HappieAppFixture Fixture { get; }
 
-    public Task InitializeAsync()
-    {
-        return Task.CompletedTask;
-    }
-
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         foreach (var page in _pages)
             await page.Context.CloseAsync();

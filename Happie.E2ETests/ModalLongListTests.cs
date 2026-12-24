@@ -3,7 +3,6 @@ using Microsoft.Playwright;
 
 namespace Happie.E2ETests;
 
-[Collection(AppCollection.Name)]
 public class ModalLongListTests : E2ETestBase
 {
     // Allows for sub-pixel rounding between layout boxes.

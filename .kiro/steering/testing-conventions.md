@@ -273,15 +273,17 @@ This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any n
 **How it runs:** `HappieAppFixture` starts Azurite, the Functions API (`func start`) and the Blazor dev server on their usual ports when they are not already running, and stops the processes it started afterwards. It seeds the test household (password `happie`) and long lists of saved dishes and guests through the API, then puts the login state in `localStorage`, so tests start logged in as Alice. One-time setup on a new machine: build the project, then run `bin/Debug/net10.0/playwright.ps1 install chromium`.
 
 **Writing tests:**
-- Inherit from `E2ETestBase` and add `[Collection(AppCollection.Name)]`, so all classes share one app and one browser.
+- Inherit from `E2ETestBase`. Do not add a `[Collection]` attribute: the app is an assembly fixture (`AssemblyInfo.cs`), shared by every test.
 - Open pages with `NewPageAsync(device)` and take the `DeviceType` as a theory parameter.
 - Open dialogs through `ModalScenarios.OpenAsync` and use its shared selectors. Add a `ModalScenario` value for a new dialog.
 - Reach the day plan through `ModalScenarios.GotoDayPlanAsync`. It waits until the swipe handler is registered. A swipe made before that is ignored, which makes swipe tests pass for the wrong reason.
 - Look up day plan elements inside `ModalScenarios.ActivePanelSelector`: the carousel also renders the previous and next day.
 - Use `TouchGestures.SwipeAsync` for swipes. Playwright itself only offers taps.
-- Wait for states (`WaitForAsync`, `WaitForFunctionAsync`) instead of fixed delays. Use a fixed delay only to prove that something does not happen, as `AssertStaysOnDayPlanAsync` does.
+- Wait for states (`WaitForAsync`, `WaitForFunctionAsync`) instead of fixed delays. To prove that something does not happen, record the first sign it would leave instead of waiting it out, as `WatchCarouselAsync` does by watching the carousel's style for a drag offset.
 - Prove that a new test can fail: break the behavior it covers once, check that the test fails, then restore the code.
 - Tests create their own throwaway data when they change or delete it, so they never depend on each other.
+
+**Parallel execution:** the project uses xUnit v3 (`xunit.v3.mtp-off`, so it keeps the VSTest runner like the other test projects) and runs up to 4 tests at the same time, also within a class. Booting the Blazor app takes about 2 seconds of every test, so more parallel tests barely help. Every test has its own browser context, so tests must not depend on shared page state, and they must cope with slower responses under load: wait for loading to finish (as `ModalScenarios.OpenAsync` does for the add guest dialog) before measuring. A test that depends on timing, such as `GuestSelectionModalOpenTests`, uses `DisableParallelization = true` so it runs alone after the others.
 
 **Devices:** every test that does not depend on touch runs on both `DeviceType.Phone` (390×844, touch, mobile header and bottom nav) and `DeviceType.Desktop` (1280×800, mouse, sidebar). The app switches layout at 641 pixels, so a dialog can break in one layout only. Swipe tests run on the phone only, because swiping is touch-only.
 
