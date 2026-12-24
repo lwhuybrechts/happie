@@ -34,7 +34,7 @@
         }
         @if (Footer is not null)
         {
-            <div class="modal-shell__footer">
+            <div class="modal-shell__footer @(ShowFooterDivider ? "modal-shell__footer--divider" : "")">
                 @Footer
             </div>
         }
@@ -80,6 +80,10 @@
     /// <summary>Optional content pinned below the body. Use the shared <c>modal-actions</c> and <c>modal-btn</c> classes for buttons.</summary>
     [Parameter]
     public RenderFragment? Footer { get; set; }
+
+    /// <summary>Whether a divider line separates the footer from the body. Use it when a long list scrolls behind the footer.</summary>
+    [Parameter]
+    public bool ShowFooterDivider { get; set; }
 
     /// <summary>Callback invoked when the user closes the dialog with the close button or by tapping the backdrop.</summary>
     [Parameter]

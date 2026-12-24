@@ -1,7 +1,9 @@
+/* The bottom padding keeps the last dish clear of the footer divider. */
 .saved-dish-modal__body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    padding-bottom: 8px;
 }
 
 .saved-dish-modal__limit-message {

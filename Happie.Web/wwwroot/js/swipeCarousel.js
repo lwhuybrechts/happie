@@ -32,7 +32,7 @@
     // Check if the touch target is an excluded input element.
     // Mirror: SwipeCarouselMath.IsInEdgeExclusionZone handles the edge zone part — update that C# class if exclusion logic changes.
     function isExcludedTarget(target) {
-        return target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], .nudge-modal__overlay');
+        return target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"], .modal-shell__overlay');
     }
 
     // Check if clientX is in the edge exclusion zone.

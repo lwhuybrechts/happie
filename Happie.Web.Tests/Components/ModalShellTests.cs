@@ -115,6 +115,28 @@ public class ModalShellTests : BunitContext
     }
 
     [Fact]
+    public void Render_FooterWithoutDivider_HasNoDividerClass()
+    {
+        // Arrange.
+        // Act.
+        var cut = RenderShell(isOpen: true, footer: builder => builder.AddMarkupContent(0, "Footer"));
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".modal-shell__footer--divider"));
+    }
+
+    [Fact]
+    public void Render_ShowFooterDivider_AddsDividerClass()
+    {
+        // Arrange.
+        // Act.
+        var cut = RenderShell(isOpen: true, footer: builder => builder.AddMarkupContent(0, "Footer"), showFooterDivider: true);
+
+        // Assert.
+        Assert.Single(cut.FindAll(".modal-shell__footer--divider"));
+    }
+
+    [Fact]
     public async Task CloseButtonClick_Always_InvokesOnClose()
     {
         // Arrange.
@@ -201,10 +223,12 @@ public class ModalShellTests : BunitContext
         bool showCloseButton = true,
         string? errorMessage = null,
         RenderFragment? footer = null,
-        Action? onClose = null)
+        Action? onClose = null,
+        bool showFooterDivider = false)
     {
         return Render<ModalShell>(parameters => parameters
             .Add(x => x.IsOpen, isOpen)
+            .Add(x => x.ShowFooterDivider, showFooterDivider)
             .Add(x => x.Title, "Title")
             .Add(x => x.IsAlert, isAlert)
             .Add(x => x.ShowCloseButton, showCloseButton)

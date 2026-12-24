@@ -47,6 +47,7 @@ Every dialog in the app is built on the `ModalShell` component (`Happie.Web/Comp
 | `TitlePrefix` / `TitleSuffix` | Extra header content before or after the title (icon, help link). |
 | `ChildContent` | The scrollable body. Wrap it in your own element to style the content. |
 | `Footer` | Content pinned below the body. Pass it only when there is something to show. Use the shared `modal-actions` and `modal-btn` classes (`--cancel`, `--primary`, `--danger`) for buttons. |
+| `ShowFooterDivider` | Draws a line above the footer (default false). Use it only when a long list scrolls behind the footer, as in `SavedDishModal`. |
 | `OnClose` | Invoked by the close button and a backdrop tap. |
 
 For a yes/no decision use `ConfirmModal`, which wraps `ModalShell`. Components that keep their own `_isOpen` flag (open through a public `Open()` method) bind it to `IsOpen`. Components that a parent renders conditionally pass `IsOpen="true"`.
@@ -99,8 +100,8 @@ if (e.target.closest('[role="dialog"], [role="alertdialog"], .modal-shell__overl
 ```
 
 When adding a new modal that can appear on a swipe-enabled page, ensure:
-1. The modal is built on `ModalShell`, whose dialog has `role="dialog"` or `role="alertdialog"` and whose overlay uses `.modal-shell__overlay`. Both are already covered by the `closest()` check.
-2. Only a modal that does not use `ModalShell` needs its overlay class added to the selector in `index.html`. Prefer using `ModalShell` instead.
+1. The modal is built on `ModalShell`, whose dialog has `role="dialog"` or `role="alertdialog"` and whose overlay uses `.modal-shell__overlay`. Both are already covered by the `closest()` checks in `index.html` and `wwwroot/js/swipeCarousel.js`.
+2. Only a modal that does not use `ModalShell` needs its overlay class added to the selectors in those two files. Prefer using `ModalShell` instead.
 
 ### Scroll Lock (MUST follow)
 

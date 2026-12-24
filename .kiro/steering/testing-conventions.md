@@ -264,6 +264,29 @@ using Xunit;
 
 This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any new integration test project that uses shared tables MUST include the same file.
 
+## End-to-end tests — Playwright (MUST follow)
+
+`Happie.E2ETests` runs the real app in headless Chromium, at a phone and a desktop viewport. Use it for behavior that bUnit cannot see because bUnit has no browser: layout and scrolling, touch gestures and swiping, body scroll lock, and anything that depends on JavaScript in `wwwroot`.
+
+**When to run them (MUST follow):** run `dotnet test Happie.E2ETests` before reporting a task as done whenever a change touches modals (`ModalShell` and everything built on it), swipe or touch handling, scroll behavior, `wwwroot/index.html` or `wwwroot/js/`, or the CSS layout of a page. Do not ask the user to check these by hand when an end-to-end test can check them; add a test instead. Mention the result in the final report.
+
+**How it runs:** `HappieAppFixture` starts Azurite, the Functions API (`func start`) and the Blazor dev server on their usual ports when they are not already running, and stops the processes it started afterwards. It seeds the test household (password `happie`) and long lists of saved dishes and guests through the API, then puts the login state in `localStorage`, so tests start logged in as Alice. One-time setup on a new machine: build the project, then run `bin/Debug/net10.0/playwright.ps1 install chromium`.
+
+**Writing tests:**
+- Inherit from `E2ETestBase` and add `[Collection(AppCollection.Name)]`, so all classes share one app and one browser.
+- Open pages with `NewPageAsync(device)` and take the `DeviceType` as a theory parameter.
+- Open dialogs through `ModalScenarios.OpenAsync` and use its shared selectors. Add a `ModalScenario` value for a new dialog.
+- Reach the day plan through `ModalScenarios.GotoDayPlanAsync`. It waits until the swipe handler is registered. A swipe made before that is ignored, which makes swipe tests pass for the wrong reason.
+- Look up day plan elements inside `ModalScenarios.ActivePanelSelector`: the carousel also renders the previous and next day.
+- Use `TouchGestures.SwipeAsync` for swipes. Playwright itself only offers taps.
+- Wait for states (`WaitForAsync`, `WaitForFunctionAsync`) instead of fixed delays. Use a fixed delay only to prove that something does not happen, as `AssertStaysOnDayPlanAsync` does.
+- Prove that a new test can fail: break the behavior it covers once, check that the test fails, then restore the code.
+- Tests create their own throwaway data when they change or delete it, so they never depend on each other.
+
+**Devices:** every test that does not depend on touch runs on both `DeviceType.Phone` (390×844, touch, mobile header and bottom nav) and `DeviceType.Desktop` (1280×800, mouse, sidebar). The app switches layout at 641 pixels, so a dialog can break in one layout only. Swipe tests run on the phone only, because swiping is touch-only.
+
+**Pipeline:** the `e2e-tests` job in `.github/workflows/deploy.yml` runs these tests on every pipeline run, in parallel with `build-and-test`. Both deploy jobs wait for it, so a failing end-to-end test blocks the deployment. The job writes a throwaway `Happie.Api/local.settings.json`, because that file is not in source control. When a new API setting becomes required at startup, add it to that step as well.
+
 ## Property-based tests (FsCheck)
 
 - Use **FsCheck 3.1+** which supports `async` property callbacks natively — **never use `GetAwaiter().GetResult()`**

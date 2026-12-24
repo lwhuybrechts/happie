@@ -90,6 +90,9 @@
 
     private const int MaximumNameLength = 50;
 
+    // How long opening waits for the guests before it shows the dialog with loading dots.
+    private const int MaximumOpenDelayMilliseconds = 200;
+
     // The API error code for a rejected payload; the name is validated here, so it refers to the password.
     private const string ValidationErrorCode = "VALIDATION_ERROR";
 
@@ -138,7 +141,11 @@
         ? Localizer["GuestModal_PasswordHintOptional", MinimumPasswordLength]
         : Localizer["GuestModal_PasswordHintLength", _newPassword.Length, MinimumPasswordLength];
 
-    /// <summary>Opens the modal and loads the household's guests, leaving out the guests that already attend the day.</summary>
+    /// <summary>
+    /// Loads the household's guests, leaving out the guests that already attend the day, and opens the modal.
+    /// Cached guests load within the wait, so the dialog opens with its full content and never renders an empty frame.
+    /// A slower cold fetch opens the dialog with loading dots after the wait, so the tap still gets quick feedback.
+    /// </summary>
     public async Task OpenAsync(IEnumerable<Guid> attendingGuestIds)
     {
         _attendingGuestIds = attendingGuestIds.ToHashSet();
@@ -150,10 +157,14 @@
         _hasGuests = false;
         _loadError = false;
         _isLoading = true;
+
+        var loadTask = LoadGuestsAsync();
+        await Task.WhenAny(loadTask, Task.Delay(MaximumOpenDelayMilliseconds));
+
         _isOpen = true;
         StateHasChanged();
 
-        await LoadGuestsAsync();
+        await loadTask;
     }
 
     private async Task LoadGuestsAsync()

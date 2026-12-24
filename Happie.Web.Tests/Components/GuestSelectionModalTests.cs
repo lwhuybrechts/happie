@@ -212,6 +212,24 @@ public class GuestSelectionModalTests : BunitContext
         Assert.Equal("A", cut.Find(".guest-modal__guest-btn .avatar__initial").TextContent);
     }
 
+    [Fact]
+    public async Task OpenAsync_SlowFetch_OpensWithLoadingDotsBeforeGuestsArrive()
+    {
+        // Arrange.
+        var pendingFetch = new TaskCompletionSource<GuestsFetchResult>();
+        SetupGetGuestsPending(pendingFetch);
+        var cut = Render<GuestSelectionModal>(parameters => parameters.Add(x => x.Date, Date));
+
+        // Act.
+        var openTask = cut.InvokeAsync(() => cut.Instance.OpenAsync([]));
+
+        // Assert.
+        cut.WaitForState(() => cut.FindAll(".guest-modal__loading").Count == 1, TimeSpan.FromSeconds(5));
+        pendingFetch.SetResult(new GuestsFetchResult([CreateGuest("Available", 0)], false, false));
+        await openTask;
+        Assert.Single(cut.FindAll(".guest-modal__guest-btn"));
+    }
+
     private static async Task OpenAsync(IRenderedComponent<GuestSelectionModal> cut, params Guid[] attendingGuestIds)
     {
         await cut.InvokeAsync(() => cut.Instance.OpenAsync(attendingGuestIds));
@@ -222,6 +240,13 @@ public class GuestSelectionModalTests : BunitContext
         _cachedApiMock
             .Setup(x => x.GetGuestsAsync())
             .ReturnsAsync(new GuestsFetchResult(guests.ToList(), false, false));
+    }
+
+    private void SetupGetGuestsPending(TaskCompletionSource<GuestsFetchResult> pendingFetch)
+    {
+        _cachedApiMock
+            .Setup(x => x.GetGuestsAsync())
+            .Returns(pendingFetch.Task);
     }
 
     private void SetupCreateGuest(string name, string? password, GuestDto created)
