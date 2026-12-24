@@ -549,6 +549,18 @@
   <data name="SavedDishes_Delete" xml:space="preserve">
     <value>Verwijder {0}</value>
   </data>
+  <data name="SavedDishes_DeleteConfirmTitle" xml:space="preserve">
+    <value>Gerecht verwijderen</value>
+  </data>
+  <data name="SavedDishes_DeleteConfirmMessage" xml:space="preserve">
+    <value>Weet je zeker dat je {0} wilt verwijderen?</value>
+  </data>
+  <data name="SavedDishes_DeleteCancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="SavedDishes_DeleteConfirm" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
   <data name="SavedDishes_AlreadyExists" xml:space="preserve">
     <value>Dit gerecht bestaat al.</value>
   </data>

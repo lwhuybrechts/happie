@@ -123,7 +123,7 @@
                                 </svg>
                             </button>
                             <button class="saved-dishes-page__icon-btn saved-dishes-page__icon-btn--danger"
-                                    @onclick="() => DeleteDishAsync(dish)"
+                                    @onclick="() => ConfirmDelete(dish)"
                                     disabled="@(!ConnectivityService.IsOnline)"
                                     title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)"
                                     aria-label="@Localizer["SavedDishes_Delete", dish.Description]">
@@ -175,6 +175,17 @@
         <p class="saved-dishes-page__info-text saved-dishes-page__info-text--future">@Localizer["SavedDishes_ExplanationFuture"]</p>
     </div>
 
+    @* Delete confirmation modal. *@
+    @if (_confirmDeleteDish is not null)
+    {
+        <ConfirmModal Title="@Localizer["SavedDishes_DeleteConfirmTitle"]"
+                      Message="@Localizer["SavedDishes_DeleteConfirmMessage", _confirmDeleteDish.Description]"
+                      CancelText="@Localizer["SavedDishes_DeleteCancel"]"
+                      ConfirmText="@Localizer["SavedDishes_DeleteConfirm"]"
+                      OnConfirm="DeleteDishAsync"
+                      OnCancel="CancelDelete" />
+    }
+
     @* Error toast. *@
     @if (_errorMessage is not null)
     {
@@ -197,6 +208,9 @@
     private string _newDishDescription = string.Empty;
     private ElementReference _addInputRef;
     private bool _shouldFocusAdd;
+
+    // Delete confirmation state.
+    private SavedDishDto? _confirmDeleteDish;
 
     // Highlight animation state.
     private Guid? _highlightedDishId;
@@ -426,8 +440,23 @@
 
     // --- Delete dish ---
 
-    private async Task DeleteDishAsync(SavedDishDto dish)
+    private void ConfirmDelete(SavedDishDto dish)
     {
+        _confirmDeleteDish = dish;
+    }
+
+    private void CancelDelete()
+    {
+        _confirmDeleteDish = null;
+    }
+
+    private async Task DeleteDishAsync()
+    {
+        if (_confirmDeleteDish is not { } dish)
+            return;
+
+        _confirmDeleteDish = null;
+
         if (!ConnectivityService.IsOnline)
         {
             ShowError(Localizer["Error_RequiresInternet"]);

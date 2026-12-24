@@ -549,6 +549,18 @@
   <data name="SavedDishes_Delete" xml:space="preserve">
     <value>Delete {0}</value>
   </data>
+  <data name="SavedDishes_DeleteConfirmTitle" xml:space="preserve">
+    <value>Delete dish</value>
+  </data>
+  <data name="SavedDishes_DeleteConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to delete {0}?</value>
+  </data>
+  <data name="SavedDishes_DeleteCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SavedDishes_DeleteConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
   <data name="SavedDishes_AlreadyExists" xml:space="preserve">
     <value>This dish already exists.</value>
   </data>

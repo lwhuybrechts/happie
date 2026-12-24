@@ -13,7 +13,6 @@
 @inject SyncToastState SyncToastState
 @inject NavigationManager NavigationManager
 @inject IConfiguration Configuration
-@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>Happie</PageTitle>
@@ -434,71 +433,61 @@
     @* Remove confirmation modal. *@
     @if (_confirmRemoveHousemate is not null)
     {
-        <div class="modal-overlay" @onclick="CancelRemove" aria-hidden="true"></div>
-        <div class="modal-dialog" role="alertdialog" aria-labelledby="remove-dialog-title">
-            <h2 id="remove-dialog-title">@Localizer["Housemates_RemoveConfirmTitle"]</h2>
-            @if (_isLastHousemate)
-            {
-                <p>@Localizer["Housemates_RemoveLastWarning", _confirmRemoveHousemate.Name]</p>
-            }
-            else
-            {
-                <p>@Localizer["Housemates_RemoveConfirmMessage", _confirmRemoveHousemate.Name]</p>
-            }
-            <div class="modal-actions">
-                <button class="modal-btn modal-btn--cancel" @onclick="CancelRemove">@Localizer["Housemates_RemoveCancel"]</button>
-                <button class="modal-btn modal-btn--danger" @onclick="RemoveHousemateAsync">@Localizer["Housemates_RemoveConfirm"]</button>
-            </div>
-        </div>
+        <ConfirmModal Title="@Localizer["Housemates_RemoveConfirmTitle"]"
+                      Message="@(_isLastHousemate
+                          ? Localizer["Housemates_RemoveLastWarning", _confirmRemoveHousemate.Name]
+                          : Localizer["Housemates_RemoveConfirmMessage", _confirmRemoveHousemate.Name])"
+                      CancelText="@Localizer["Housemates_RemoveCancel"]"
+                      ConfirmText="@Localizer["Housemates_RemoveConfirm"]"
+                      OnConfirm="RemoveHousemateAsync"
+                      OnCancel="CancelRemove" />
     }
 
     @* Guest remove confirmation modal. *@
     @if (_confirmRemoveGuest is not null)
     {
-        <div class="modal-overlay" @onclick="CancelRemoveGuest" aria-hidden="true"></div>
-        <div class="modal-dialog" role="alertdialog" aria-labelledby="remove-guest-dialog-title">
-            <h2 id="remove-guest-dialog-title">@Localizer["Guests_RemoveConfirmTitle"]</h2>
-            <p>@Localizer["Housemates_RemoveConfirmMessage", _confirmRemoveGuest.Name]</p>
-            <div class="modal-actions">
-                <button class="modal-btn modal-btn--cancel" @onclick="CancelRemoveGuest">@Localizer["Housemates_RemoveCancel"]</button>
-                <button class="modal-btn modal-btn--danger" @onclick="RemoveGuestAsync">@Localizer["Housemates_RemoveConfirm"]</button>
-            </div>
-        </div>
+        <ConfirmModal Title="@Localizer["Guests_RemoveConfirmTitle"]"
+                      Message="@Localizer["Housemates_RemoveConfirmMessage", _confirmRemoveGuest.Name]"
+                      CancelText="@Localizer["Housemates_RemoveCancel"]"
+                      ConfirmText="@Localizer["Housemates_RemoveConfirm"]"
+                      OnConfirm="RemoveGuestAsync"
+                      OnCancel="CancelRemoveGuest" />
     }
 
     @* Guest password modal. *@
     @if (_passwordGuest is not null)
     {
-        <div class="modal-overlay" @onclick="CancelGuestPassword" aria-hidden="true"></div>
-        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="guest-password-dialog-title">
-            <h2 id="guest-password-dialog-title">@Localizer["Guests_ChangePasswordTitle", _passwordGuest.Name]</h2>
-            <input class="housemates-page__input housemates-page__input--modal"
-                   type="password"
-                   autocomplete="new-password"
-                   @ref="_guestPasswordInputRef"
-                   @bind="_guestPassword"
-                   @bind:event="oninput"
-                   @onkeydown="OnGuestPasswordKeyDownAsync"
-                   placeholder="@Localizer["Guests_ChangePasswordPlaceholder"]"
-                   aria-label="@Localizer["Guests_ChangePasswordPlaceholder"]"
-                   aria-describedby="guest-password-hint" />
-            <p id="guest-password-hint"
-               class="housemates-page__hint @(IsGuestPasswordTooShort ? "housemates-page__hint--invalid" : "")">
-                @GuestPasswordHint
-            </p>
-            @if (_guestPasswordError is not null)
-            {
-                <p class="housemates-page__modal-error" role="alert">@_guestPasswordError</p>
-            }
-            <div class="modal-actions">
-                <button class="modal-btn modal-btn--cancel" @onclick="CancelGuestPassword">@Localizer["Housemates_RemoveCancel"]</button>
-                <button class="modal-btn modal-btn--primary"
-                        @onclick="SaveGuestPasswordAsync"
-                        disabled="@(!CanSaveGuestPassword)">
-                    @Localizer["Guests_ChangePasswordSave"]
-                </button>
-            </div>
-        </div>
+        <ModalShell IsOpen="true"
+                    Title="@Localizer["Guests_ChangePasswordTitle", _passwordGuest.Name]"
+                    ErrorMessage="@_guestPasswordError"
+                    OnClose="CancelGuestPassword">
+            <ChildContent>
+                <input class="housemates-page__input housemates-page__input--modal"
+                       type="password"
+                       autocomplete="new-password"
+                       @ref="_guestPasswordInputRef"
+                       @bind="_guestPassword"
+                       @bind:event="oninput"
+                       @onkeydown="OnGuestPasswordKeyDownAsync"
+                       placeholder="@Localizer["Guests_ChangePasswordPlaceholder"]"
+                       aria-label="@Localizer["Guests_ChangePasswordPlaceholder"]"
+                       aria-describedby="guest-password-hint" />
+                <p id="guest-password-hint"
+                   class="housemates-page__hint housemates-page__hint--modal @(IsGuestPasswordTooShort ? "housemates-page__hint--invalid" : "")">
+                    @GuestPasswordHint
+                </p>
+            </ChildContent>
+            <Footer>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn--cancel" @onclick="CancelGuestPassword">@Localizer["Housemates_RemoveCancel"]</button>
+                    <button class="modal-btn modal-btn--primary"
+                            @onclick="SaveGuestPasswordAsync"
+                            disabled="@(!CanSaveGuestPassword)">
+                        @Localizer["Guests_ChangePasswordSave"]
+                    </button>
+                </div>
+            </Footer>
+        </ModalShell>
     }
 
     @* Error toast. *@
@@ -1263,9 +1252,6 @@
         _guestPassword = string.Empty;
         _guestPasswordError = null;
         _shouldFocusGuestPassword = true;
-
-        // Lock background scroll while the modal is open.
-        _ = JS.InvokeVoidAsync("happie.lockScroll");
     }
 
     private void CancelGuestPassword()
@@ -1273,9 +1259,6 @@
         _passwordGuest = null;
         _guestPassword = string.Empty;
         _guestPasswordError = null;
-
-        // Restore background scroll.
-        _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     private async Task OnGuestPasswordKeyDownAsync(KeyboardEventArgs args)
@@ -1361,10 +1344,6 @@
     public void Dispose()
     {
         CachedApi.OnGuestsUpdated -= HandleGuestsUpdated;
-
-        // Restore background scroll when the page is left with the password modal open.
-        if (_passwordGuest is not null)
-            _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     // --- Error toast ---

@@ -1,67 +1,7 @@
-.saved-dish-modal__overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-    z-index: 1100;
-}
-
-.saved-dish-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #ffffff;
-    border-radius: 16px;
-    padding: 0;
-    width: 90%;
-    max-width: 380px;
-    max-height: 90vh;
-    z-index: 1101;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    display: flex;
-    flex-direction: column;
-}
-
-.saved-dish-modal__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 24px 24px 0 24px;
-    margin-bottom: 20px;
-}
-
-.saved-dish-modal__title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0;
-    color: #1a1a1a;
-}
-
-.saved-dish-modal__close-btn {
-    background: none;
-    border: none;
-    font-size: 20px;
-    color: #666666;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
-    line-height: 1;
-}
-
-.saved-dish-modal__close-btn:hover {
-    color: #333333;
-    background-color: #f0f0f0;
-}
-
 .saved-dish-modal__body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0 24px;
 }
 
 .saved-dish-modal__limit-message {
@@ -158,8 +98,6 @@
 }
 
 .saved-dish-modal__footer {
-    border-top: 1px solid #e0e0e0;
-    padding: 16px 24px;
     display: flex;
     flex-direction: column;
     gap: 12px;

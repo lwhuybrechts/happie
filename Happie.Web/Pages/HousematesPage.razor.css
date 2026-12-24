@@ -289,87 +289,6 @@
     gap: 10px;
 }
 
-/* Modal overlay — used by delete confirmation. */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-    z-index: 1100;
-}
-
-/* Modal dialog — used by delete confirmation. */
-.modal-dialog {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #ffffff;
-    border-radius: 16px;
-    padding: 24px;
-    max-width: 380px;
-    width: calc(100% - 32px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    z-index: 1101;
-
-    /* Bootstrap's own .modal-dialog rule disables pointer events, which would let every click reach the overlay. */
-    pointer-events: auto;
-}
-
-.modal-dialog h2 {
-    font-size: 1.125rem;
-    font-weight: bold;
-    margin: 0 0 16px 0;
-    color: #111827;
-}
-
-.modal-dialog p {
-    font-size: 0.9375rem;
-    color: #6b7280;
-    margin: 0 0 20px 0;
-    line-height: 1.5;
-}
-
-/* Modal action buttons. */
-.modal-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-}
-
-.modal-btn {
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: background-color 0.15s ease;
-}
-
-.modal-btn--cancel {
-    background-color: #f3f4f6;
-    color: #374151;
-}
-
-.modal-btn--cancel:hover {
-    background-color: #e5e7eb;
-}
-
-.modal-btn--primary {
-    background-color: #4CAF50;
-    color: #ffffff;
-}
-
-.modal-btn--primary:hover:not(:disabled) {
-    background-color: #43A047;
-}
-
-.modal-btn--primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 /* Password input inside a modal dialog. */
 .housemates-page__input--modal {
     width: 100%;
@@ -377,28 +296,10 @@
     flex: none;
 }
 
-.modal-dialog .housemates-page__hint {
-    margin: 8px 0 20px 0;
+/* Hint below the password input inside a modal dialog. */
+.housemates-page__hint--modal {
+    margin: 8px 0 0 0;
     line-height: 1.4;
-}
-
-/* Error message inside a modal dialog. */
-.modal-dialog .housemates-page__modal-error {
-    background-color: #FEE2E2;
-    color: #991B1B;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 0.8125rem;
-    margin: 0 0 16px 0;
-}
-
-.modal-btn--danger {
-    background-color: #F44336;
-    color: #ffffff;
-}
-
-.modal-btn--danger:hover {
-    background-color: #D32F2F;
 }
 
 /* Error toast. */

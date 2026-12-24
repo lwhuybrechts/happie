@@ -1,0 +1,112 @@
+@inject IStringLocalizer<AppStrings> Localizer
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@* Shared dialog frame: overlay, dialog semantics, header, scrollable body, error banner and footer. Background scroll is locked while the shell is open. *@
+@if (IsOpen)
+{
+    <div class="modal-shell__overlay" @onclick="CloseAsync" aria-hidden="true"></div>
+    <div class="modal-shell"
+         role="@(IsAlert ? "alertdialog" : "dialog")"
+         aria-modal="true"
+         aria-labelledby="@_titleId">
+        <div class="modal-shell__header">
+            <div class="modal-shell__title-group">
+                @TitlePrefix
+                <h2 id="@_titleId" class="modal-shell__title">@Title</h2>
+                @TitleSuffix
+            </div>
+            @if (ShowCloseButton)
+            {
+                <button class="modal-shell__close-btn"
+                        @onclick="CloseAsync"
+                        aria-label="@Localizer["NudgeModal_Close"]">
+                    <span aria-hidden="true">✕</span>
+                </button>
+            }
+        </div>
+        <div class="modal-shell__body">
+            @ChildContent
+        </div>
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="modal-shell__error" role="alert">@ErrorMessage</div>
+        }
+        @if (Footer is not null)
+        {
+            <div class="modal-shell__footer">
+                @Footer
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private readonly string _titleId = $"modal-shell-title-{Guid.NewGuid():N}";
+    private bool _isScrollLocked;
+
+    /// <summary>Whether the dialog is shown. Background scroll is locked while this is true.</summary>
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    /// <summary>The dialog heading.</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Whether the dialog is an alert dialog that asks for a decision, instead of a regular dialog.</summary>
+    [Parameter]
+    public bool IsAlert { get; set; }
+
+    /// <summary>Whether the header shows a close button.</summary>
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = true;
+
+    /// <summary>An optional error message, shown as an alert banner between the body and the footer.</summary>
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>Content shown before the title in the header, for example an icon.</summary>
+    [Parameter]
+    public RenderFragment? TitlePrefix { get; set; }
+
+    /// <summary>Content shown after the title in the header, for example a help link.</summary>
+    [Parameter]
+    public RenderFragment? TitleSuffix { get; set; }
+
+    /// <summary>The scrollable dialog body.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Optional content pinned below the body. Use the shared <c>modal-actions</c> and <c>modal-btn</c> classes for buttons.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    /// <summary>Callback invoked when the user closes the dialog with the close button or by tapping the backdrop.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsOpen == _isScrollLocked)
+            return;
+
+        // Lock or restore background scroll when the dialog opens or closes.
+        _isScrollLocked = IsOpen;
+        await JS.InvokeVoidAsync(IsOpen ? "happie.lockScroll" : "happie.unlockScroll");
+    }
+
+    private async Task CloseAsync()
+    {
+        await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_isScrollLocked)
+            return;
+
+        // Restore background scroll when the dialog is removed while open.
+        _isScrollLocked = false;
+        await JS.InvokeVoidAsync("happie.unlockScroll");
+    }
+}

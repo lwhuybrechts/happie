@@ -33,6 +33,26 @@ If only the JWT exists (e.g., user is on the housemate selection step and reload
 
 ---
 
+## Modals: use `ModalShell` (MUST follow)
+
+Every dialog in the app is built on the `ModalShell` component (`Happie.Web/Components/ModalShell.razor`). Do not write your own overlay, dialog element, close button, scroll lock or z-index handling. The shell provides all of that, so the z-index, swipe guard, scroll lock and scrollable body rules below are already satisfied when you use it.
+
+| Parameter | Purpose |
+|---|---|
+| `IsOpen` | Shows the dialog. Background scroll is locked while it is true and restored when it turns false or the component is disposed. |
+| `Title` | Heading, linked to the dialog through `aria-labelledby`. |
+| `IsAlert` | Uses `role="alertdialog"` for decisions such as confirmations. |
+| `ShowCloseButton` | Shows the header close button (default true). |
+| `ErrorMessage` | Shows an alert banner between body and footer when not empty. |
+| `TitlePrefix` / `TitleSuffix` | Extra header content before or after the title (icon, help link). |
+| `ChildContent` | The scrollable body. Wrap it in your own element to style the content. |
+| `Footer` | Content pinned below the body. Pass it only when there is something to show. Use the shared `modal-actions` and `modal-btn` classes (`--cancel`, `--primary`, `--danger`) for buttons. |
+| `OnClose` | Invoked by the close button and a backdrop tap. |
+
+For a yes/no decision use `ConfirmModal`, which wraps `ModalShell`. Components that keep their own `_isOpen` flag (open through a public `Open()` method) bind it to `IsOpen`. Components that a parent renders conditionally pass `IsOpen="true"`.
+
+---
+
 ## Modal z-index Conventions (MUST follow)
 
 The mobile header (`.mobile-header`) and bottom nav (`.bottom-nav`) use `position: fixed` with `z-index: 1000`. All modal overlays and dialogs MUST use higher z-index values so they render above the header and bottom nav on mobile.
@@ -75,12 +95,12 @@ Pages that register `happie.registerSwipe` set `will-change: transform` on the s
 The swipe handler in `index.html` guards against this by ignoring touches that originate inside a modal:
 
 ```javascript
-if (e.target.closest('[role="dialog"], .nudge-modal__overlay, .color-modal__overlay')) return;
+if (e.target.closest('[role="dialog"], [role="alertdialog"], .modal-shell__overlay')) return;
 ```
 
 When adding a new modal that can appear on a swipe-enabled page, ensure:
-1. The modal dialog element has `role="dialog"` (already required for accessibility).
-2. If the overlay uses a class not yet listed in the `closest()` check, add it to the selector in `index.html`.
+1. The modal is built on `ModalShell`, whose dialog has `role="dialog"` or `role="alertdialog"` and whose overlay uses `.modal-shell__overlay`. Both are already covered by the `closest()` check.
+2. Only a modal that does not use `ModalShell` needs its overlay class added to the selector in `index.html`. Prefer using `ModalShell` instead.
 
 ### Scroll Lock (MUST follow)
 

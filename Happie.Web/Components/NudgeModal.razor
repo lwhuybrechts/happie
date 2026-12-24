@@ -3,30 +3,18 @@
 @inject HttpClient Http
 @inject IConnectivityService ConnectivityService
 @inject IStringLocalizer<AppStrings> Localizer
-@inject IJSRuntime JS
 
-@if (_isOpen)
-{
-    <div class="nudge-modal__overlay" @onclick="Close" aria-hidden="true"></div>
-
-    <div class="nudge-modal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="nudge-modal-title">
-
-        <div class="nudge-modal__header">
-            <div class="nudge-modal__header-left">
-                <span class="nudge-modal__bell-icon" aria-hidden="true">🔔</span>
-                <h2 id="nudge-modal-title" class="nudge-modal__title">@Localizer["NudgeModal_SendANudge"]</h2>
-                <a class="nudge-modal__help-link" href="/push-help" aria-label="@Localizer["NudgeModal_PushHelpAriaLabel"]">?</a>
-            </div>
-            <button class="nudge-modal__close-btn"
-                    @onclick="Close"
-                    aria-label="@Localizer["NudgeModal_Close"]">
-                <span aria-hidden="true">✕</span>
-            </button>
-        </div>
-
+<ModalShell IsOpen="_isOpen"
+            Title="@Localizer["NudgeModal_SendANudge"]"
+            ErrorMessage="@ErrorMessage"
+            OnClose="Close">
+    <TitlePrefix>
+        <span class="nudge-modal__bell-icon" aria-hidden="true">🔔</span>
+    </TitlePrefix>
+    <TitleSuffix>
+        <a class="nudge-modal__help-link" href="/push-help" aria-label="@Localizer["NudgeModal_PushHelpAriaLabel"]">?</a>
+    </TitleSuffix>
+    <ChildContent>
         <div class="nudge-modal__body">
             <h3 class="nudge-modal__section-header">@Localizer["NudgeModal_WhoShouldWeRemind"]</h3>
 
@@ -87,37 +75,21 @@
                 </div>
             }
         </div>
-
-        @if (_showError)
-        {
-            <div class="nudge-modal__error" role="alert">
-                @Localizer["NudgeModal_SendError"]
-            </div>
-        }
-        else if (_showOfflineError)
-        {
-            <div class="nudge-modal__error" role="alert">
-                @Localizer["Error_RequiresInternet"]
-            </div>
-        }
-
-        <div class="nudge-modal__footer">
-            <button class="nudge-modal__send-btn"
-                    @onclick="SendAsync"
-                    disabled="@(_isSending || _selectedIds.Count == 0)"
-                    aria-label="@Localizer["NudgeModal_SendNudge"]">
-                <svg class="nudge-modal__send-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m22 2-7 20-4-9-9-4Z" />
-                    <path d="M22 2 11 13" />
-                </svg>
-                @Localizer["NudgeModal_SendNudge"]
-            </button>
-        </div>
-    </div>
-}
-
-@implements IDisposable
+    </ChildContent>
+    <Footer>
+        <button class="nudge-modal__send-btn"
+                @onclick="SendAsync"
+                disabled="@(_isSending || _selectedIds.Count == 0)"
+                aria-label="@Localizer["NudgeModal_SendNudge"]">
+            <svg class="nudge-modal__send-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+            </svg>
+            @Localizer["NudgeModal_SendNudge"]
+        </button>
+    </Footer>
+</ModalShell>
 
 @code {
     /// <summary>All attendance entries for the day: the housemates followed by the attending guests. Every person except the sender is a recipient; those with Unknown status are pre-selected.</summary>
@@ -142,6 +114,12 @@
     private List<AttendanceDto> _recipients = [];
     private HashSet<Guid> _selectedIds = [];
 
+    private string? ErrorMessage => _showError
+        ? Localizer["NudgeModal_SendError"].Value
+        : _showOfflineError
+            ? Localizer["Error_RequiresInternet"].Value
+            : null;
+
     /// <summary>Opens the modal, showing every person except the sender as recipient chips and pre-selecting those with Unknown status. Guests are included: an attending guest is eating in or unsure.</summary>
     public void Open()
     {
@@ -159,17 +137,11 @@
         _showError = false;
         _showOfflineError = false;
         _isOpen = true;
-
-        // Lock background scroll while modal is open.
-        _ = JS.InvokeVoidAsync("happie.lockScroll");
     }
 
     private void Close()
     {
         _isOpen = false;
-
-        // Restore background scroll.
-        _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     private void ToggleRecipient(Guid housemateId)
@@ -220,11 +192,5 @@
 
         _isSending = false;
         Close();
-    }
-
-    public void Dispose()
-    {
-        if (_isOpen)
-            _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 }

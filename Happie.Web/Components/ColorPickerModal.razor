@@ -1,53 +1,36 @@
 @using Happie.Shared.Domain
 @inject IStringLocalizer<AppStrings> Localizer
-@inject IJSRuntime JS
 
-@if (_isOpen)
-{
-    <div class="color-modal__overlay" @onclick="Close" aria-hidden="true"></div>
+<ModalShell IsOpen="_isOpen"
+            Title="@Localizer["Housemates_ChangeColor", _housemateName]"
+            OnClose="Close">
+    <div class="color-modal__grid">
+        @foreach (var color in HousemateColors.Palette)
+        {
+            var isCurrentColor = string.Equals(color, _selectedColor, StringComparison.OrdinalIgnoreCase);
+            var isInUse = !isCurrentColor && _colorsInUse.Contains(color);
 
-    <div class="color-modal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="color-modal-title">
-
-        <div class="color-modal__header">
-            <h2 id="color-modal-title" class="color-modal__title">@Localizer["Housemates_ChangeColor", _housemateName]</h2>
-            <button class="color-modal__close-btn"
-                    @onclick="Close"
-                    aria-label="@Localizer["NudgeModal_Close"]">
-                <span aria-hidden="true">✕</span>
-            </button>
-        </div>
-
-        <div class="color-modal__grid">
-            @foreach (var color in HousemateColors.Palette)
+            @if (isInUse)
             {
-                var isCurrentColor = string.Equals(color, _selectedColor, StringComparison.OrdinalIgnoreCase);
-                var isInUse = !isCurrentColor && _colorsInUse.Contains(color);
-
-                @if (isInUse)
-                {
-                    @* The color stays unchanged; a cross marks it as taken. *@
-                    <span class="color-modal__swatch color-modal__swatch--disabled"
-                          style="background-color: @color;"
-                          aria-hidden="true">✕</span>
-                }
-                else if (isCurrentColor)
-                {
-                    <span class="color-modal__swatch color-modal__swatch--selected"
-                          style="background-color: @color;">✓</span>
-                }
-                else
-                {
-                    <button class="color-modal__swatch"
-                            style="background-color: @color;"
-                            @onclick="() => SelectColor(color)"></button>
-                }
+                @* The color stays unchanged; a cross marks it as taken. *@
+                <span class="color-modal__swatch color-modal__swatch--disabled"
+                      style="background-color: @color;"
+                      aria-hidden="true">✕</span>
             }
-        </div>
+            else if (isCurrentColor)
+            {
+                <span class="color-modal__swatch color-modal__swatch--selected"
+                      style="background-color: @color;">✓</span>
+            }
+            else
+            {
+                <button class="color-modal__swatch"
+                        style="background-color: @color;"
+                        @onclick="() => SelectColor(color)"></button>
+            }
+        }
     </div>
-}
+</ModalShell>
 
 @code {
     /// <summary>Callback invoked when the user selects a color.</summary>
@@ -67,24 +50,15 @@
         _colorsInUse = colorsInUse.ToHashSet(StringComparer.OrdinalIgnoreCase);
         _isOpen = true;
         StateHasChanged();
-
-        // Lock background scroll while modal is open.
-        _ = JS.InvokeVoidAsync("happie.lockScroll");
     }
 
     private void Close()
     {
         _isOpen = false;
-
-        // Restore background scroll.
-        _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     private async Task SelectColor(string color)
     {
-        // Restore background scroll.
-        await JS.InvokeVoidAsync("happie.unlockScroll");
-
         _isOpen = false;
         await OnColorSelected.InvokeAsync(color);
     }

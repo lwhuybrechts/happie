@@ -249,7 +249,7 @@ public class HousematesPageGuestsSectionTests : BunitContext
         await cut.Find($"{GuestListSelector} .overflow-menu__item:not(.overflow-menu__item--danger)").ClickAsync();
 
         // Assert.
-        Assert.Single(cut.FindAll(".modal-dialog input[type=password]"));
+        Assert.Single(cut.FindAll(".modal-shell input[type=password]"));
     }
 
     [Fact]
@@ -260,14 +260,14 @@ public class HousematesPageGuestsSectionTests : BunitContext
         SetupGetGuests(_firstGuest);
         SetupUpdateGuestPassword(_firstGuest.Id, new GuestMutationResult(true, _firstGuest, null, null));
         var cut = await OpenPasswordModalAsync();
-        cut.Find(".modal-dialog input[type=password]").Input(password);
+        cut.Find(".modal-shell input[type=password]").Input(password);
 
         // Act.
         await cut.Find(".modal-btn--primary").ClickAsync();
 
         // Assert.
         _cachedApiMock.Verify(x => x.UpdateGuestPasswordAsync(_firstGuest.Id, password), Times.Once);
-        Assert.Empty(cut.FindAll(".modal-dialog"));
+        Assert.Empty(cut.FindAll(".modal-shell"));
     }
 
     [Fact]
@@ -278,7 +278,7 @@ public class HousematesPageGuestsSectionTests : BunitContext
         var cut = await OpenPasswordModalAsync();
 
         // Act.
-        cut.Find(".modal-dialog input[type=password]").Input(new string('a', GuestSelectionModal.MinimumPasswordLength - 1));
+        cut.Find(".modal-shell input[type=password]").Input(new string('a', GuestSelectionModal.MinimumPasswordLength - 1));
 
         // Assert.
         Assert.True(cut.Find(".modal-btn--primary").HasAttribute("disabled"));
@@ -291,13 +291,13 @@ public class HousematesPageGuestsSectionTests : BunitContext
         SetupGetGuests(_firstGuest);
         SetupUpdateGuestPassword(_firstGuest.Id, new GuestMutationResult(false, null, "VALIDATION_ERROR", "This password is already in use."));
         var cut = await OpenPasswordModalAsync();
-        cut.Find(".modal-dialog input[type=password]").Input("new-guest-password");
+        cut.Find(".modal-shell input[type=password]").Input("new-guest-password");
 
         // Act.
         await cut.Find(".modal-btn--primary").ClickAsync();
 
         // Assert.
-        Assert.Equal("GuestModal_PasswordRejected", cut.Find(".housemates-page__modal-error").TextContent.Trim());
+        Assert.Equal("GuestModal_PasswordRejected", cut.Find(".modal-shell__error").TextContent.Trim());
     }
 
     private async Task<IRenderedComponent<HousematesPage>> OpenPasswordModalAsync()

@@ -74,6 +74,8 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `LocaleSwitcher` | Language toggle between Dutch and English |
 | `HousemateAvatar` | Colored circle with housemate initial |
 | `GuestSelectionModal` | Day plan modal listing the household's guests that do not attend yet, plus a form to create a new guest (name, optional password of at least 12 characters) and add them to the day |
+| `ModalShell` | Shared dialog frame used by every modal: overlay, dialog semantics, header with close button, scrollable body, error banner, footer slot, scroll lock, and the shared `modal-btn` button classes. Build every new dialog on it (see `ui-conventions.md`) |
+| `ConfirmModal` | Reusable confirmation dialog (title, message, cancel and danger confirm buttons) built on `ModalShell`. The parent renders it only while the confirmation is open |
 | `GuestAwareRouteView` | Replaces `RouteView` in `App.razor`; redirects guest sessions to today's day plan unless the page declares `[AllowGuests]` |
 
 ## API Conventions

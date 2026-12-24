@@ -6,24 +6,10 @@
 @inject IConnectivityService ConnectivityService
 @inject ICachedApiClient CachedApi
 
-@if (_isOpen)
-{
-    <div class="saved-dish-modal__overlay" @onclick="Close" aria-hidden="true"></div>
-
-    <div class="saved-dish-modal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="saved-dish-modal-title">
-
-        <div class="saved-dish-modal__header">
-            <h2 id="saved-dish-modal-title" class="saved-dish-modal__title">@Localizer["SavedDish_ModalTitle"]</h2>
-            <button class="saved-dish-modal__close-btn"
-                    @onclick="Close"
-                    aria-label="@Localizer["NudgeModal_Close"]">
-                <span aria-hidden="true">✕</span>
-            </button>
-        </div>
-
+<ModalShell IsOpen="_isOpen"
+            Title="@Localizer["SavedDish_ModalTitle"]"
+            OnClose="Close">
+    <ChildContent>
         <div class="saved-dish-modal__body">
             @if (!string.IsNullOrEmpty(_promoteError))
             {
@@ -59,7 +45,6 @@
                     {
                         var isSelected = _selectedDishIds.Contains(dish.Id);
                         var isDisabled = !isSelected && IsAtLimit;
-
                         <li class="saved-dish-modal__list-item" id="@($"saved-dish-{dish.Id}")">
                             <button class="saved-dish-modal__dish-btn @(isSelected ? "saved-dish-modal__dish-btn--selected" : "") @(isDisabled ? "saved-dish-modal__dish-btn--disabled" : "")"
                                     @onclick="() => ToggleDish(dish)"
@@ -77,7 +62,8 @@
                 <p class="saved-dish-modal__empty">@Localizer["SavedDish_EmptyState"]</p>
             }
         </div>
-
+    </ChildContent>
+    <Footer>
         <div class="saved-dish-modal__footer">
             <p class="saved-dish-modal__preview">@CombinedDescriptionPreview</p>
             <div class="saved-dish-modal__footer-buttons">
@@ -92,8 +78,8 @@
                 </button>
             </div>
         </div>
-    </div>
-}
+    </Footer>
+</ModalShell>
 
 @code {
     private const int SelectionLimit = 10;
@@ -127,6 +113,7 @@
     private void ComputePromotableSegments()
     {
         _promotableSegments = [];
+
         var trimmed = _currentDescription.Trim();
         if (string.IsNullOrEmpty(trimmed))
             return;
@@ -240,9 +227,6 @@
         _isOpen = true;
         StateHasChanged();
 
-        // Lock background scroll while modal is open.
-        _ = JS.InvokeVoidAsync("happie.lockScroll");
-
         // Schedule scroll after render.
         if (_scrollTargetId is not null)
             _ = ScrollToSelectedAsync(_scrollTargetId.Value);
@@ -252,9 +236,6 @@
     public void Close()
     {
         _isOpen = false;
-
-        // Restore background scroll.
-        _ = JS.InvokeVoidAsync("happie.unlockScroll");
     }
 
     /// <summary>Confirms the current selection and invokes the OnConfirm callback.</summary>
@@ -263,9 +244,6 @@
         var selectedDishes = _selectedDishIds
             .Select(id => _sortedDishes.First(x => x.Id == id))
             .ToList();
-
-        // Restore background scroll.
-        await JS.InvokeVoidAsync("happie.unlockScroll");
 
         _isOpen = false;
         await OnConfirm.InvokeAsync(selectedDishes);
@@ -280,6 +258,7 @@
     private void ToggleDish(SavedDishDto dish)
     {
         _userChangedSelection = true;
+
         if (_selectedDishIds.Contains(dish.Id))
             _selectedDishIds.Remove(dish.Id);
         else if (!IsAtLimit)
@@ -290,6 +269,7 @@
     {
         // If the user didn't manually change the selection, preserve the original custom description.
         string prefillText;
+
         if (!_userChangedSelection)
         {
             prefillText = _currentDescription;
@@ -308,9 +288,6 @@
             // User deselected everything — pass the existing custom description.
             prefillText = _currentDescription;
         }
-
-        // Restore background scroll.
-        await JS.InvokeVoidAsync("happie.unlockScroll");
 
         _isOpen = false;
         await OnCustomMode.InvokeAsync(prefillText);
@@ -334,6 +311,7 @@
                     // Add to the sorted list and auto-check it.
                     _sortedDishes.Add(created);
                     _sortedDishes = _sortedDishes.OrderBy(x => x.Description, StringComparer.OrdinalIgnoreCase).ToList();
+
                     if (!_selectedDishIds.Contains(created.Id) && !IsAtLimit)
                         _selectedDishIds.Add(created.Id);
 
@@ -348,8 +326,10 @@
             {
                 // Already exists — show error and auto-check the match.
                 _promoteError = Localizer["SavedDish_PromoteAlreadyExists"].Value;
+
                 var match = _sortedDishes.FirstOrDefault(x =>
                     string.Equals(x.Description.Trim(), segment, StringComparison.OrdinalIgnoreCase));
+
                 if (match is not null && !_selectedDishIds.Contains(match.Id) && !IsAtLimit)
                     _selectedDishIds.Add(match.Id);
 

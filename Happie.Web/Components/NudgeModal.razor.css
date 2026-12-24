@@ -1,50 +1,5 @@
-.nudge-modal__overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-    z-index: 1100;
-}
-
-.nudge-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #ffffff;
-    border-radius: 16px;
-    padding: 24px;
-    width: 90%;
-    max-width: 400px;
-    max-height: 90vh;
-    overflow-y: auto;
-    z-index: 1101;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-}
-
-.nudge-modal__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
-
-.nudge-modal__header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 .nudge-modal__bell-icon {
     font-size: 20px;
-}
-
-.nudge-modal__title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0;
-    color: #1a1a1a;
-    text-transform: uppercase;
 }
 
 .nudge-modal__help-link {
@@ -65,22 +20,6 @@
 .nudge-modal__help-link:hover {
     background-color: #ccc;
     color: #333;
-}
-
-.nudge-modal__close-btn {
-    background: none;
-    border: none;
-    font-size: 20px;
-    color: #666666;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
-    line-height: 1;
-}
-
-.nudge-modal__close-btn:hover {
-    color: #333333;
-    background-color: #f0f0f0;
 }
 
 .nudge-modal__body {
@@ -212,10 +151,6 @@
     border-color: #4CAF50;
 }
 
-.nudge-modal__footer {
-    margin-top: 20px;
-}
-
 .nudge-modal__send-btn {
     width: 100%;
     padding: 14px;
@@ -245,13 +180,4 @@
 
 .nudge-modal__send-icon {
     font-size: 16px;
-}
-
-.nudge-modal__error {
-    padding: 10px 14px;
-    border-radius: 8px;
-    background-color: #fdecea;
-    color: #c62828;
-    font-size: 13px;
-    font-weight: 500;
 }
