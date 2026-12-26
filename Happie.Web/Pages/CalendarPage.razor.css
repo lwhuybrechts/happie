@@ -24,10 +24,10 @@
 
 .calendar-page__info {
     font-size: 13px;
-    color: #666666;
+    color: var(--color-text-muted);
     text-align: center;
     line-height: 1.5;
-    background-color: rgba(76, 175, 80, 0.06);
+    background-color: var(--color-primary-alpha-06);
     border-radius: 12px;
     padding: 14px 20px;
     margin: 0;
@@ -37,8 +37,8 @@
     display: block;
     padding: 6px 16px;
     border: none;
-    background-color: rgba(76, 175, 80, 0.1);
-    color: #4CAF50;
+    background-color: var(--color-primary-alpha-10);
+    color: var(--color-primary);
     font-size: 13px;
     font-weight: 600;
     border-radius: 16px;
@@ -48,5 +48,5 @@
 }
 
 .calendar-page__today-btn:hover {
-    background-color: rgba(76, 175, 80, 0.18);
+    background-color: var(--color-primary-alpha-18);
 }

@@ -136,15 +136,15 @@ public class LoginPagePropertyTests
 
                 // Verify the CSS file contains the brand green hover rule.
                 // Since bUnit cannot test CSS pseudo-classes, we read the scoped CSS file
-                // and confirm the .housemate-row:hover rule uses #4CAF50.
+                // and confirm the .housemate-row:hover rule uses the brand green token.
                 var cssPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..",
                     "Happie.Web", "Pages", "LoginPage.razor.css");
                 var cssContent = File.ReadAllText(Path.GetFullPath(cssPath));
                 var containsBrandGreenHover = cssContent.Contains(".housemate-row:hover")
-                    && cssContent.Contains("#4CAF50");
+                    && cssContent.Contains("outline: 2px solid var(--color-primary)");
 
                 return (rowCountMatches && containsBrandGreenHover).Label(
-                    $"Expected {sortedHousemates.Count} .housemate-row elements and CSS hover rule with brand green #4CAF50");
+                    $"Expected {sortedHousemates.Count} .housemate-row elements and CSS hover rule with brand green token var(--color-primary)");
             });
     }
 

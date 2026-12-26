@@ -1,0 +1,42 @@
+@inject IStringLocalizer<AppStrings> Localizer
+@inject SessionService SessionService
+@inject IConfiguration Configuration
+
+@* The parent controls the open state. *@
+<ModalShell IsOpen="IsOpen"
+            Title="@Localizer["Settings_Title"]"
+            OnClose="OnClose">
+    <ChildContent>
+        <div class="settings-modal__body">
+            <section class="settings-modal__section">
+                <h3 class="settings-modal__label">@Localizer["Settings_Language"]</h3>
+                <LocaleSwitcher />
+            </section>
+            <section class="settings-modal__section">
+                <h3 class="settings-modal__label">@Localizer["Settings_Appearance"]</h3>
+                <ThemeSwitcher />
+            </section>
+            <p class="settings-modal__version">@Localizer["Settings_Version"]: v@(Configuration["AppVersion"])</p>
+        </div>
+    </ChildContent>
+    <Footer>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn--danger" @onclick="LogoutAsync">@Localizer["Logout"]</button>
+        </div>
+    </Footer>
+</ModalShell>
+
+@code {
+    /// <summary>Shows the dialog.</summary>
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    /// <summary>Callback invoked when the user closes the dialog.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private async Task LogoutAsync()
+    {
+        await SessionService.LogoutAsync();
+    }
+}

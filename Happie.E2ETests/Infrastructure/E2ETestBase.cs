@@ -21,9 +21,9 @@ public abstract class E2ETestBase : IAsyncDisposable
     }
 
     /// <summary>Opens a logged-in page for the device. A height overrides the device's default height.</summary>
-    protected async Task<IPage> NewPageAsync(DeviceType device, int? height = null)
+    protected async Task<IPage> NewPageAsync(DeviceType device, int? height = null, bool loggedIn = true)
     {
-        var page = await Fixture.NewPageAsync(device, height);
+        var page = await Fixture.NewPageAsync(device, height, loggedIn);
         _pages.Add(page);
         return page;
     }

@@ -1,0 +1,956 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for effective theme resolution": {
+      "status": "passed",
+      "lastRunTimestamp": 1798213546179
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `ThemePreference`, `EffectiveTheme`, and `ThemeResolver` in `Happie.Web/Theme/`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662459
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213450237
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213494379
+      }
+    ],
+    "1.2 Write property test for effective theme resolution": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662569
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213500309
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213600772
+      }
+    ],
+    "1.3 Write property test for preference storage round trip": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662636
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213603935
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213645114
+      }
+    ],
+    "1.4 Write property test for invalid stored values": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662718
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213645550
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213680985
+      }
+    ],
+    "2.1 Create `wwwroot/js/theme.js` with `happie.theme.apply`, the system `matchMedia` listener, and `try/catch` around storage access": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662786
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213451034
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213495181
+      }
+    ],
+    "2.2 Create `wwwroot/css/theme.css` with Light and Dark token sets, and update `index.html` to load `theme.css` and `theme.js` in `<head>` before `app.css`, with the `theme-color` and `color-scheme` meta tags": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662839
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213500432
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213600273
+      }
+    ],
+    "2.3 Update the `#app` loading screen styles in `app.css` to use tokens": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662905
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213683807
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213815227
+      }
+    ],
+    "3.1 Create `ThemeService` in `Happie.Web/Services/`, store the preference under `localStorage[\"theme\"]`, call `happie.theme.apply`, and handle read and write failures": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210662961
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213501169
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213599170
+      }
+    ],
+    "3.2 Register `ThemeService` in `Program.cs` and call `InitializeAsync()` after `LocaleService.InitializeAsync()`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663020
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213684586
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213816006
+      }
+    ],
+    "3.3 Write unit tests for `ThemeService`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663089
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213685333
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213816597
+      }
+    ],
+    "4.1 Add localized keys to `AppStrings.resx` (Dutch) and `AppStrings.en.resx` (English) for the three options and their accessible names": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663150
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213451772
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213495980
+      }
+    ],
+    "4.2 Create `ThemeSwitcher.razor` and `.razor.css` with `aria-label` and `aria-pressed`, styled with tokens": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663209
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213686139
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213817359
+      }
+    ],
+    "4.3 Create `SettingsModal.razor` on `ModalShell` with language, appearance, and version sections and a logout button in the footer, plus `SettingsButton.razor` (gear icon, owns the open flag)": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663262
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213820795
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213892974
+      }
+    ],
+    "4.4 Replace `LocaleSwitcher` with `SettingsButton` in `MobileHeader.razor`, and replace the version label and `LocaleSwitcher` with `SettingsButton` in `Sidebar.razor`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663325
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213897203
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214004943
+      }
+    ],
+    "4.5 Remove the version, logout button, `LogoutAsync`, and related styles and unused injections from `HousematesPage.razor` and its CSS": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663389
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213898043
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214005725
+      }
+    ],
+    "4.6 Register `ThemeService` in existing bUnit tests that render `MobileHeader` or `Sidebar`, and update `HousematesPage` tests that reference the version or logout button": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663460
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214007252
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214100810
+      }
+    ],
+    "4.7 Write bUnit tests for `ThemeSwitcher`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663556
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213821184
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213893536
+      }
+    ],
+    "4.8 Write bUnit tests for `SettingsButton` and `SettingsModal`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663611
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213898610
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214006547
+      }
+    ],
+    "4.9 Write a resource file test that the new keys exist and are non-empty in both languages": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663674
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213686614
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213818148
+      }
+    ],
+    "5. Checkpoint": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663745
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214103245
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214239646
+      }
+    ],
+    "6.1 Replace hard-coded colors in `app.css` and `Layout/*.razor.css` with tokens": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663807
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214242546
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214592221
+      }
+    ],
+    "6.2 Replace hard-coded colors in `Components/*.razor.css` (modal shell, confirm modal, attendance, calendar, comments, dish, history, nudge, pickers, banners, toasts, loading indicator)": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663873
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214243350
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214593203
+      }
+    ],
+    "6.3 Replace hard-coded colors in `Pages/*.razor.css`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663927
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214244015
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214594003
+      }
+    ],
+    "6.4 Tune the Dark token values for contrast and add `--color-avatar-ring` if any housemate color is below 3:1": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210663992
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214596306
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214808648
+      }
+    ],
+    "6.5 Add a token rule to `.kiro/steering/ui-conventions.md`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664053
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214597108
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214809312
+      }
+    ],
+    "6.6 Write a smoke test that scans CSS for color literals outside `theme.css` and an allowlist": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664109
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214597740
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214809969
+      }
+    ],
+    "6.7 Write a contrast unit test for Dark text and background token pairs and for `HousemateColors` against the Dark surface": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664159
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214813792
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798215892756
+      }
+    ],
+    "7.1 Write Playwright tests in `Happie.E2ETests`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664219
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798215894321
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216168056
+      }
+    ],
+    "8. Final checkpoint": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664271
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216225637
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216585517
+      }
+    ],
+    "9.1 Add a screenshot capture tool to `Happie.E2ETests` that takes a set label (`before`, `light`, or `dark`) and writes PNG files to `artifacts/dark-mode-screenshots/{label}/`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664327
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210668279
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213049663
+      }
+    ],
+    "9.2 Run the tool with label `before` on the unchanged app and keep the files in `artifacts/dark-mode-screenshots/before/`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664400
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213051623
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213448038
+      }
+    ],
+    "9.3 After the implementation is done, run the tool with labels `light` and `dark`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664505
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214814461
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798215893628
+      }
+    ],
+    "9.4 Generate `artifacts/dark-mode-screenshots/index.html` showing before, light, and dark side by side for every page, state, modal, and viewport, grouped by page, then give the user the link and the list of merged colors for approval": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798210664581
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216170623
+      },
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216224874
+      }
+    ],
+    "1. Add theme domain logic": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213681082
+      }
+    ],
+    "2. Add browser theme application": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213815337
+      }
+    ],
+    "3. Add `ThemeService` and register it": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798213816700
+      }
+    ],
+    "4. Add `ThemeSwitcher`": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798214100911
+      }
+    ],
+    "6. Migrate styles to tokens": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798215892922
+      }
+    ],
+    "7. End-to-end verification": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216168188
+      }
+    ],
+    "9. Screenshot review set (tasks 9.1 and 9.2 run first, before any other change)": [
+      {
+        "executionId": "563584f1-5eb1-4bf9-840d-ca35a580782a",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798216224992
+      }
+    ],
+    "10.1 Remove `--color-avatar-ring` completely: the token, every use (HousemateAvatar border color, calendar dot, donut legend swatch, nudge dot, timeline dot, LoginPage avatar, HousemateColorPicker, ColorPickerModal swatches), and the ring branch of the contrast test in `DarkThemeContrastTests`": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700585
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235704454
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235932526
+      }
+    ],
+    "10.2 Find and fix the grey bars behind subtitle text in Dark": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700686
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235705453
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235933204
+      }
+    ],
+    "10.3 Restyle `SettingsModal`: make the language and appearance options look like buttons (visible border or filled background, clear selected state) instead of links, and remove the \"About\" title so only the version is shown": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700766
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235706153
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235934010
+      }
+    ],
+    "10.4 Fix the stacking bug seen in `light` and `dark` `settings-modal-default-desktop.png`, where the Settings modal and the day plan page show together": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700851
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235706822
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235934667
+      }
+    ],
+    "10.5 Make the screenshot comparison reusable for future features": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700916
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235935334
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798236088700
+      }
+    ],
+    "10.6 Capture the new `dark` set and generate a comparison page of `dark-round1` (before) versus `dark` (after) at `artifacts/dark-mode-screenshots/index-round1.html`": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798235700970
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798236089473
+      },
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798236741827
+      }
+    ],
+    "10. Review feedback round 1 (the `dark` set as it was before this round is saved in `artifacts/dark-mode-screenshots/dark-round1/`)": [
+      {
+        "executionId": "0e137ddf-52d0-44c8-b443-7355e9526914",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798236741978
+      }
+    ],
+    "11.1 Audit the screenshot manifest for missing pages, components, and states": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381440
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237384093
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237612352
+      }
+    ],
+    "11.2 Add the missing pages and states to the manifest and drivers": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381571
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237990735
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239470617
+      }
+    ],
+    "11.3 Add two capture modes with their own manifest files, and design the mode mechanism so new modes can be added later": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381659
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237612701
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237989984
+      }
+    ],
+    "11.4 Add a completeness check so the manifests cannot silently fall behind the UI": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381725
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239471388
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239543145
+      }
+    ],
+    "11.5 Update the steering files so the agent always asks which mode to use and keeps both manifests up to date": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381791
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239472122
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239543929
+      }
+    ],
+    "11.6 Capture before, light, and dark for the states that were missing, and give the user a comparison page": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798237381861
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798239544197
+      },
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798241645833
+      }
+    ],
+    "11. Review feedback round 2 (the user keeps the Settings buttons and the removal of the avatar, dot, and color picker outlines; no work needed there)": [
+      {
+        "executionId": "6d174aa7-53ef-4ba3-abc1-01b90291c7cb",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798241646006
+      }
+    ],
+    "12.1 Add mode `changed`: captures every state, then shows only the states whose images differ between the compared sets": [
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798287459360
+      },
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288102620
+      }
+    ],
+    "12.2 Add mode `focused`: captures only the one or few states the user or agent names, to verify a new or changed feature quickly": [
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288103193
+      },
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288795230
+      }
+    ],
+    "12.3 Update the steering files and the mode list": [
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288796044
+      },
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288831479
+      }
+    ],
+    "12. More screenshot modes (the mode mechanism from task 11.3 stays: one registry entry per mode)": [
+      {
+        "executionId": "0c374acc-92fd-4667-8a9b-183e2c87ac2c",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798288831561
+      }
+    ],
+    "13.1 Make before and after captures use identical data, so differences come only from the UI": [
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289566392
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289569483
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798298658668
+      }
+    ],
+    "13.2 Replace mode `changed` by an index filter that is on by default": [
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289566478
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798298659999
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798299184002
+      }
+    ],
+    "13.3 Style the login page errors as errors instead of plain text": [
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289566566
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289570317
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798298659709
+      }
+    ],
+    "13.4 Check that the steering files match the final behavior of tasks 13.1 to 13.3 and fix any mismatch": [
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798289566677
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798299184980
+      },
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798299326525
+      }
+    ],
+    "13. Review feedback round 3": [
+      {
+        "executionId": "c5cf447f-c528-4354-b818-28e5f9521966",
+        "chatSessionId": "sess_8aaff58c-55bb-465c-a847-231aa1e0b493",
+        "timestamp": 1798299326603
+      }
+    ]
+  }
+}

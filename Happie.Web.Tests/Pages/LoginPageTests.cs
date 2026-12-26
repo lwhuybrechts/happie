@@ -102,6 +102,62 @@ public class LoginPageTests : BunitContext
     }
 
     [Fact]
+    public void SubmitLoginAsync_WrongPassword_ShowsErrorStyledAlert()
+    {
+        // Arrange.
+        _mockHttp.When("/api/auth/login")
+            .Respond(HttpStatusCode.Unauthorized);
+
+        var cut = Render<LoginPage>();
+        cut.Find("input[type=password]").Change("wrong-password");
+
+        // Act.
+        cut.Find("form").Submit();
+        cut.WaitForState(() => cut.FindAll("[role=alert]").Count > 0, TimeSpan.FromSeconds(5));
+
+        // Assert.
+        var alert = cut.Find("[role=alert]");
+        Assert.Equal("login-message login-message--error", alert.ClassName);
+    }
+
+    [Fact]
+    public void SubmitLoginAsync_NetworkFailure_ShowsErrorStyledAlert()
+    {
+        // Arrange.
+        _mockHttp.When("/api/auth/login")
+            .Throw(new HttpRequestException("Network failure."));
+
+        var cut = Render<LoginPage>();
+        cut.Find("input[type=password]").Change("some-password");
+
+        // Act.
+        cut.Find("form").Submit();
+        cut.WaitForState(() => cut.FindAll("[role=alert]").Count > 0, TimeSpan.FromSeconds(5));
+
+        // Assert.
+        var alert = cut.Find("[role=alert]");
+        Assert.Equal("login-message login-message--error Login_NetworkError", $"{alert.ClassName} {alert.TextContent}");
+    }
+
+    [Fact]
+    public void SubmitLoginAsync_Offline_ShowsWarningStyledAlert()
+    {
+        // Arrange.
+        _connectivityServiceMock.Setup(x => x.IsOnline).Returns(false);
+
+        var cut = Render<LoginPage>();
+        cut.Find("input[type=password]").Change("some-password");
+
+        // Act.
+        cut.Find("form").Submit();
+        cut.WaitForState(() => cut.FindAll("[role=alert]").Count > 0, TimeSpan.FromSeconds(5));
+
+        // Assert.
+        var alert = cut.Find("[role=alert]");
+        Assert.Equal("login-message login-message--warning Error_RequiresInternet", $"{alert.ClassName} {alert.TextContent}");
+    }
+
+    [Fact]
     public async Task SubmitLoginAsync_WhileSubmitting_SubmitButtonIsDisabled()
     {
         // Arrange.

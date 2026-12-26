@@ -8,13 +8,13 @@
     font-size: 1.5rem;
     font-weight: 700;
     margin-bottom: 12px;
-    color: #1a1a2e;
+    color: var(--color-text-heading);
 }
 
 .push-help__intro {
     font-size: 0.95rem;
     line-height: 1.5;
-    color: #333;
+    color: var(--color-text);
     margin-bottom: 24px;
 }
 
@@ -26,7 +26,7 @@
     font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 8px;
-    color: #1a1a2e;
+    color: var(--color-text-heading);
 }
 
 .push-help__steps {
@@ -34,12 +34,12 @@
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.7;
-    color: #444;
+    color: var(--color-text-secondary);
 }
 
 .push-help__note {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--color-text-muted);
     font-style: italic;
     margin-top: 16px;
     margin-bottom: 24px;
@@ -48,8 +48,8 @@
 .push-help__back {
     display: inline-block;
     padding: 10px 20px;
-    background-color: #4a6fa5;
-    color: #fff;
+    background-color: var(--color-blue-steel-light);
+    color: var(--color-text-on-accent);
     border: none;
     border-radius: 8px;
     font-size: 0.9rem;
@@ -57,5 +57,5 @@
 }
 
 .push-help__back:hover {
-    background-color: #3d5d8a;
+    background-color: var(--color-blue-steel);
 }

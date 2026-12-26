@@ -1,0 +1,43 @@
+@using Happie.Web.Theme
+@implements IDisposable
+@inject ThemeService ThemeService
+@inject IStringLocalizer<AppStrings> Localizer
+
+<div class="theme-switcher" role="group" aria-label="@Localizer["Theme_Appearance"]">
+    <button class="theme-btn @(IsActive(ThemePreference.System) ? "theme-btn--active" : "")"
+            @onclick="() => SelectAsync(ThemePreference.System)"
+            aria-pressed="@(IsActive(ThemePreference.System) ? "true" : "false")"
+            aria-label="@Localizer["Theme_SystemAriaLabel"]">
+        @Localizer["Theme_System"]
+    </button>
+    <button class="theme-btn @(IsActive(ThemePreference.Light) ? "theme-btn--active" : "")"
+            @onclick="() => SelectAsync(ThemePreference.Light)"
+            aria-pressed="@(IsActive(ThemePreference.Light) ? "true" : "false")"
+            aria-label="@Localizer["Theme_LightAriaLabel"]">
+        @Localizer["Theme_Light"]
+    </button>
+    <button class="theme-btn @(IsActive(ThemePreference.Dark) ? "theme-btn--active" : "")"
+            @onclick="() => SelectAsync(ThemePreference.Dark)"
+            aria-pressed="@(IsActive(ThemePreference.Dark) ? "true" : "false")"
+            aria-label="@Localizer["Theme_DarkAriaLabel"]">
+        @Localizer["Theme_Dark"]
+    </button>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ThemeService.PreferenceChanged += HandlePreferenceChanged;
+    }
+
+    private bool IsActive(ThemePreference preference) => ThemeService.CurrentPreference == preference;
+
+    private Task SelectAsync(ThemePreference preference) => ThemeService.SetPreferenceAsync(preference);
+
+    private void HandlePreferenceChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        ThemeService.PreferenceChanged -= HandlePreferenceChanged;
+    }
+}

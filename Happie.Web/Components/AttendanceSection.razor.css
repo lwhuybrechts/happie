@@ -17,7 +17,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
-    color: #78909c;
+    color: var(--color-text-section-label);
     letter-spacing: 0.05em;
 }
 
@@ -29,7 +29,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #4CAF50;
+    color: var(--color-primary);
     font-size: 0.8125rem;
     font-weight: 600;
     padding: 4px 8px;
@@ -38,7 +38,7 @@
 }
 
 .attendance-section__nudge-btn:hover {
-    background-color: rgba(76, 175, 80, 0.08);
+    background-color: var(--color-primary-alpha-08);
 }
 
 /* Title with the add-guest icon next to it. */
@@ -56,15 +56,15 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #78909c;
+    color: var(--color-text-section-label);
     padding: 4px;
     border-radius: 4px;
     transition: background-color 0.15s, color 0.15s;
 }
 
 .attendance-section__add-guest-btn:hover {
-    color: #4CAF50;
-    background-color: rgba(76, 175, 80, 0.08);
+    color: var(--color-primary);
+    background-color: var(--color-primary-alpha-08);
 }
 
 /* Join button of a guest session, centered below the rows. */
@@ -80,8 +80,8 @@
     padding: 12px 24px;
     border: none;
     border-radius: 12px;
-    background-color: #4CAF50;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-text-on-accent);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
@@ -89,7 +89,7 @@
 }
 
 .attendance-section__join-btn:hover:not(:disabled) {
-    background-color: #43A047;
+    background-color: var(--color-primary-hover);
 }
 
 .attendance-section__join-btn:disabled {
@@ -100,7 +100,7 @@
 /* Divider between the housemate rows and the guest rows. */
 .attendance-section__divider {
     height: 1px;
-    background-color: #e5e7eb;
+    background-color: var(--color-border-subtle);
     margin: 4px 0;
 }
 
@@ -116,8 +116,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
     border-radius: 8px;
     padding: 10px 12px;
 }
@@ -136,7 +136,7 @@
 .attendance-section__name {
     font-weight: 600;
     font-size: 0.9375rem;
-    color: #111827;
+    color: var(--color-text-strong);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -155,7 +155,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid #d1d5db;
+    border: 2px solid var(--color-border-strong);
     background: none;
     cursor: pointer;
     display: flex;
@@ -163,13 +163,13 @@
     justify-content: center;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .attendance-section__btn:hover:not(:disabled) {
-    border-color: #6b7280;
-    color: #6b7280;
+    border-color: var(--color-text-muted-cool);
+    color: var(--color-text-muted-cool);
 }
 
 .attendance-section__btn:disabled {
@@ -179,47 +179,47 @@
 
 /* EatingIn active state — green filled. */
 .attendance-section__btn--eating-in {
-    background-color: #4CAF50;
-    border-color: #4CAF50;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-on-accent);
 }
 
 .attendance-section__btn--eating-in:hover:not(:disabled) {
-    background-color: #43A047;
-    border-color: #43A047;
-    color: #ffffff;
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: var(--color-text-on-accent);
 }
 
 /* Unknown active state — yellow filled. */
 .attendance-section__btn--unknown {
-    background-color: #FFC107;
-    border-color: #FFC107;
-    color: #ffffff;
+    background-color: var(--color-warning);
+    border-color: var(--color-warning);
+    color: var(--color-text-on-accent);
 }
 
 .attendance-section__btn--unknown:hover:not(:disabled) {
-    background-color: #FFB300;
-    border-color: #FFB300;
-    color: #ffffff;
+    background-color: var(--color-warning-strong);
+    border-color: var(--color-warning-strong);
+    color: var(--color-text-on-accent);
 }
 
 /* NotEatingIn active state — red filled. */
 .attendance-section__btn--not-eating-in {
-    background-color: #F44336;
-    border-color: #F44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-text-on-accent);
 }
 
 .attendance-section__btn--not-eating-in:hover:not(:disabled) {
-    background-color: #E53935;
-    border-color: #E53935;
-    color: #ffffff;
+    background-color: var(--color-danger-border-strong);
+    border-color: var(--color-danger-border-strong);
+    color: var(--color-text-on-accent);
 }
 
 /* Error toast. */
 .attendance-section__toast {
-    background-color: #FEE2E2;
-    color: #991B1B;
+    background-color: var(--color-danger-bg-alt);
+    color: var(--color-danger-darker);
     padding: 8px 12px;
     border-radius: 6px;
     font-size: 0.8125rem;
@@ -231,19 +231,19 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid #d1d5db;
+    border: 2px solid var(--color-border-strong);
     background: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .attendance-section__chef-btn:hover:not(:disabled) {
-    border-color: #6b7280;
-    color: #6b7280;
+    border-color: var(--color-text-muted-cool);
+    color: var(--color-text-muted-cool);
 }
 
 .attendance-section__chef-btn:disabled {
@@ -253,15 +253,15 @@
 
 /* Chef toggle button — active state (blue filled). */
 .attendance-section__chef-btn--active {
-    background-color: #42A5F5;
-    border-color: #42A5F5;
-    color: #ffffff;
+    background-color: var(--color-chef-light);
+    border-color: var(--color-chef-light);
+    color: var(--color-text-on-accent);
 }
 
 .attendance-section__chef-btn--active:hover:not(:disabled) {
-    background-color: #1E88E5;
-    border-color: #1E88E5;
-    color: #ffffff;
+    background-color: var(--color-chef);
+    border-color: var(--color-chef);
+    color: var(--color-text-on-accent);
 }
 
 /* Button group container. */

@@ -12,7 +12,7 @@
 }
 
 .avatar__initial {
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     font-size: 16px;
     font-weight: 600;
     line-height: 1;
@@ -25,5 +25,5 @@
 }
 
 .avatar--hoverable:hover {
-    border-color: #4CAF50;
+    border-color: var(--color-primary);
 }

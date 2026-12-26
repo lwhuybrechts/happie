@@ -20,19 +20,37 @@ public sealed class HappieAppFixture : IAsyncLifetime
     /// <summary>The prefix of the guests that make the guest list long.</summary>
     public const string GuestPrefix = "E2E guest";
 
+    /// <summary>The connection string of the local Azurite storage emulator.</summary>
+    public const string StorageConnectionString = "UseDevelopmentStorage=true";
+
+    /// <summary>The ID of the seeded test household.</summary>
+    public const string HouseholdId = "00000000-0000-0000-0000-000000000001";
+
+    /// <summary>The ID of the seeded housemate Alice.</summary>
+    public const string AliceId = "00000000-0000-0000-0000-000000000002";
+
+    /// <summary>The ID of the seeded housemate Bob.</summary>
+    public const string BobId = "00000000-0000-0000-0000-000000000003";
+
+    /// <summary>The password of the seeded test household.</summary>
+    public const string HouseholdPassword = "happie";
+
+    // Sets English on every page load, unless a screenshot state switched the language and stored the keepLocale flag for this tab.
+    private const string LocaleScript = "if (!sessionStorage.getItem('keepLocale')) localStorage.setItem('locale', 'en');";
+
     private const int AzuritePort = 10002;
     private const int ApiPort = 7071;
     private const int WebPort = 5195;
     private const string ApiUrl = "http://localhost:7071/api/";
-    private const string StorageConnectionString = "UseDevelopmentStorage=true";
-    private const string HouseholdId = "00000000-0000-0000-0000-000000000001";
-    private const string HouseholdPassword = "happie";
     private const int LongListLength = 25;
 
     private readonly List<ManagedProcess> _startedProcesses = [];
     private IPlaywright? _playwright;
     private IBrowser? _browser;
     private string _repositoryRoot = string.Empty;
+
+    /// <summary>The folder that holds Happie.slnx.</summary>
+    public string RepositoryRoot => _repositoryRoot;
 
     /// <summary>The logged-in state placed in the browser before each test.</summary>
     public E2ESession Session { get; private set; } = new(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
@@ -61,6 +79,13 @@ public sealed class HappieAppFixture : IAsyncLifetime
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
     }
 
+    /// <summary>Seeds the household, the housemates and the long lists again. The screenshot capture calls this after it has emptied the household.</summary>
+    public async Task SeedBaselineAsync()
+    {
+        SeedHousehold();
+        await SeedLongListsAsync();
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_browser is not null)
@@ -73,8 +98,11 @@ public sealed class HappieAppFixture : IAsyncLifetime
             process.Dispose();
     }
 
-    /// <summary>Opens a new page for the device that is already logged in as the seeded housemate. A height overrides the device's default height.</summary>
-    public async Task<IPage> NewPageAsync(DeviceType device, int? height = null)
+    /// <summary>
+    /// Opens a new page for the device that is already logged in as the seeded housemate. A height overrides the device's default height.
+    /// A page that is not logged in starts at the login screen.
+    /// </summary>
+    public async Task<IPage> NewPageAsync(DeviceType device, int? height = null, bool loggedIn = true)
     {
         var isPhone = device == DeviceType.Phone;
         var context = await _browser!.NewContextAsync(new BrowserNewContextOptions
@@ -89,7 +117,10 @@ public sealed class HappieAppFixture : IAsyncLifetime
             BaseURL = WebUrl,
         });
 
-        await context.AddInitScriptAsync(CreateLoginScript());
+        if (loggedIn)
+            await context.AddInitScriptAsync(CreateLoginScript());
+        else
+            await context.AddInitScriptAsync(LocaleScript);
 
         var page = await context.NewPageAsync();
         page.SetDefaultTimeout(30_000);
@@ -105,11 +136,10 @@ public sealed class HappieAppFixture : IAsyncLifetime
             ["activeHousemateId"] = Session.HousemateId,
             ["activeHousemateName"] = Session.HousemateName,
             ["activeHousemateColor"] = Session.HousemateColor,
-            ["locale"] = "en",
         };
 
         var statements = values.Select(x => $"localStorage.setItem({JsonSerializer.Serialize(x.Key)}, {JsonSerializer.Serialize(x.Value)});");
-        return string.Join(Environment.NewLine, statements);
+        return string.Join(Environment.NewLine, statements) + Environment.NewLine + LocaleScript;
     }
 
     private async Task EnsureRunningAsync(

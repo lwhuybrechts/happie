@@ -1,7 +1,7 @@
 /* Summary panel card matching the DishPanel dark theme. */
 .summary-panel {
-    background-color: #1a2332;
-    color: #ffffff;
+    background-color: var(--color-inverse-surface-deep);
+    color: var(--color-text-on-accent);
     border-radius: 16px;
     padding: 16px 20px;
 }
@@ -29,12 +29,12 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
     flex-shrink: 0;
 }
 
 .summary-panel__recipe-icon {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .summary-panel__title {
@@ -42,7 +42,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #4CAF50;
+    color: var(--color-primary);
     margin: 0;
 }
 
@@ -57,15 +57,15 @@
     background: transparent;
     border-radius: 50%;
     cursor: pointer;
-    color: #a0aec0;
+    color: var(--color-text-subtle-slate);
     flex-shrink: 0;
     padding: 0;
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .summary-panel__icon-btn:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-on-accent);
+    background-color: var(--color-white-alpha-10);
 }
 
 .summary-panel__icon-btn:disabled {
@@ -74,19 +74,19 @@
 }
 
 .summary-panel__icon-btn--confirm {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .summary-panel__icon-btn--confirm:hover:not(:disabled) {
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
 }
 
 .summary-panel__icon-btn--discard {
-    color: #F44336;
+    color: var(--color-danger);
 }
 
 .summary-panel__icon-btn--discard:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.15);
+    background-color: var(--color-danger-alpha-15);
 }
 
 /* Body content area. */
@@ -103,7 +103,7 @@
 
 /* Empty placeholder text. */
 .summary-panel__empty {
-    color: #718096;
+    color: var(--color-text-muted-slate);
     font-size: 0.875rem;
     font-style: italic;
     margin: 0;
@@ -111,7 +111,7 @@
 
 /* Read-mode text display. */
 .summary-panel__text {
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     font-size: 0.9375rem;
     line-height: 1.5;
     margin: 0;
@@ -162,7 +162,7 @@
 
 /* Icon in meta value row. */
 .summary-panel__meta-icon {
-    color: #4CAF50;
+    color: var(--color-primary);
     flex-shrink: 0;
 }
 
@@ -180,7 +180,7 @@
     padding: 0;
     font-size: 12px;
     font-weight: 600;
-    color: #718096;
+    color: var(--color-text-muted-slate);
     cursor: pointer;
     transition: opacity 0.15s ease;
 }
@@ -197,13 +197,13 @@
 }
 
 .summary-panel__meta-label {
-    color: #718096;
+    color: var(--color-text-muted-slate);
     font-size: 0.8125rem;
     font-weight: 500;
 }
 
 .summary-panel__meta-value {
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     font-size: 0.875rem;
     font-weight: 600;
 }
@@ -216,7 +216,7 @@
 }
 
 .summary-panel__label {
-    color: #4CAF50;
+    color: var(--color-primary);
     font-size: 0.8125rem;
     font-weight: 500;
 }
@@ -225,9 +225,9 @@
     width: 100%;
     min-height: 80px;
     font-size: 0.9375rem;
-    color: #ffffff;
-    background-color: #2d3748;
-    border: 1.5px solid #4a5568;
+    color: var(--color-text-on-accent);
+    background-color: var(--color-inverse-surface-raised);
+    border: 1.5px solid var(--color-inverse-border);
     border-radius: 8px;
     padding: 8px 10px;
     resize: vertical;
@@ -238,19 +238,19 @@
 }
 
 .summary-panel__textarea:focus {
-    border-color: #4CAF50;
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-alpha-20);
 }
 
 .summary-panel__textarea::placeholder {
-    color: #718096;
+    color: var(--color-text-muted-slate);
 }
 
 .summary-panel__input {
     font-size: 0.9375rem;
-    color: #ffffff;
-    background-color: #2d3748;
-    border: 1.5px solid #4a5568;
+    color: var(--color-text-on-accent);
+    background-color: var(--color-inverse-surface-raised);
+    border: 1.5px solid var(--color-inverse-border);
     border-radius: 8px;
     padding: 6px 10px;
     height: 36px;
@@ -260,8 +260,8 @@
 }
 
 .summary-panel__input:focus {
-    border-color: #4CAF50;
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-alpha-20);
 }
 
 .summary-panel__time-input {
@@ -291,7 +291,7 @@
 
 /* Error message. */
 .summary-panel__error {
-    color: #F44336;
+    color: var(--color-danger);
     font-size: 0.8125rem;
     margin-top: 4px;
 }
@@ -299,7 +299,7 @@
 /* Character count indicator. */
 .summary-panel__char-count {
     font-size: 0.75rem;
-    color: #718096;
+    color: var(--color-text-muted-slate);
     text-align: right;
     margin-top: 2px;
 }

@@ -6,10 +6,10 @@
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background-color: #1a1a2e;
+    background-color: var(--color-nav-bg);
     padding: 12px 0;
     border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 16px var(--color-shadow-20);
     z-index: 1000;
 }
 
@@ -27,15 +27,15 @@
 }
 
 .bottom-nav__item .bottom-nav__icon {
-    stroke: #6b7280;
+    stroke: var(--color-text-muted-cool);
 }
 
 .bottom-nav__item:hover .bottom-nav__icon {
-    stroke: #4CAF50;
+    stroke: var(--color-primary);
 }
 
 .bottom-nav__item--active .bottom-nav__icon {
-    stroke: #4CAF50;
+    stroke: var(--color-primary);
 }
 
 .bottom-nav__icon {

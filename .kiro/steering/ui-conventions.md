@@ -33,6 +33,36 @@ If only the JWT exists (e.g., user is on the housemate selection step and reload
 
 ---
 
+## Colors: use design tokens (MUST follow)
+
+All colors come from the design tokens in `Happie.Web/wwwroot/css/theme.css`, so Light and Dark themes both work. New CSS (in `app.css`, any `.razor.css`, or inline styles) MUST use `var(--color-*)` and MUST NOT contain hard-coded colors (hex, `rgb()`, `rgba()`, `hsl()`, or named colors).
+
+```css
+/* ✅ GOOD: token. */
+.my-card {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+/* ❌ BAD: hard-coded color, unreadable in Dark. */
+.my-card {
+    background: #ffffff;
+    color: #333;
+}
+```
+
+**Adding a token:**
+1. Reuse an existing token when its role fits. Do not add a near-duplicate shade.
+2. Otherwise add the token to both the Light block (`:root, :root[data-theme="light"]`) and the Dark block (`:root[data-theme="dark"]`) in `theme.css`. A token missing from one block breaks that theme.
+3. Name it by role (`--color-text-muted`, `--color-border`), not by appearance (`--color-light-gray`).
+4. Check that the Dark value has enough contrast against its background (4.5:1 for text).
+
+**Exception:** housemate data colors (the `HousemateColors` palette, applied as inline styles for avatars, calendar dots and the color picker) are user data, not theme colors. They stay as literals and are not tokens.
+
+A smoke test scans `.css` and `.razor.css` files for color literals outside `theme.css` and an explicit allowlist, and fails on a new literal. Do not add to the allowlist to get around it, except for data colors as described above.
+
+---
+
 ## Modals: use `ModalShell` (MUST follow)
 
 Every dialog in the app is built on the `ModalShell` component (`Happie.Web/Components/ModalShell.razor`). Do not write your own overlay, dialog element, close button, scroll lock or z-index handling. The shell provides all of that, so the z-index, swipe guard, scroll lock and scrollable body rules below are already satisfied when you use it.
@@ -160,3 +190,7 @@ When modal content exceeds the available vertical space, the modal body MUST be 
 ```
 
 
+
+## Screenshot manifests (MUST follow)
+
+Every change that adds or changes UI (new page, new modal, new component, new visual state, changed look) MUST add or update entries in both screenshot manifests (`full`, and `design` when the state looks different) in the same change. Before taking screenshots for review, always ask the user which mode to use (`full`, `design` or `focused`); for your own verification you may use `focused` without asking. The index page hides unchanged states with a toggle, so no separate mode is needed. See `screenshot-comparison.md` for the details.

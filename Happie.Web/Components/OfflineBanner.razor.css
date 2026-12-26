@@ -8,8 +8,8 @@
     align-items: center;
     justify-content: center;
     padding: 0.5rem 1rem;
-    background-color: #f44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    color: var(--color-text-on-accent);
     font-size: 0.875rem;
     font-weight: 500;
     text-align: center;

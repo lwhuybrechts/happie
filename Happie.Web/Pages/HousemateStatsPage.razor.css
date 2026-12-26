@@ -24,10 +24,10 @@
 
 /* Header card with housemate name. */
 .housemate-stats-page__header {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -43,20 +43,20 @@
     background: transparent;
     border-radius: 50%;
     cursor: pointer;
-    color: #374151;
+    color: var(--color-text-body);
     flex-shrink: 0;
     padding: 0;
     transition: background-color 0.15s ease;
 }
 
 .housemate-stats-page__back-btn:hover {
-    background-color: #f3f4f6;
+    background-color: var(--color-surface-subtle);
 }
 
 .housemate-stats-page__title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--color-text-strong);
     margin: 0;
 }
 
@@ -64,23 +64,23 @@
 .housemate-stats-page__section-title {
     font-size: 1rem;
     font-weight: 600;
-    color: #111827;
+    color: var(--color-text-strong);
     margin: 0 0 12px 0;
 }
 
 .housemate-stats-page__section-range {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     margin-left: 6px;
 }
 
 /* Top dishes card container. */
 .housemate-stats-page__top-dishes {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
     overflow: hidden;
 }
 
@@ -100,7 +100,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 8px 0;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--color-surface-subtle);
 }
 
 .housemate-stats-page__top-dish-item:last-child {
@@ -111,7 +111,7 @@
 /* Dish description text. */
 .housemate-stats-page__top-dish-description {
     font-size: 0.9375rem;
-    color: #374151;
+    color: var(--color-text-body);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -133,24 +133,24 @@
 .housemate-stats-page__top-dish-link:hover .housemate-stats-page__top-dish-description,
 .housemate-stats-page__top-dish-link:active .housemate-stats-page__top-dish-description {
     text-decoration: underline;
-    color: #2563eb;
+    color: var(--color-blue-accent);
 }
 
 /* Dish count badge. */
 .housemate-stats-page__top-dish-count {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     margin-left: 12px;
     flex-shrink: 0;
 }
 
 /* Summary statistics card. */
 .housemate-stats-page__summary {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -164,7 +164,7 @@
 .housemate-stats-page__summary-header-center {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     text-align: center;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -187,7 +187,7 @@
 .housemate-stats-page__summary-value {
     font-size: 2rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--color-text-strong);
     line-height: 1;
     display: flex;
     align-items: center;
@@ -216,14 +216,14 @@
 
 .housemate-stats-page__summary-label {
     font-size: 0.8125rem;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     text-align: center;
 }
 
 /* Empty state message. */
 .housemate-stats-page__empty-state {
     text-align: center;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     font-size: 0.875rem;
     padding: 24px 16px;
     margin: 0;

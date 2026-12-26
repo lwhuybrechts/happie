@@ -58,15 +58,15 @@
 
             @if (_showError)
             {
-                <p role="alert">@Localizer["Login_ErrorMessage"]</p>
+                <p class="login-message login-message--error" role="alert">@Localizer["Login_ErrorMessage"]</p>
             }
             else if (_showOfflineError)
             {
-                <p role="alert">@Localizer["Error_RequiresInternet"]</p>
+                <p class="login-message login-message--warning" role="alert">@Localizer["Error_RequiresInternet"]</p>
             }
             else if (_showNetworkError)
             {
-                <p role="alert">@Localizer["Login_NetworkError"]</p>
+                <p class="login-message login-message--error" role="alert">@Localizer["Login_NetworkError"]</p>
             }
 
             <button type="submit" class="login-btn" disabled="@_isSubmitting">@Localizer["Login_SubmitButton"]</button>

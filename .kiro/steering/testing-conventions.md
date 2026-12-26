@@ -289,6 +289,8 @@ This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any n
 
 **Pipeline:** the `e2e-tests` job in `.github/workflows/deploy.yml` runs these tests on every pipeline run, in parallel with `build-and-test`. Both deploy jobs wait for it, so a failing end-to-end test blocks the deployment. The job writes a throwaway `Happie.Api/local.settings.json`, because that file is not in source control. When a new API setting becomes required at startup, add it to that step as well.
 
+**Screenshot capture:** `Category=Screenshots` tests are skipped unless `HAPPIE_SCREENSHOT_LABEL` is set. They are a review tool for UI changes, not assertions. See `screenshot-comparison.md`.
+
 ## Property-based tests (FsCheck)
 
 - Use **FsCheck 3.1+** which supports `async` property callbacks natively — **never use `GetAwaiter().GetResult()`**

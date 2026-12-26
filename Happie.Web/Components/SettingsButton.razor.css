@@ -1,0 +1,17 @@
+.settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 4px;
+    color: var(--color-text-muted);
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.settings-btn:hover {
+    color: var(--color-primary);
+    background-color: var(--color-primary-alpha-08);
+}

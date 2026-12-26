@@ -27,10 +27,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 /* Header that starts a new section, set apart from the list above it. */
@@ -41,10 +41,10 @@
 /* Info section — subtle hint matching the saved dishes page. */
 .housemates-page__info {
     font-size: 13px;
-    color: #666666;
+    color: var(--color-text-muted);
     text-align: center;
     line-height: 1.5;
-    background-color: rgba(76, 175, 80, 0.06);
+    background-color: var(--color-primary-alpha-06);
     border-radius: 12px;
     padding: 14px 20px;
     margin: 0;
@@ -57,7 +57,7 @@
 .housemates-page__title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--color-text-strong);
     margin: 0;
 }
 
@@ -69,14 +69,14 @@
     height: 40px;
     border-radius: 50%;
     border: none;
-    background-color: #4CAF50;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-text-on-accent);
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .housemates-page__add-btn:hover {
-    background-color: #43A047;
+    background-color: var(--color-primary-hover);
     transform: scale(1.05);
 }
 
@@ -85,10 +85,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 /* Shared input style. */
@@ -96,16 +96,16 @@
     flex: 1;
     min-width: 0;
     padding: 10px 14px;
-    border: 2px solid #4CAF50;
+    border: 2px solid var(--color-primary);
     border-radius: 12px;
     font-size: 0.9375rem;
-    color: #333333;
+    color: var(--color-text);
     outline: none;
     transition: border-color 0.15s ease;
 }
 
 .housemates-page__input:focus {
-    border-color: #388E3C;
+    border-color: var(--color-primary-strong);
 }
 
 /* Guest add form: name, optional password and the password hint stacked. */
@@ -120,18 +120,18 @@
 /* Password length hint below the guest password field. */
 .housemates-page__hint {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     margin: 0;
 }
 
 .housemates-page__hint--invalid {
-    color: #b45309;
+    color: var(--color-warning-text);
 }
 
 /* Empty or error message of the Guests section. */
 .housemates-page__section-message {
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     margin: 0;
     padding: 0 4px;
 }
@@ -157,19 +157,19 @@
 }
 
 .housemates-page__action-btn--accept {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .housemates-page__action-btn--accept:hover:not(:disabled) {
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
 }
 
 .housemates-page__action-btn--discard {
-    color: #F44336;
+    color: var(--color-danger);
 }
 
 .housemates-page__action-btn--discard:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.15);
+    background-color: var(--color-danger-alpha-15);
 }
 
 /* Housemate list. */
@@ -189,17 +189,17 @@
 
 /* Individual housemate item. */
 .housemates-page__item {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border: 2px solid transparent;
     border-radius: 16px;
     padding: 14px 16px;
     cursor: pointer;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 .housemates-page__item:hover {
-    border-color: rgba(76, 175, 80, 0.3);
+    border-color: var(--color-primary-alpha-30);
 }
 
 /* Read-only item (other housemates in a guest session): nothing to click, so no hover. */
@@ -212,13 +212,13 @@
 }
 
 .housemates-page__item--active {
-    border-color: #4CAF50;
-    box-shadow: 0 0 0 1px rgba(76, 175, 80, 0.2), 0 2px 8px rgba(76, 175, 80, 0.1);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary-alpha-20), 0 2px 8px var(--color-primary-alpha-10);
     cursor: default;
 }
 
 .housemates-page__item--active:hover {
-    border-color: #4CAF50;
+    border-color: var(--color-primary);
 }
 
 /* Display row: identity on left, actions on right. */
@@ -238,7 +238,7 @@
 .housemates-page__name {
     font-weight: 600;
     font-size: 0.9375rem;
-    color: #111827;
+    color: var(--color-text-strong);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -263,13 +263,13 @@
     border: none;
     background: none;
     cursor: pointer;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .housemates-page__icon-btn:hover:not(:disabled) {
-    background-color: #f3f4f6;
-    color: #6b7280;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-muted-cool);
 }
 
 .housemates-page__icon-btn:disabled {
@@ -278,8 +278,8 @@
 }
 
 .housemates-page__icon-btn--danger:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.08);
-    color: #F44336;
+    background-color: var(--color-danger-alpha-08);
+    color: var(--color-danger);
 }
 
 /* Edit row (rename mode). */
@@ -313,13 +313,13 @@
     font-size: 0.875rem;
     font-weight: 500;
     z-index: 2000;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px var(--color-shadow-15);
     animation: toast-in 0.2s ease-out;
 }
 
 .toast--error {
-    background-color: #F44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    color: var(--color-text-on-accent);
 }
 
 @keyframes toast-in {
@@ -330,61 +330,5 @@
     to {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
-    }
-}
-
-/* Logout button. */
-.housemates-page__logout-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    background: none;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #6b7280;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    align-self: flex-end;
-}
-
-.housemates-page__logout-btn:hover {
-    background-color: rgba(244, 67, 54, 0.06);
-    border-color: #F44336;
-    color: #F44336;
-}
-
-.housemates-page__logout-btn:hover svg {
-    stroke: #F44336;
-}
-
-.housemates-page__version {
-    font-size: 11px;
-    color: #aaaaaa;
-    font-family: monospace;
-}
-
-.housemates-page__footer-row {
-    display: flex;
-    align-items: center;
-    position: relative;
-}
-
-.housemates-page__footer-row .housemates-page__version {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-.housemates-page__footer-row .housemates-page__logout-btn {
-    margin-left: auto;
-    align-self: auto;
-}
-
-@media (min-width: 641px) {
-    .housemates-page__version {
-        display: none;
     }
 }

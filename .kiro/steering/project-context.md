@@ -37,7 +37,7 @@ For local development, set `KeyVaultUri` in `local.settings.json` and authentica
 
 ## Pages and Routes
 
-<!-- MAINTENANCE: when adding a new page, add a row to this table. -->
+<!-- MAINTENANCE: when adding a new page, add a row to this table and add its states to both screenshot manifests (see screenshot-comparison.md). -->
 
 | Page | Route | Description |
 |---|---|---|
@@ -54,7 +54,7 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 
 ## Key Components
 
-<!-- MAINTENANCE: when adding a new reusable component, add a row to this table. -->
+<!-- MAINTENANCE: when adding a new reusable component, add a row to this table. A new modal or visual state also needs entries in both screenshot manifests (see screenshot-comparison.md). -->
 
 | Component | Description |
 |---|---|
@@ -72,6 +72,9 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `SyncToast` | Toast notification showing offline sync status and failures |
 | `LoadingIndicator` | Spinner shown during background API operations |
 | `LocaleSwitcher` | Language toggle between Dutch and English |
+| `ThemeSwitcher` | Theme toggle between System, Light, and Dark; applies the choice without a reload through `ThemeService` |
+| `SettingsButton` | Gear icon button with `aria-haspopup="dialog"` that owns the open flag and renders `SettingsModal`; replaces the locale switcher in the header and sidebar |
+| `SettingsModal` | Settings dialog on `ModalShell` with Language (`LocaleSwitcher`), Appearance (`ThemeSwitcher`) and About (app version) sections, and a logout button in the footer |
 | `HousemateAvatar` | Colored circle with housemate initial |
 | `GuestSelectionModal` | Day plan modal listing the household's guests that do not attend yet, plus a form to create a new guest (name, optional password of at least 12 characters) and add them to the day |
 | `ModalShell` | Shared dialog frame used by every modal: overlay, dialog semantics, header with close button, scrollable body, error banner, footer slot, scroll lock, and the shared `modal-btn` button classes. Build every new dialog on it (see `ui-conventions.md`) |
@@ -144,4 +147,5 @@ Additional conventions are loaded automatically when working on relevant files. 
 | `local-dev.md` | Full local dev setup, seeding, prerequisites | Starting the app or running locally |
 | `infrastructure.md` | Azure resources, Bicep, deployment | Manual (`#infrastructure`) |
 | `lan-testing.md` | iPhone LAN testing setup | Manual (`#lan-testing`) |
+| `screenshot-comparison.md` | Before/after screenshot sets and side-by-side index for UI changes; always ask the user for the mode (`full`, `design` or `focused`; the changed-only view is a toggle on the index page; the agent may use `focused` unasked to verify its own work) and keep both manifests current | Editing `Happie.E2ETests/Screenshots/` or `tools/screenshots/`; read it before any change that alters how the UI looks |
 | `loading-strategy.md` | Loading indicators and loading state conventions | Editing `.razor` / `Happie.Web/` |

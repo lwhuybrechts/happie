@@ -1151,4 +1151,52 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Gast verwijderen</value>
     <comment>Title of the guest remove confirmation dialog.</comment>
   </data>
+  <data name="Theme_Appearance" xml:space="preserve">
+    <value>Weergave</value>
+    <comment>Label of the theme switcher section.</comment>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Systeem</value>
+    <comment>Theme option that follows the device color scheme.</comment>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Licht</value>
+    <comment>Theme option for the light theme.</comment>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Donker</value>
+    <comment>Theme option for the dark theme.</comment>
+  </data>
+  <data name="Theme_SystemAriaLabel" xml:space="preserve">
+    <value>Gebruik de weergave van het apparaat</value>
+    <comment>Accessible name of the System theme button.</comment>
+  </data>
+  <data name="Theme_LightAriaLabel" xml:space="preserve">
+    <value>Gebruik de lichte weergave</value>
+    <comment>Accessible name of the Light theme button.</comment>
+  </data>
+  <data name="Theme_DarkAriaLabel" xml:space="preserve">
+    <value>Gebruik de donkere weergave</value>
+    <comment>Accessible name of the Dark theme button.</comment>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Instellingen</value>
+    <comment>Heading of the settings dialog.</comment>
+  </data>
+  <data name="Settings_ButtonAriaLabel" xml:space="preserve">
+    <value>Instellingen openen</value>
+    <comment>Accessible name of the button that opens the settings dialog.</comment>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Taal</value>
+    <comment>Section label for the language switcher in the settings dialog.</comment>
+  </data>
+  <data name="Settings_Appearance" xml:space="preserve">
+    <value>Weergave</value>
+    <comment>Section label for the theme switcher in the settings dialog.</comment>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Versie</value>
+    <comment>Label of the app version in the settings dialog.</comment>
+  </data>
 </root>

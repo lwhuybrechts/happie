@@ -5,13 +5,15 @@
     width: 250px;
     height: 100vh;
     padding: 24px 16px;
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--color-surface);
+    color: var(--color-text);
     position: fixed;
     top: 0;
     left: 0;
+    /* A fixed element is a stacking context. The Settings modal lives inside it, so the sidebar must sit at the modal level or the page content paints over the overlay. */
+    z-index: 1100;
     box-sizing: border-box;
-    border-right: 1px solid #e8eef4;
+    border-right: 1px solid var(--color-border-cool-soft);
 }
 
 .sidebar__top {
@@ -34,21 +36,21 @@
 .sidebar__logo {
     width: 36px;
     height: 36px;
-    background-color: #4CAF50;
+    background-color: var(--color-primary);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     flex-shrink: 0;
 }
 
 .sidebar__title {
     font-size: 20px;
     font-weight: 600;
-    color: #1a1a2e;
+    color: var(--color-text-heading);
 }
 
 .sidebar__nav {
@@ -63,7 +65,7 @@
     gap: 10px;
     padding: 10px 12px;
     border-radius: 8px;
-    color: #555555;
+    color: var(--color-text-soft);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
@@ -71,29 +73,29 @@
 }
 
 .sidebar__nav-item:hover {
-    background-color: rgba(76, 175, 80, 0.08);
-    color: #4CAF50;
+    background-color: var(--color-primary-alpha-08);
+    color: var(--color-primary);
 }
 
 .sidebar__nav-item--active {
-    background-color: rgba(76, 175, 80, 0.1);
-    color: #4CAF50;
+    background-color: var(--color-primary-alpha-10);
+    color: var(--color-primary);
     font-weight: 600;
 }
 
 .sidebar__nav-item--active .sidebar__nav-icon {
-    stroke: #4CAF50;
+    stroke: var(--color-primary);
 }
 
 .sidebar__nav-icon {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
-    stroke: #555555;
+    stroke: var(--color-text-soft);
 }
 
 .sidebar__nav-item:hover .sidebar__nav-icon {
-    stroke: #4CAF50;
+    stroke: var(--color-primary);
 }
 
 .sidebar__bottom {
@@ -108,30 +110,21 @@
     gap: 4px;
     padding: 12px 12px 12px 14px;
     border-radius: 8px;
-    border: 1px solid #e8eef4;
-    border-left: 3px solid #4CAF50;
+    border: 1px solid var(--color-border-cool-soft);
+    border-left: 3px solid var(--color-primary);
     line-height: 1.4;
 }
 
 .sidebar__tagline-title {
     font-size: 12px;
     font-weight: 700;
-    color: #4CAF50;
+    color: var(--color-primary);
     letter-spacing: 0.5px;
 }
 
 .sidebar__tagline-text {
     font-size: 12px;
-    color: #555555;
-}
-
-.sidebar__version {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 10px;
-    color: #aaaaaa;
-    font-family: monospace;
+    color: var(--color-text-soft);
 }
 
 .sidebar__bottom-row {
@@ -156,15 +149,15 @@
 }
 
 .sidebar__logout-btn:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--color-tint-05);
 }
 
 .sidebar__logout-icon {
     width: 18px;
     height: 18px;
-    stroke: #888888;
+    stroke: var(--color-text-dim);
 }
 
 .sidebar__logout-btn:hover .sidebar__logout-icon {
-    stroke: #555555;
+    stroke: var(--color-text-soft);
 }

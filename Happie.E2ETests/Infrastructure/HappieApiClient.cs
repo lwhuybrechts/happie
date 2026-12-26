@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Happie.Shared.Contracts;
+using Happie.Shared.Domain;
 
 namespace Happie.E2ETests.Infrastructure;
 
@@ -25,6 +26,13 @@ public sealed class HappieApiClient : IDisposable
             ?? throw new InvalidOperationException("The login response was empty.");
 
         return (login.Token, login.Housemates[0]);
+    }
+
+    /// <summary>Sets the attendance status of a housemate on a day.</summary>
+    public async Task SetAttendanceAsync(string date, string housemateId, AttendanceStatus status)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"days/{date}/attendance/{housemateId}", new UpdateAttendanceRequest(status));
+        response.EnsureSuccessStatusCode();
     }
 
     /// <summary>Signs every following request as the given housemate.</summary>
@@ -54,6 +62,110 @@ public sealed class HappieApiClient : IDisposable
 
         var response = await _httpClient.PostAsJsonAsync("guests", new AddGuestRequest(name, null));
         response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Sets or clears the chef status of a housemate on a day.</summary>
+    public async Task SetChefAsync(string date, Guid housemateId, bool isChef)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"days/{date}/chef/{housemateId}", new UpdateChefStatusRequest(isChef));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Links saved dishes to a day. The dish description stays empty, because a day holds either saved dishes or a free text.</summary>
+    public async Task LinkDishesAsync(string date, IReadOnlyList<Guid> savedDishIds)
+    {
+        var request = new UpdateDishRequest(null, null, null, 0, savedDishIds);
+        var response = await _httpClient.PutAsJsonAsync($"days/{date}/dish", request);
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Returns the active saved dishes of the household.</summary>
+    public async Task<IReadOnlyList<SavedDishDto>> GetSavedDishesAsync() =>
+        await _httpClient.GetFromJsonAsync<List<SavedDishDto>>("saved-dishes") ?? [];
+
+    /// <summary>Creates a saved dish when it does not exist yet and returns it, so seeding can run repeatedly.</summary>
+    public async Task<SavedDishDto> EnsureSavedDishAsync(string description)
+    {
+        await CreateSavedDishAsync(description);
+
+        var dishes = await GetSavedDishesAsync();
+        return dishes.First(x => x.Description == description);
+    }
+
+    /// <summary>Replaces the recipe summary of a saved dish.</summary>
+    public async Task SetRecipeSummaryAsync(Guid savedDishId, UpdateSummaryRequest request)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"saved-dishes/{savedDishId}/summary", request);
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Replaces the ingredient list of a saved dish.</summary>
+    public async Task SetRecipeIngredientsAsync(Guid savedDishId, IReadOnlyList<IngredientDto> ingredients)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"saved-dishes/{savedDishId}/ingredients", new UpdateIngredientsRequest(ingredients));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Replaces the cooking instructions of a saved dish.</summary>
+    public async Task SetRecipeInstructionsAsync(Guid savedDishId, IReadOnlyList<CookingInstructionDto> instructions)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"saved-dishes/{savedDishId}/instructions", new UpdateInstructionsRequest(instructions));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Sets the checked state of one ingredient of a saved dish.</summary>
+    public async Task SetIngredientCheckAsync(Guid savedDishId, Guid ingredientId, bool isChecked)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"saved-dishes/{savedDishId}/ingredients/{ingredientId}/check", new UpdateIngredientCheckRequest(isChecked));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Returns the guests of the household.</summary>
+    public async Task<IReadOnlyList<GuestDto>> GetGuestsAsync() =>
+        await _httpClient.GetFromJsonAsync<List<GuestDto>>("guests") ?? [];
+
+    /// <summary>Creates a guest with a password when it does not exist yet, and gives an existing guest without a password that password.</summary>
+    public async Task<GuestDto> EnsureGuestWithPasswordAsync(string name, string password)
+    {
+        var existing = (await GetGuestsAsync()).FirstOrDefault(x => x.Name == name);
+
+        if (existing is null)
+        {
+            var created = await _httpClient.PostAsJsonAsync("guests", new AddGuestRequest(name, password));
+            created.EnsureSuccessStatusCode();
+            return (await GetGuestsAsync()).First(x => x.Name == name);
+        }
+
+        if (existing.HasPassword)
+            return existing;
+
+        var response = await _httpClient.PutAsJsonAsync($"guests/{existing.Id}/password", new UpdateGuestPasswordRequest(password));
+        response.EnsureSuccessStatusCode();
+        return (await GetGuestsAsync()).First(x => x.Name == name);
+    }
+
+    /// <summary>Adds a guest to a day as an attending person.</summary>
+    public async Task AddGuestToDayAsync(string date, Guid guestId)
+    {
+        var response = await _httpClient.PostAsJsonAsync($"days/{date}/guests", new AddDayGuestRequest(guestId));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Sets or clears the chef status of a guest that attends a day.</summary>
+    public async Task SetGuestChefAsync(string date, Guid guestId, bool isChef)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"days/{date}/guests/{guestId}/chef", new UpdateGuestChefRequest(isChef));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Logs in with the password of a guest and returns the guest session.</summary>
+    public async Task<LoginResponse> LoginAsGuestAsync(string password)
+    {
+        var response = await _httpClient.PostAsJsonAsync("auth/login", new LoginRequest(password));
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<LoginResponse>()
+            ?? throw new InvalidOperationException("The login response was empty.");
     }
 
     public void Dispose()

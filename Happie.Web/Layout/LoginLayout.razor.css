@@ -1,6 +1,6 @@
 .login-page {
     min-height: 100dvh;
-    background-color: #E8EEF4;
+    background-color: var(--color-page-bg);
     padding: 16px;
     box-sizing: border-box;
 }

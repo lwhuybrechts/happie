@@ -77,9 +77,12 @@ public static class ModalScenarios
     /// Opens today's day plan and waits until its swipe handler is registered. Registering sizes the date slider track
     /// with an inline width, so a swipe made before that is silently ignored and would make swipe tests pass for the wrong reason.
     /// </summary>
-    public static async Task GotoDayPlanAsync(IPage page)
+    public static Task GotoDayPlanAsync(IPage page) => GotoDayPlanAsync(page, DayPlanPath);
+
+    /// <summary>Opens the day plan at the given path and waits until its swipe handler is registered.</summary>
+    public static async Task GotoDayPlanAsync(IPage page, string path)
     {
-        await page.GotoAsync(DayPlanPath);
+        await page.GotoAsync(path);
         await page.Locator($"{ActivePanelSelector} #attendance-section").WaitForAsync();
         await page.WaitForFunctionAsync("(() => { const track = document.querySelector('.date-nav__slider-track'); return !!track && track.style.width !== ''; })()");
     }

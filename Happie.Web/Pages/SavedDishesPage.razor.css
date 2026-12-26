@@ -27,16 +27,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 .saved-dishes-page__title {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--color-text-strong);
     margin: 0;
 }
 
@@ -48,14 +48,14 @@
     height: 40px;
     border-radius: 50%;
     border: none;
-    background-color: #4CAF50;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-text-on-accent);
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .saved-dishes-page__add-btn:hover {
-    background-color: #43A047;
+    background-color: var(--color-primary-hover);
     transform: scale(1.05);
 }
 
@@ -66,7 +66,7 @@
 }
 
 .saved-dishes-page__add-btn:disabled:hover {
-    background-color: #4CAF50;
+    background-color: var(--color-primary);
     transform: none;
 }
 
@@ -75,11 +75,11 @@
     display: flex;
     align-items: center;
     padding: 10px 16px;
-    background-color: #fff3e0;
-    border: 1px solid #ffcc80;
+    background-color: var(--color-warning-bg);
+    border: 1px solid var(--color-warning-border);
     border-radius: 12px;
     font-size: 0.8125rem;
-    color: #e65100;
+    color: var(--color-warning-orange);
     font-weight: 500;
 }
 
@@ -88,10 +88,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 /* Shared input style. */
@@ -99,16 +99,16 @@
     flex: 1;
     min-width: 0;
     padding: 10px 14px;
-    border: 2px solid #4CAF50;
+    border: 2px solid var(--color-primary);
     border-radius: 12px;
     font-size: 0.9375rem;
-    color: #333333;
+    color: var(--color-text);
     outline: none;
     transition: border-color 0.15s ease;
 }
 
 .saved-dishes-page__input:focus {
-    border-color: #388E3C;
+    border-color: var(--color-primary-strong);
 }
 
 /* ✓/✗ action buttons. */
@@ -132,19 +132,19 @@
 }
 
 .saved-dishes-page__action-btn--accept {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .saved-dishes-page__action-btn--accept:hover:not(:disabled) {
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
 }
 
 .saved-dishes-page__action-btn--discard {
-    color: #F44336;
+    color: var(--color-danger);
 }
 
 .saved-dishes-page__action-btn--discard:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.15);
+    background-color: var(--color-danger-alpha-15);
 }
 
 /* Saved dishes list. */
@@ -159,10 +159,10 @@
 
 /* Individual dish item. */
 .saved-dishes-page__item {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
     transition: background-color 0.3s ease;
 }
 
@@ -173,10 +173,10 @@
 
 @keyframes highlight-fade {
     0% {
-        background-color: rgba(76, 175, 80, 0.25);
+        background-color: var(--color-primary-alpha-25);
     }
     100% {
-        background-color: #ffffff;
+        background-color: var(--color-surface);
     }
 }
 
@@ -190,7 +190,7 @@
 .saved-dishes-page__name {
     font-weight: 600;
     font-size: 0.9375rem;
-    color: #111827;
+    color: var(--color-text-strong);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -201,7 +201,7 @@
 
 .saved-dishes-page__name:hover,
 .saved-dishes-page__name:focus {
-    color: #4CAF50;
+    color: var(--color-primary);
     text-decoration: underline;
 }
 
@@ -224,13 +224,13 @@
     border: none;
     background: none;
     cursor: pointer;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .saved-dishes-page__icon-btn:hover:not(:disabled) {
-    background-color: #f3f4f6;
-    color: #6b7280;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-muted-cool);
 }
 
 .saved-dishes-page__icon-btn:disabled {
@@ -239,8 +239,8 @@
 }
 
 .saved-dishes-page__icon-btn--danger:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.08);
-    color: #F44336;
+    background-color: var(--color-danger-alpha-08);
+    color: var(--color-danger);
 }
 
 /* Error toast. */
@@ -254,13 +254,13 @@
     font-size: 0.875rem;
     font-weight: 500;
     z-index: 2000;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px var(--color-shadow-15);
     animation: toast-in 0.2s ease-out;
 }
 
 .toast--error {
-    background-color: #F44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    color: var(--color-text-on-accent);
 }
 
 @keyframes toast-in {
@@ -277,10 +277,10 @@
 /* Info section — subtle hint matching CalendarPage style. */
 .saved-dishes-page__info {
     font-size: 13px;
-    color: #666666;
+    color: var(--color-text-muted);
     text-align: center;
     line-height: 1.5;
-    background-color: rgba(76, 175, 80, 0.06);
+    background-color: var(--color-primary-alpha-06);
     border-radius: 12px;
     padding: 14px 20px;
     margin: 0;
@@ -300,16 +300,16 @@
 
 /* Suggestions section. */
 .saved-dishes-page__suggestions {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 .saved-dishes-page__suggestions-title {
     font-size: 1rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--color-text-strong);
     margin: 0 0 12px 0;
 }
 
@@ -332,18 +332,18 @@
     justify-content: space-between;
     width: 100%;
     padding: 10px 14px;
-    border: 1px dashed #4CAF50;
+    border: 1px dashed var(--color-primary);
     border-radius: 12px;
     background: none;
     cursor: pointer;
     font-size: 0.9375rem;
-    color: #333333;
+    color: var(--color-text);
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .saved-dishes-page__suggestion-btn:hover {
-    background-color: rgba(76, 175, 80, 0.06);
-    border-color: #388E3C;
+    background-color: var(--color-primary-alpha-06);
+    border-color: var(--color-primary-strong);
 }
 
 .saved-dishes-page__suggestion-text {
@@ -354,7 +354,7 @@
 }
 
 .saved-dishes-page__suggestion-icon {
-    color: #4CAF50;
+    color: var(--color-primary);
     flex-shrink: 0;
     margin-left: 8px;
 }

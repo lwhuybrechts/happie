@@ -12,7 +12,7 @@
     font-weight: 600;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: #78909c;
+    color: var(--color-text-section-label);
     margin: 0;
 }
 
@@ -23,7 +23,7 @@
 .history-section__empty {
     font-size: 14px;
     font-style: italic;
-    color: #78909c;
+    color: var(--color-text-section-label);
     margin: 0;
 }
 
@@ -55,7 +55,7 @@
 .history-section__name {
     font-size: 14px;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--color-text-near-black);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -63,17 +63,17 @@
 }
 
 .history-section__clock-icon {
-    color: #78909c;
+    color: var(--color-text-section-label);
     flex-shrink: 0;
 }
 
 .history-section__time {
     font-size: 12px;
-    color: #78909c;
+    color: var(--color-text-section-label);
 }
 
 .history-section__description {
     font-size: 13px;
     font-style: italic;
-    color: #607d8b;
+    color: var(--color-text-blue-grey);
 }

@@ -1,9 +1,9 @@
 /* Instructions panel card matching the other panel styles. */
 .instructions-panel {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     padding: 16px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--color-shadow-04);
 }
 
 /* Header with title and edit button. */
@@ -17,7 +17,7 @@
 .instructions-panel__title {
     font-size: 1rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--color-text-body);
     margin: 0;
     min-width: 0;
 }
@@ -38,14 +38,14 @@
     background: transparent;
     border-radius: 50%;
     cursor: pointer;
-    color: #374151;
+    color: var(--color-text-body);
     flex-shrink: 0;
     padding: 0;
     transition: background-color 0.15s ease;
 }
 
 .instructions-panel__icon-btn:hover {
-    background-color: #f3f4f6;
+    background-color: var(--color-surface-subtle);
 }
 
 .instructions-panel__icon-btn:disabled {
@@ -55,17 +55,17 @@
 
 /* Confirm button color. */
 .instructions-panel__icon-btn--confirm {
-    color: #16a34a;
+    color: var(--color-primary-success);
 }
 
 /* Discard button color. */
 .instructions-panel__icon-btn--discard {
-    color: #dc2626;
+    color: var(--color-danger-text);
 }
 
 /* Delete button color. */
 .instructions-panel__icon-btn--delete {
-    color: #dc2626;
+    color: var(--color-danger-text);
 }
 
 /* Body content area. */
@@ -82,7 +82,7 @@
 
 /* Empty placeholder text. */
 .instructions-panel__empty {
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     font-size: 0.875rem;
     font-style: italic;
     margin: 0;
@@ -114,8 +114,8 @@
     min-width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: #6366f1;
-    color: #ffffff;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
     font-size: 0.75rem;
     font-weight: 600;
     flex-shrink: 0;
@@ -123,7 +123,7 @@
 
 /* Instruction text preserving line breaks. */
 .instructions-panel__text {
-    color: #111827;
+    color: var(--color-text-strong);
     font-size: 0.9375rem;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -152,8 +152,8 @@
     min-width: 24px;
     height: 24px;
     border-radius: 50%;
-    background-color: #6366f1;
-    color: #ffffff;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
     font-size: 0.75rem;
     font-weight: 600;
     flex-shrink: 0;
@@ -172,26 +172,26 @@
     width: 100%;
     min-width: 0;
     padding: 8px 10px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--color-border-strong);
     border-radius: 8px;
     font-size: 0.875rem;
     font-family: inherit;
     line-height: 1.5;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     resize: vertical;
     box-sizing: border-box;
 }
 
 .instructions-panel__textarea:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent-alpha-15);
 }
 
 /* Character count indicator. */
 .instructions-panel__char-count {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: var(--color-text-subtle);
     text-align: right;
     margin-top: 2px;
 }
@@ -211,9 +211,9 @@
     gap: 6px;
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #6366f1;
+    color: var(--color-accent);
     background: transparent;
-    border: 1.5px dashed #6366f1;
+    border: 1.5px dashed var(--color-accent);
     border-radius: 8px;
     padding: 8px 14px;
     cursor: pointer;
@@ -222,12 +222,12 @@
 }
 
 .instructions-panel__add-btn:hover {
-    background-color: #eef2ff;
+    background-color: var(--color-accent-bg);
 }
 
 /* Error message. */
 .instructions-panel__error {
-    color: #dc2626;
+    color: var(--color-danger-text);
     font-size: 0.8125rem;
     margin-top: 4px;
 }

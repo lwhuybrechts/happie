@@ -1,0 +1,353 @@
+/*
+ * Happie design tokens.
+ *
+ * The Light block equals the literal colors currently used in app.css and the scoped .razor.css files,
+ * so the Light theme looks unchanged. The Dark block holds the dark counterparts.
+ * theme.js sets data-theme="light|dark" on <html> before first paint. The Light block also applies to a
+ * bare :root so tokens are defined when data-theme is not (yet) set.
+ *
+ * New CSS must use these tokens and not hard-coded colors.
+ *
+ * Merge decisions (merge policy: keep the look). To undo a merge, split the token and change one value.
+ *
+ * | Token                     | Literals merged into it                  | Reason                              |
+ * |---------------------------|------------------------------------------|-------------------------------------|
+ * | --color-bg, --color-surface, --color-text-on-accent | #fff, #ffffff           | Exact duplicate written differently. |
+ * | --color-text              | #333, #333333                            | Exact duplicate.                    |
+ * | --color-text-soft         | #555, #555555                            | Exact duplicate.                    |
+ * | --color-text-muted        | #666, #666666                            | Exact duplicate.                    |
+ * | --color-text-secondary    | #444, #444444                            | Exact duplicate.                    |
+ * | --color-text-placeholder  | #aaa, #aaaaaa                            | Exact duplicate.                    |
+ * | --color-border-input      | #ccc, #cccccc                            | Exact duplicate.                    |
+ * | --color-border-divider    | #eeeeee                                  | Single literal.                     |
+ * | --color-primary           | #4CAF50, #4caf50                         | Same value, different case.         |
+ * | other tokens with a case variant | e.g. #F44336 and #f44336          | Same value, different case.         |
+ *
+ * No colors that merely look alike were merged. Every other distinct literal has its own token, even when a
+ * neighbor is only a few RGB steps away (for example #111827, #111, #1a1a1a and #1a1a2e).
+ *
+ * Notes for the component migration:
+ * - Tokens marked "(guess)" were named from their property usage. Rename or split them when a component needs it.
+ * - Housemate colors come from HousemateColors and are data. They are not tokens.
+ */
+
+:root,
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    /* Page and surfaces. */
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f5f5f5;
+    --color-surface-subtle: #f3f4f6;
+    --color-surface-alt: #f0f0f0;
+    --color-surface-cool: #f0f4f8;
+    --color-surface-cool-strong: #e8eef4;
+    --color-surface-hover: #e5e7eb;
+    --color-surface-inset: #e0e0e0;
+    --color-loading-track: #e0e0e0;
+    --color-loading-bg: #E8EEF4;
+    --color-loading-text: #212529;
+    --color-page-bg: #E8EEF4;
+    --color-nav-bg: #1a1a2e;
+    --color-error-ui-bg: #ffffe0;
+
+    /* Borders and dividers. */
+    --color-border: #e0e0e0;
+    --color-border-input: #cccccc;
+    --color-border-strong: #d1d5db;
+    --color-border-divider: #eeeeee;
+    --color-border-cool: #e0e5ec;
+    --color-border-cool-soft: #e8eef4;
+    --color-border-dashed: #dddddd;
+    --color-border-subtle: #e5e7eb;
+
+    /* Text. */
+    --color-text: #333333;
+    --color-text-strong: #111827;
+    --color-text-black: #111111;
+    --color-text-near-black: #1a1a1a;
+    --color-text-heading: #1a1a2e;
+    --color-text-body: #374151;
+    --color-text-secondary: #444444;
+    --color-text-soft: #555555;
+    --color-text-muted: #666666;
+    --color-text-muted-cool: #6b7280;
+    --color-text-muted-slate: #718096;
+    --color-text-dim: #888888;
+    --color-text-faint: #999999;
+    --color-text-neutral: #9e9e9e;
+    --color-text-subtle: #9ca3af;
+    --color-text-subtle-slate: #a0aec0;
+    --color-text-placeholder: #aaaaaa;
+    --color-text-section-label: #78909c;
+    --color-text-blue-grey: #607d8b;
+    --color-text-on-accent: #ffffff;
+    --color-text-on-primary-soft: #a8d5ab;
+
+    /* Brand green. */
+    --color-primary: #4CAF50;
+    --color-primary-hover: #43A047;
+    --color-primary-strong: #388E3C;
+    --color-primary-text: #2e7d32;
+    --color-primary-deep: #1b5e20;
+    --color-primary-success: #16a34a;
+    --color-primary-focus: #26b050;
+    --color-primary-tint: #e8f5e9;
+    --color-primary-tint-strong: #c8e6c9;
+    --color-primary-border-soft: #a5d6a7;
+    --color-primary-surface: #f0faf0;
+    --color-primary-surface-alt: #f0fdf4;
+    --color-primary-alpha-06: rgba(76, 175, 80, 0.06);
+    --color-primary-alpha-08: rgba(76, 175, 80, 0.08);
+    --color-primary-alpha-10: rgba(76, 175, 80, 0.1);
+    --color-primary-alpha-12: rgba(76, 175, 80, 0.12);
+    --color-primary-alpha-15: rgba(76, 175, 80, 0.15);
+    --color-primary-alpha-18: rgba(76, 175, 80, 0.18);
+    --color-primary-alpha-20: rgba(76, 175, 80, 0.2);
+    --color-primary-alpha-25: rgba(76, 175, 80, 0.25);
+    --color-primary-alpha-30: rgba(76, 175, 80, 0.3);
+    --color-primary-alpha-40: rgba(76, 175, 80, 0.4);
+
+    /* Danger and error. */
+    --color-danger: #F44336;
+    --color-danger-text: #dc2626;
+    --color-validation-error: red;
+    --color-danger-strong: #D32F2F;
+    --color-danger-border-strong: #E53935;
+    --color-danger-deep: #c62828;
+    --color-danger-darker: #991B1B;
+    --color-danger-fill: #b32121;
+    --color-danger-border-soft: #e57373;
+    --color-danger-bg: #ffebee;
+    --color-danger-bg-alt: #fee2e2;
+    --color-danger-bg-faint: #fef2f2;
+    --color-danger-bg-faintest: #fff3f3;
+    --color-danger-alpha-06: rgba(244, 67, 54, 0.06);
+    --color-danger-alpha-08: rgba(244, 67, 54, 0.08);
+    --color-danger-alpha-15: rgba(244, 67, 54, 0.15);
+
+    /* Warning and status yellow. */
+    --color-warning: #FFC107;
+    --color-warning-strong: #FFB300;
+    --color-warning-text: #b45309;
+    --color-warning-orange: #e65100;
+    --color-warning-bg: #fff3e0;
+    --color-warning-border: #ffcc80;
+    --color-warning-banner-bg: #FFF3CD;
+    --color-warning-banner-border: #FFECB5;
+    --color-warning-banner-text: #664D03;
+
+    /* Info banner. */
+    --color-info-bg: #D1ECF1;
+    --color-info-border: #BEE5EB;
+    --color-info-text: #0C5460;
+    --color-info-action: #0C5460;
+    --color-info-fill: #094049;
+
+    /* Chef and other blues. */
+    --color-chef: #1E88E5;
+    --color-chef-light: #42A5F5;
+    --color-chef-border-soft: #64b5f6;
+    --color-chef-bg: #f0f7ff;
+    --color-blue-accent: #2563eb;
+    --color-blue-alpha-12: rgba(37, 99, 235, 0.12);
+    --color-blue-link: #0071c1;
+    --color-blue-fill: #1b6ec2;
+    --color-blue-border: #1861ac;
+    --color-blue-focus: #258cfb;
+    --color-blue-steel: #3d5d8a;
+    --color-blue-steel-light: #4a6fa5;
+
+    /* Indigo accent. */
+    --color-accent: #6366f1;
+    --color-accent-bg: #eef2ff;
+    --color-accent-alpha-15: rgba(99, 102, 241, 0.15);
+
+    /* One-off brand colors. */
+    --color-pink: #c02d76;
+    --color-navy-alpha-20: rgba(26, 26, 46, 0.2);
+
+    /* Dark widgets that stay dark in both themes (guess: toasts and tooltips). */
+    --color-inverse-surface: #1f2937;
+    --color-inverse-surface-raised: #2d3748;
+    --color-inverse-surface-deep: #1a2332;
+    --color-inverse-border: #4a5568;
+    --color-white-alpha-10: rgba(255, 255, 255, 0.1);
+
+    /* Hover and pressed tints drawn over a surface. */
+    --color-tint-05: rgba(0, 0, 0, 0.05);
+    --color-tint-06: rgba(0, 0, 0, 0.06);
+    --color-tint-12: rgba(0, 0, 0, 0.12);
+
+    /* Shadows and overlays. */
+    --color-shadow-04: rgba(0, 0, 0, 0.04);
+    --color-shadow-08: rgba(0, 0, 0, 0.08);
+    --color-shadow-10: rgba(0, 0, 0, 0.1);
+    --color-shadow-12: rgba(0, 0, 0, 0.12);
+    --color-shadow-15: rgba(0, 0, 0, 0.15);
+    --color-shadow-20: rgba(0, 0, 0, 0.2);
+    --color-shadow-30: rgba(0, 0, 0, 0.3);
+    --color-shadow-40: rgba(0, 0, 0, 0.4);
+    --color-overlay: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Page and surfaces. */
+    --color-bg: #121212;
+    --color-surface: #1e1e1e;
+    --color-surface-muted: #242424;
+    --color-surface-subtle: #262626;
+    --color-surface-alt: #2a2a2a;
+    --color-surface-cool: #1b222c;
+    --color-surface-cool-strong: #253041;
+    --color-surface-hover: #2f3338;
+    --color-surface-inset: #333333;
+    --color-loading-track: #333333;
+    --color-loading-bg: #121212;
+    --color-loading-text: #e6e6e6;
+    --color-page-bg: #121212;
+    --color-nav-bg: #262636;
+    --color-error-ui-bg: #3d3319;
+
+    /* Borders and dividers. */
+    --color-border: #333333;
+    --color-border-input: #4a4a4a;
+    --color-border-strong: #404448;
+    --color-border-divider: #2c2c2c;
+    --color-border-cool: #2b3442;
+    --color-border-cool-soft: #2b3442;
+    --color-border-dashed: #3d3d3d;
+    --color-border-subtle: #33383d;
+
+    /* Text. */
+    --color-text: #e6e6e6;
+    --color-text-strong: #f3f4f6;
+    --color-text-black: #f5f5f5;
+    --color-text-near-black: #ececec;
+    --color-text-heading: #ebebf5;
+    --color-text-body: #d1d5db;
+    --color-text-secondary: #d0d0d0;
+    --color-text-soft: #c4c4c4;
+    --color-text-muted: #b0b0b0;
+    --color-text-muted-cool: #a8afbb;
+    --color-text-muted-slate: #a9b3c1;
+    --color-text-dim: #a0a0a0;
+    --color-text-faint: #9e9e9e;
+    --color-text-neutral: #9e9e9e;
+    --color-text-subtle: #9ca3af;
+    --color-text-subtle-slate: #a0aec0;
+    --color-text-placeholder: #9c9c9c;
+    --color-text-section-label: #90a4ae;
+    --color-text-blue-grey: #90a4ae;
+    --color-text-on-accent: #ffffff;
+    --color-text-on-primary-soft: #a8d5ab;
+
+    /* Brand green. */
+    --color-primary: #4CAF50;
+    --color-primary-hover: #2e7d32;
+    --color-primary-strong: #66BB6A;
+    --color-primary-text: #81C784;
+    --color-primary-deep: #2e7d32;
+    --color-primary-success: #4ade80;
+    --color-primary-focus: #66BB6A;
+    --color-primary-tint: #1f3322;
+    --color-primary-tint-strong: #2a4a2e;
+    --color-primary-border-soft: #3f7a44;
+    --color-primary-surface: #1a2a1c;
+    --color-primary-surface-alt: #182a1d;
+    --color-primary-alpha-06: rgba(76, 175, 80, 0.1);
+    --color-primary-alpha-08: rgba(76, 175, 80, 0.12);
+    --color-primary-alpha-10: rgba(76, 175, 80, 0.14);
+    --color-primary-alpha-12: rgba(76, 175, 80, 0.16);
+    --color-primary-alpha-15: rgba(76, 175, 80, 0.2);
+    --color-primary-alpha-18: rgba(76, 175, 80, 0.22);
+    --color-primary-alpha-20: rgba(76, 175, 80, 0.25);
+    --color-primary-alpha-25: rgba(76, 175, 80, 0.3);
+    --color-primary-alpha-30: rgba(76, 175, 80, 0.4);
+    --color-primary-alpha-40: rgba(76, 175, 80, 0.5);
+
+    /* Danger and error. */
+    --color-danger: #F44336;
+    --color-danger-text: #f87171;
+    --color-validation-error: #ff6b6b;
+    --color-danger-strong: #EF5350;
+    --color-danger-border-strong: #EF5350;
+    --color-danger-deep: #ef9a9a;
+    --color-danger-darker: #fca5a5;
+    --color-danger-fill: #b32121;
+    --color-danger-border-soft: #c75b5b;
+    --color-danger-bg: #3a1f22;
+    --color-danger-bg-alt: #402326;
+    --color-danger-bg-faint: #331d20;
+    --color-danger-bg-faintest: #2f1c1e;
+    --color-danger-alpha-06: rgba(244, 67, 54, 0.1);
+    --color-danger-alpha-08: rgba(244, 67, 54, 0.12);
+    --color-danger-alpha-15: rgba(244, 67, 54, 0.22);
+
+    /* Warning and status yellow. */
+    --color-warning: #FFC107;
+    --color-warning-strong: #FFB300;
+    --color-warning-text: #fbbf24;
+    --color-warning-orange: #ffb74d;
+    --color-warning-bg: #3a2c16;
+    --color-warning-border: #8a5a1c;
+    --color-warning-banner-bg: #3d3319;
+    --color-warning-banner-border: #6b5a1f;
+    --color-warning-banner-text: #ffe69c;
+
+    /* Info banner. */
+    --color-info-bg: #16333a;
+    --color-info-border: #25525d;
+    --color-info-text: #8ee1ee;
+    --color-info-action: #1f7a8c;
+    --color-info-fill: #094049;
+
+    /* Chef and other blues. */
+    --color-chef: #1870cb;
+    --color-chef-light: #1976d2;
+    --color-chef-border-soft: #90caf9;
+    --color-chef-bg: #16222f;
+    --color-blue-accent: #60a5fa;
+    --color-blue-alpha-12: rgba(96, 165, 250, 0.18);
+    --color-blue-link: #4da3e0;
+    --color-blue-fill: #1b6ec2;
+    --color-blue-border: #4d8fd1;
+    --color-blue-focus: #258cfb;
+    --color-blue-steel: #4a6fa5;
+    --color-blue-steel-light: #4f76ae;
+
+    /* Indigo accent. */
+    --color-accent: #8a94fa;
+    --color-accent-bg: #23253f;
+    --color-accent-alpha-15: rgba(129, 140, 248, 0.25);
+
+    /* One-off brand colors. */
+    --color-pink: #ee7fb2;
+    --color-navy-alpha-20: rgba(255, 255, 255, 0.2);
+
+    /* Dark widgets that stay dark in both themes (guess: toasts and tooltips). */
+    --color-inverse-surface: #2a3442;
+    --color-inverse-surface-raised: #374151;
+    --color-inverse-surface-deep: #26303f;
+    --color-inverse-border: #5b677a;
+    --color-white-alpha-10: rgba(255, 255, 255, 0.1);
+
+    /* Hover and pressed tints drawn over a surface. */
+    --color-tint-05: rgba(255, 255, 255, 0.06);
+    --color-tint-06: rgba(255, 255, 255, 0.07);
+    --color-tint-12: rgba(255, 255, 255, 0.14);
+
+    /* Shadows and overlays. */
+    --color-shadow-04: rgba(0, 0, 0, 0.3);
+    --color-shadow-08: rgba(0, 0, 0, 0.4);
+    --color-shadow-10: rgba(0, 0, 0, 0.45);
+    --color-shadow-12: rgba(0, 0, 0, 0.48);
+    --color-shadow-15: rgba(0, 0, 0, 0.5);
+    --color-shadow-20: rgba(0, 0, 0, 0.55);
+    --color-shadow-30: rgba(0, 0, 0, 0.6);
+    --color-shadow-40: rgba(0, 0, 0, 0.7);
+    --color-overlay: rgba(0, 0, 0, 0.7);
+}

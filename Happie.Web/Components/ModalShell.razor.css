@@ -2,7 +2,7 @@
 .modal-shell__overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--color-overlay);
     backdrop-filter: blur(4px);
     z-index: 1100;
 }
@@ -13,13 +13,13 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 16px;
     width: 90%;
     max-width: 380px;
     max-height: 80vh;
     z-index: 1101;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 32px var(--color-shadow-20);
     display: flex;
     flex-direction: column;
     /* Bootstrap's own .modal rules can disable pointer events, which would let every click reach the overlay. */
@@ -46,14 +46,14 @@
     font-size: 16px;
     font-weight: 700;
     margin: 0;
-    color: #1a1a1a;
+    color: var(--color-text-near-black);
 }
 
 .modal-shell__close-btn {
     background: none;
     border: none;
     font-size: 20px;
-    color: #666666;
+    color: var(--color-text-muted);
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 4px;
@@ -61,8 +61,8 @@
 }
 
 .modal-shell__close-btn:hover {
-    color: #333333;
-    background-color: #f0f0f0;
+    color: var(--color-text);
+    background-color: var(--color-surface-alt);
 }
 
 .modal-shell__body {
@@ -79,8 +79,8 @@
 }
 
 .modal-shell__error {
-    background-color: #FEE2E2;
-    color: #991B1B;
+    background-color: var(--color-danger-bg-alt);
+    color: var(--color-danger-darker);
     padding: 8px 12px;
     border-radius: 6px;
     font-size: 13px;
@@ -94,7 +94,7 @@
 }
 
 .modal-shell__footer--divider {
-    border-top: 1px solid #e0e0e0;
+    border-top: 1px solid var(--color-border);
 }
 
 /* Shared action buttons for dialog footers. The content comes from the parent component, so ::deep is needed. */
@@ -120,28 +120,28 @@
 }
 
 .modal-shell ::deep .modal-btn--cancel {
-    background-color: #f3f4f6;
-    color: #374151;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-body);
 }
 
 .modal-shell ::deep .modal-btn--cancel:hover:not(:disabled) {
-    background-color: #e5e7eb;
+    background-color: var(--color-surface-hover);
 }
 
 .modal-shell ::deep .modal-btn--primary {
-    background-color: #4CAF50;
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-text-on-accent);
 }
 
 .modal-shell ::deep .modal-btn--primary:hover:not(:disabled) {
-    background-color: #43A047;
+    background-color: var(--color-primary-hover);
 }
 
 .modal-shell ::deep .modal-btn--danger {
-    background-color: #F44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    color: var(--color-text-on-accent);
 }
 
 .modal-shell ::deep .modal-btn--danger:hover:not(:disabled) {
-    background-color: #D32F2F;
+    background-color: var(--color-danger-strong);
 }

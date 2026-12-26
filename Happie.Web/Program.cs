@@ -55,6 +55,9 @@ builder.Services.AddSingleton<SharedStringResolver>();
 // Register the locale service as scoped so it is shared within a single render session.
 builder.Services.AddScoped<LocaleService>();
 
+// Register the theme service as scoped so it is shared within a single render session.
+builder.Services.AddScoped<ThemeService>();
+
 // Register the session service as scoped so it is shared within a single render session.
 builder.Services.AddScoped<SessionService>();
 
@@ -103,6 +106,10 @@ await localeService.InitializeAsync();
 var culture = new CultureInfo(localeService.CurrentLocale.ToCultureCode());
 CultureInfo.DefaultThreadCurrentCulture = culture;
 CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+// Initialize the ThemeService so the stored theme preference is available from the first render.
+var themeService = host.Services.GetRequiredService<ThemeService>();
+await themeService.InitializeAsync();
 
 // Initialize the ActiveHousemateService so the avatar is available from the first render.
 var activeHousemateService = host.Services.GetRequiredService<ActiveHousemateService>();

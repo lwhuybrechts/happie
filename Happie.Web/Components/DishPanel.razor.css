@@ -1,5 +1,5 @@
 .dish-panel {
-    background-color: #1a2332;
+    background-color: var(--color-inverse-surface-deep);
     border-radius: 16px;
     padding: 16px 20px;
 }
@@ -34,12 +34,12 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
     flex-shrink: 0;
 }
 
 .dish-panel__food-icon {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .dish-panel__label {
@@ -47,7 +47,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .dish-panel__header-right {
@@ -66,13 +66,13 @@
     background: transparent;
     border-radius: 8px;
     cursor: pointer;
-    color: #a0aec0;
+    color: var(--color-text-subtle-slate);
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .dish-panel__edit-btn:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-on-accent);
+    background-color: var(--color-white-alpha-10);
 }
 
 .dish-panel__action-btn {
@@ -94,19 +94,19 @@
 }
 
 .dish-panel__action-btn--accept {
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .dish-panel__action-btn--accept:hover:not(:disabled) {
-    background-color: rgba(76, 175, 80, 0.15);
+    background-color: var(--color-primary-alpha-15);
 }
 
 .dish-panel__action-btn--discard {
-    color: #F44336;
+    color: var(--color-danger);
 }
 
 .dish-panel__action-btn--discard:hover:not(:disabled) {
-    background-color: rgba(244, 67, 54, 0.15);
+    background-color: var(--color-danger-alpha-15);
 }
 
 .dish-panel__body {
@@ -146,13 +146,13 @@
 .dish-panel__time-value {
     font-size: 20px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     line-height: 1.3;
 }
 
 .dish-panel__time-label {
     font-size: 12px;
-    color: #718096;
+    color: var(--color-text-muted-slate);
     text-align: right;
     line-height: 1;
 }
@@ -160,7 +160,7 @@
 .dish-panel__dish-text {
     font-size: 20px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     line-height: 1.3;
     word-break: break-word;
 }
@@ -168,7 +168,7 @@
 .dish-panel__empty-text {
     font-size: 18px;
     font-style: italic;
-    color: #a0aec0;
+    color: var(--color-text-subtle-slate);
     line-height: 1.3;
 }
 
@@ -177,7 +177,7 @@
     align-items: center;
     gap: 4px;
     font-size: 12px;
-    color: #718096;
+    color: var(--color-text-muted-slate);
     letter-spacing: 0.3px;
     margin-top: 0;
     line-height: 1;
@@ -201,7 +201,7 @@
 }
 
 .dish-panel__meta-clock {
-    color: #718096;
+    color: var(--color-text-muted-slate);
     flex-shrink: 0;
 }
 
@@ -215,8 +215,8 @@
     width: 100%;
     padding: 12px 16px;
     font-size: 16px;
-    color: #ffffff;
-    background-color: #2d3748;
+    color: var(--color-text-on-accent);
+    background-color: var(--color-inverse-surface-raised);
     border: none;
     border-radius: 12px;
     outline: none;
@@ -226,12 +226,12 @@
 }
 
 .dish-panel__input::placeholder {
-    color: #718096;
+    color: var(--color-text-muted-slate);
     font-style: italic;
 }
 
 .dish-panel__input:focus {
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.4);
+    box-shadow: 0 0 0 2px var(--color-primary-alpha-40);
 }
 
 .dish-panel__input:disabled {
@@ -239,9 +239,9 @@
 }
 
 .dish-panel__input--saved {
-    background-color: rgba(76, 175, 80, 0.12);
-    border: 1px solid rgba(76, 175, 80, 0.4);
-    color: #a8d5ab;
+    background-color: var(--color-primary-alpha-12);
+    border: 1px solid var(--color-primary-alpha-40);
+    color: var(--color-text-on-primary-soft);
 }
 
 .dish-panel__input--saved:disabled {
@@ -255,17 +255,17 @@
     width: 48px;
     height: 48px;
     border: none;
-    background-color: #2d3748;
+    background-color: var(--color-inverse-surface-raised);
     border-radius: 12px;
     cursor: pointer;
-    color: #a0aec0;
+    color: var(--color-text-subtle-slate);
     flex-shrink: 0;
     transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .dish-panel__mode-toggle:hover:not(:disabled) {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-on-accent);
+    background-color: var(--color-white-alpha-10);
 }
 
 .dish-panel__mode-toggle:disabled {
@@ -274,25 +274,25 @@
 }
 
 .dish-panel__mode-toggle--active {
-    color: #4CAF50;
-    background-color: rgba(76, 175, 80, 0.15);
+    color: var(--color-primary);
+    background-color: var(--color-primary-alpha-15);
 }
 
 .dish-panel__mode-toggle--active:hover:not(:disabled) {
-    color: #4CAF50;
-    background-color: rgba(76, 175, 80, 0.25);
+    color: var(--color-primary);
+    background-color: var(--color-primary-alpha-25);
 }
 
 .dish-panel__saved-indicator {
     display: inline-flex;
     align-items: center;
-    color: #4CAF50;
+    color: var(--color-primary);
     vertical-align: middle;
     margin-left: 6px;
 }
 
 .dish-panel__dish-link {
-    color: #ffffff;
+    color: var(--color-text-on-accent);
     text-decoration: none;
     transition: text-decoration 0.15s ease;
 }
@@ -302,7 +302,7 @@
 }
 
 .dish-panel__separator {
-    color: #ffffff;
+    color: var(--color-text-on-accent);
 }
 
 .dish-panel__time-input-group {
@@ -321,7 +321,7 @@
 .dish-panel__time-header {
     font-size: 12px;
     font-weight: 600;
-    color: #4CAF50;
+    color: var(--color-primary);
 }
 
 .dish-panel__clear-text-btn {
@@ -330,7 +330,7 @@
     padding: 0;
     font-size: 12px;
     font-weight: 600;
-    color: #718096;
+    color: var(--color-text-muted-slate);
     cursor: pointer;
     transition: opacity 0.15s ease;
 }
@@ -360,7 +360,7 @@
 }
 
 .dish-panel__time-input:focus {
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.4);
+    box-shadow: 0 0 0 2px var(--color-primary-alpha-40);
 }
 
 .dish-panel__time-input::-webkit-calendar-picker-indicator {
@@ -373,14 +373,14 @@
 
 .dish-panel__validation-error {
     font-size: 12px;
-    color: #F44336;
+    color: var(--color-danger);
 }
 
 .dish-panel__toast {
     margin-top: 8px;
     padding: 8px 12px;
-    background-color: #F44336;
-    color: #ffffff;
+    background-color: var(--color-danger);
+    color: var(--color-text-on-accent);
     border-radius: 8px;
     font-size: 13px;
     text-align: center;
@@ -426,7 +426,7 @@
 }
 
 .dish-panel__ghost-text-suggestion {
-    color: #a0aec0;
+    color: var(--color-text-subtle-slate);
     opacity: 0.5;
     white-space: pre;
     pointer-events: auto;
@@ -439,7 +439,7 @@
 
 .dish-panel__ghost-text-suggestion:hover {
     opacity: 0.8;
-    background-color: rgba(76, 175, 80, 0.12);
+    background-color: var(--color-primary-alpha-12);
 }
 
 .dish-panel__ghost-tap-target {

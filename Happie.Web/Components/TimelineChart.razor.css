@@ -1,8 +1,8 @@
 .timeline-chart {
     position: relative;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px var(--color-shadow-08);
     overflow: hidden;
 }
 
@@ -12,7 +12,7 @@
 }
 
 .timeline-chart__empty-message {
-    color: #666666;
+    color: var(--color-text-muted);
     font-size: 14px;
     margin: 0;
 }
@@ -33,12 +33,12 @@
 .timeline-chart__header-row {
     display: flex;
     align-items: flex-end;
-    border-bottom: 1px solid #eeeeee;
+    border-bottom: 1px solid var(--color-border-divider);
     padding-bottom: 4px;
     position: sticky;
     top: 0;
     z-index: 4;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
 }
 
 .timeline-chart__header-cells {
@@ -65,10 +65,10 @@
     left: 0;
     font-size: 9px;
     font-weight: 600;
-    color: #999999;
+    color: var(--color-text-faint);
     text-transform: uppercase;
     line-height: 1;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     padding-left: 8px;
     padding-right: 4px;
     z-index: 2;
@@ -93,18 +93,18 @@
 }
 
 .timeline-chart__header-cell--month-start {
-    border-left: 1px solid #dddddd;
+    border-left: 1px solid var(--color-border-dashed);
 }
 
 .timeline-chart__day-number {
     font-size: 10px;
-    color: #999999;
+    color: var(--color-text-faint);
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
 .timeline-chart__day-number--active {
-    color: #444444;
+    color: var(--color-text-secondary);
     font-weight: 700;
 }
 
@@ -120,7 +120,7 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     min-width: 80px;
     max-width: 25vw;
     width: 25vw;
@@ -170,7 +170,7 @@
     width: 1px;
     min-width: 1px;
     flex-shrink: 0;
-    background-color: #e5e7eb;
+    background-color: var(--color-border-subtle);
     align-self: stretch;
     z-index: 2;
     pointer-events: none;
@@ -240,7 +240,7 @@
     background-color: transparent;
     border-radius: 6px;
     cursor: pointer;
-    color: #6b7280;
+    color: var(--color-text-muted-cool);
     padding: 0;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -251,12 +251,12 @@
 }
 
 .timeline-chart__expand-btn:hover {
-    background-color: #f3f4f6;
-    color: #374151;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-body);
 }
 
 .timeline-chart__expand-btn:active {
-    background-color: #e5e7eb;
+    background-color: var(--color-surface-hover);
 }
 
 /* On mobile (iOS), scrollbars are overlay and don't take space. */
@@ -273,12 +273,12 @@
     left: 8px;
     transform: translateY(-50%);
     z-index: 10;
-    background-color: #1f2937;
-    color: #ffffff;
+    background-color: var(--color-inverse-surface);
+    color: var(--color-text-on-accent);
     padding: 8px 12px;
     border-radius: 8px;
     max-width: 80vw;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px var(--color-shadow-20);
 }
 
 .timeline-chart__label-overlay-text {
