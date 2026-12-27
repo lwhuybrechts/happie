@@ -52,6 +52,8 @@ public class ExampleEntity : MyTableEntity
 | `PushSubscriptionEntity` | `{HouseholdId}` | `{HousemateId}` |
 | `SavedDishEntity` | `{HouseholdId}` | `{SavedDishId}` |
 | `DayPlanDishLinkEntity` | `{HouseholdId}` | `{YYYY-MM-DD}_{SavedDishId}` |
+| `PublicDishFamilyEntity` | `"families"` | `{DishFamilyId}` |
+| `PublicDishVariantEntity` | `{DishFamilyId}` | `{HouseholdId}_{SavedDishId}` |
 
 `DayHistory` uses an inverted timestamp (`DateTimeOffset.MaxValue.Ticks - entry.ChangedAt.Ticks`) so entries are returned in reverse-chronological order by default.
 
@@ -85,6 +87,8 @@ All data access MUST go through repository classes. Handlers and services MUST N
 | `IPushSubscriptionRepository` | `PushSubscriptionRepository` | `PushSubscriptions` |
 | `ISavedDishRepository` | `SavedDishRepository` | `SavedDishes` |
 | `IDayPlanDishLinkRepository` | `DayPlanDishLinkRepository` | `DayPlanDishLinks` |
+| `IPublicDishFamilyRepository` | `PublicDishFamilyRepository` | `PublicDishFamilies` |
+| `IPublicDishVariantRepository` | `PublicDishVariantRepository` | `PublicDishVariants` |
 
 ### Registration
 
@@ -196,6 +200,8 @@ Each repository has a dedicated mapper class responsible for converting between 
 | `IPushSubscriptionMapper` | `PushSubscriptionMapper` | `PushSubscription` |
 | `ISavedDishMapper` | `SavedDishMapper` | `SavedDish` |
 | `IDayPlanDishLinkMapper` | `DayPlanDishLinkMapper` | `DayPlanDishLink` |
+| `IPublicDishFamilyMapper` | `PublicDishFamilyMapper` | `PublicDishFamily` |
+| `IPublicDishVariantMapper` | `PublicDishVariantMapper` | `PublicDishVariant` |
 
 ### Example
 

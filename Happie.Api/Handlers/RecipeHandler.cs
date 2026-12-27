@@ -1,6 +1,7 @@
 using Happie.Api.Domain;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 
@@ -14,6 +15,7 @@ public class RecipeHandler : IRecipeHandler
     private readonly IIngredientRepository _ingredientRepository;
     private readonly ICookingInstructionRepository _cookingInstructionRepository;
     private readonly IIngredientCheckRepository _ingredientCheckRepository;
+    private readonly IPublicDishIndexUpdater _publicDishIndexUpdater;
 
     /// <summary>Initializes a new instance of <see cref="RecipeHandler"/>.</summary>
     public RecipeHandler(
@@ -21,8 +23,10 @@ public class RecipeHandler : IRecipeHandler
         IRecipeSummaryRepository recipeSummaryRepository,
         IIngredientRepository ingredientRepository,
         ICookingInstructionRepository cookingInstructionRepository,
-        IIngredientCheckRepository ingredientCheckRepository)
+        IIngredientCheckRepository ingredientCheckRepository,
+        IPublicDishIndexUpdater publicDishIndexUpdater)
     {
+        _publicDishIndexUpdater = publicDishIndexUpdater;
         _savedDishRepository = savedDishRepository;
         _recipeSummaryRepository = recipeSummaryRepository;
         _ingredientRepository = ingredientRepository;
@@ -104,6 +108,7 @@ public class RecipeHandler : IRecipeHandler
 
         var summary = new RecipeSummary(householdId, savedDishId, request.Summary, request.CookingDurationMinutes, request.Servings);
         await _recipeSummaryRepository.UpsertAsync(summary, cancellationToken);
+        await _publicDishIndexUpdater.RefreshVariantAsync(householdId, savedDishId, cancellationToken);
 
         return new UpdateSummaryResult(UpdateSummaryOutcome.Success);
     }
@@ -161,6 +166,8 @@ public class RecipeHandler : IRecipeHandler
 
             await _ingredientRepository.BatchUpsertAsync(domainIngredients, cancellationToken);
         }
+
+        await _publicDishIndexUpdater.RefreshVariantAsync(householdId, savedDishId, cancellationToken);
 
         return new UpdateIngredientsResult(UpdateIngredientsOutcome.Success);
     }
@@ -227,6 +234,8 @@ public class RecipeHandler : IRecipeHandler
 
             await _cookingInstructionRepository.BatchUpsertAsync(domainInstructions, cancellationToken);
         }
+
+        await _publicDishIndexUpdater.RefreshVariantAsync(householdId, savedDishId, cancellationToken);
 
         return new UpdateInstructionsResult(UpdateInstructionsOutcome.Success);
     }

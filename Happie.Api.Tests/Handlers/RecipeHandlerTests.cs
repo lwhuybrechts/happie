@@ -2,6 +2,7 @@ using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Moq;
@@ -16,6 +17,7 @@ public class RecipeHandlerTests
     private readonly Mock<IIngredientRepository> _ingredientRepositoryMock = new();
     private readonly Mock<ICookingInstructionRepository> _cookingInstructionRepositoryMock = new();
     private readonly Mock<IIngredientCheckRepository> _ingredientCheckRepositoryMock = new();
+    private readonly Mock<IPublicDishIndexUpdater> _publicDishIndexUpdaterMock = new();
     private readonly RecipeHandler _sut;
 
     public RecipeHandlerTests()
@@ -25,7 +27,8 @@ public class RecipeHandlerTests
             _recipeSummaryRepositoryMock.Object,
             _ingredientRepositoryMock.Object,
             _cookingInstructionRepositoryMock.Object,
-            _ingredientCheckRepositoryMock.Object);
+            _ingredientCheckRepositoryMock.Object,
+            _publicDishIndexUpdaterMock.Object);
     }
 
     [Fact]
@@ -470,6 +473,101 @@ public class RecipeHandlerTests
                     list.Count == 1 && list[0].Id == validId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateSummaryAsync_Success_RefreshesIndexOnce()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        SetupGetSavedDish(householdId, savedDishId, CreateActiveDish(householdId, savedDishId));
+
+        // Act.
+        await _sut.UpdateSummaryAsync(householdId, savedDishId, new UpdateSummaryRequest("Tasty", 30, 4), CancellationToken.None);
+
+        // Assert.
+        _publicDishIndexUpdaterMock.Verify(
+            x => x.RefreshVariantAsync(householdId, savedDishId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateIngredientsAsync_Success_RefreshesIndexOnce()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        SetupGetSavedDish(householdId, savedDishId, CreateActiveDish(householdId, savedDishId));
+        SetupGetAllIngredients(householdId, savedDishId, new List<Ingredient>());
+        var request = new UpdateIngredientsRequest(new List<IngredientDto>
+        {
+            new(Guid.NewGuid(), 1.0, UnitOfMeasurement.G, "Flour", 0),
+        });
+
+        // Act.
+        await _sut.UpdateIngredientsAsync(householdId, savedDishId, request, CancellationToken.None);
+
+        // Assert.
+        _publicDishIndexUpdaterMock.Verify(
+            x => x.RefreshVariantAsync(householdId, savedDishId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateInstructionsAsync_Success_RefreshesIndexOnce()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        SetupGetSavedDish(householdId, savedDishId, CreateActiveDish(householdId, savedDishId));
+        SetupGetAllInstructions(householdId, savedDishId, new List<CookingInstruction>());
+        var request = new UpdateInstructionsRequest(new List<CookingInstructionDto>
+        {
+            new(Guid.NewGuid(), "Boil water", 0),
+        });
+
+        // Act.
+        await _sut.UpdateInstructionsAsync(householdId, savedDishId, request, CancellationToken.None);
+
+        // Assert.
+        _publicDishIndexUpdaterMock.Verify(
+            x => x.RefreshVariantAsync(householdId, savedDishId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateIngredientCheckAsync_Success_DoesNotRefreshIndex()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        SetupGetSavedDish(householdId, savedDishId, CreateActiveDish(householdId, savedDishId));
+
+        // Act.
+        await _sut.UpdateIngredientCheckAsync(householdId, savedDishId, Guid.NewGuid(), new UpdateIngredientCheckRequest(true), CancellationToken.None);
+
+        // Assert.
+        _publicDishIndexUpdaterMock.Verify(
+            x => x.RefreshVariantAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateSummaryAsync_DishNotFound_DoesNotRefreshIndex()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var savedDishId = Guid.NewGuid();
+        SetupGetSavedDish(householdId, savedDishId, null);
+
+        // Act.
+        await _sut.UpdateSummaryAsync(householdId, savedDishId, new UpdateSummaryRequest("Tasty", 30, 4), CancellationToken.None);
+
+        // Assert.
+        _publicDishIndexUpdaterMock.Verify(
+            x => x.RefreshVariantAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     private void SetupGetSavedDish(Guid householdId, Guid savedDishId, SavedDish? returns)

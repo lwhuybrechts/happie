@@ -1,0 +1,157 @@
+@using Happie.Shared.Contracts
+@using Happie.Web.Http
+@using Happie.Web.Services
+@inject IPublicDishApiClient PublicDishApiClient
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@inject NavigationManager NavigationManager
+@implements IDisposable
+
+@if (_isOnline)
+{
+    if (_isLoading)
+    {
+        <div class="loading-delayed">
+            <LoadingDots />
+        </div>
+    }
+    else if (_hasLoadError)
+    {
+        <div class="public-dishes-panel">
+            <h2 class="public-dishes-panel__title">@Localizer["PublicDishes_PanelTitle"]</h2>
+            <p class="public-dishes-panel__error" role="alert">@Localizer["PublicDishes_LoadError"]</p>
+        </div>
+    }
+    else if (_entries.Count > 0)
+    {
+        <div class="public-dishes-panel">
+            <h2 class="public-dishes-panel__title">@Localizer["PublicDishes_PanelTitle"]</h2>
+            <ul class="public-dishes-panel__list" aria-label="@Localizer["PublicDishes_PanelTitle"]">
+                @foreach (var entry in _entries)
+                {
+                    <li class="public-dishes-panel__item" @key="entry.FamilyId">
+                        <PublicDishEntry Entry="entry" OnTapped="StartCopyAsync" />
+                    </li>
+                }
+            </ul>
+            @if (_hasMore)
+            {
+                <a class="public-dishes-panel__show-all" href="public-dishes">@Localizer["PublicDishes_ShowAll"]</a>
+            }
+        </div>
+    }
+}
+
+@* The flow stays rendered while the panel is hidden, so a dialog that is open never disappears. *@
+<PublicDishCopyFlow @ref="_copyFlow"
+                    OnCopied="HandleCopiedAsync"
+                    OnFamilyUnavailable="HandleFamilyUnavailable" />
+
+@code {
+    private const int PanelSize = 5;
+
+    private List<PublicDishEntryDto> _entries = [];
+    private PublicDishCopyFlow? _copyFlow;
+    private bool _isOnline;
+    private bool _isLoading;
+    private bool _hasLoadError;
+    private bool _hasMore;
+    private bool _hasLoaded;
+    private bool _isDisposed;
+    private Guid? _activeFamilyId;
+
+    /// <summary>Callback invoked with the new saved dish after a public dish was copied, so the host can refresh its saved dishes list.</summary>
+    [Parameter]
+    public EventCallback<SavedDishDto> OnCopied { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isOnline = ConnectivityService.IsOnline;
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+
+        if (_isOnline)
+            await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _hasLoadError = false;
+
+        try
+        {
+            var response = await PublicDishApiClient.GetPublicDishesAsync(null, PanelSize, null);
+            _entries = response.Items.ToList();
+            _hasMore = !string.IsNullOrEmpty(response.NextPageToken);
+            _hasLoaded = true;
+        }
+        catch (HttpRequestException)
+        {
+            _hasLoadError = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_isDisposed)
+                return;
+
+            var wasOnline = _isOnline;
+            _isOnline = isOnline;
+
+            // Back online without usable data: load again.
+            if (isOnline && !wasOnline && !_hasLoaded && !_isLoading)
+            {
+                _isLoading = true;
+                StateHasChanged();
+                await LoadAsync();
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task StartCopyAsync(PublicDishEntryDto entry)
+    {
+        if (_copyFlow is null)
+            return;
+
+        _activeFamilyId = entry.FamilyId;
+        await _copyFlow.StartAsync(entry.FamilyId);
+    }
+
+    private async Task HandleCopiedAsync(SavedDishDto dish)
+    {
+        // The household now has a version of the tapped family, so the family leaves the panel.
+        if (_activeFamilyId is { } familyId)
+            RemoveFamily(familyId);
+
+        _activeFamilyId = null;
+
+        await OnCopied.InvokeAsync(dish);
+
+        NavigationManager.NavigateTo($"/saved-dishes/{dish.Id}");
+    }
+
+    private void HandleFamilyUnavailable(Guid familyId)
+    {
+        RemoveFamily(familyId);
+    }
+
+    private void RemoveFamily(Guid familyId)
+    {
+        _entries.RemoveAll(x => x.FamilyId == familyId);
+    }
+
+    public void Dispose()
+    {
+        _isDisposed = true;
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+}

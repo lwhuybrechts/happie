@@ -5,6 +5,7 @@ using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -41,7 +42,11 @@ public class SavedDishHandlerConversionPropertyTests
                     recipeSummaryRepositoryMock.Object,
                     ingredientRepositoryMock.Object,
                     cookingInstructionRepositoryMock.Object,
-                    NullLogger<SavedDishHandler>.Instance);
+                    new SavedDishRecordConverter(dishRepositoryMock.Object, dayPlanDishLinkRepositoryMock.Object, NullLogger<SavedDishRecordConverter>.Instance),
+                    new Mock<IPublicDishIndexUpdater>().Object,
+                    new Mock<IDishContentLoader>().Object,
+                    new Mock<IIngredientCheckRepository>().Object,
+                    new Mock<IPublicDishVariantRepository>().Object);
 
                 savedDishRepositoryMock
                     .Setup(x => x.GetAllAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -242,7 +247,11 @@ public class SavedDishHandlerConversionPropertyTests
                     recipeSummaryRepositoryMock.Object,
                     ingredientRepositoryMock.Object,
                     cookingInstructionRepositoryMock.Object,
-                    NullLogger<SavedDishHandler>.Instance);
+                    new SavedDishRecordConverter(dishRepositoryMock.Object, dayPlanDishLinkRepositoryMock.Object, NullLogger<SavedDishRecordConverter>.Instance),
+                    new Mock<IPublicDishIndexUpdater>().Object,
+                    new Mock<IDishContentLoader>().Object,
+                    new Mock<IIngredientCheckRepository>().Object,
+                    new Mock<IPublicDishVariantRepository>().Object);
 
                 savedDishRepositoryMock
                     .Setup(x => x.GetAllAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

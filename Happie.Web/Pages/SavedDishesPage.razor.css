@@ -294,10 +294,6 @@
     margin-bottom: 0;
 }
 
-.saved-dishes-page__info-text--future {
-    font-style: italic;
-}
-
 /* Suggestions section. */
 .saved-dishes-page__suggestions {
     background-color: var(--color-surface);

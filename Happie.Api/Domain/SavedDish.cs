@@ -6,4 +6,9 @@ public record SavedDish(
     Guid HouseholdId,
     string Description,
     bool IsDeleted,
-    bool HasContent = false);
+    bool HasContent = false,
+    bool IsPublic = false,
+    Guid? DishFamilyId = null,
+    Guid? CopiedFromDishId = null,
+    DateTimeOffset? DishFamilyJoinedAt = null,
+    bool HasDifferingVariants = false);

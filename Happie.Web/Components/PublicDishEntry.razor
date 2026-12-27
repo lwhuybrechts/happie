@@ -1,0 +1,26 @@
+@using Happie.Shared.Contracts
+@inject IStringLocalizer<AppStrings> Localizer
+
+<button type="button" class="public-dish-entry" @onclick="OnSelected">
+    <span class="public-dish-entry__description">@Entry.Description</span>
+    <span class="public-dish-entry__count">@HouseholdCountText</span>
+</button>
+
+@code {
+    /// <summary>The public dish family to show.</summary>
+    [Parameter, EditorRequired]
+    public PublicDishEntryDto Entry { get; set; } = default!;
+
+    /// <summary>Callback invoked with the entry when it is tapped.</summary>
+    [Parameter]
+    public EventCallback<PublicDishEntryDto> OnTapped { get; set; }
+
+    private string HouseholdCountText => Entry.HouseholdCount == 1
+        ? Localizer["PublicDishes_UsedByOne"].Value
+        : Localizer["PublicDishes_UsedByMany", Entry.HouseholdCount].Value;
+
+    private Task OnSelected()
+    {
+        return OnTapped.InvokeAsync(Entry);
+    }
+}

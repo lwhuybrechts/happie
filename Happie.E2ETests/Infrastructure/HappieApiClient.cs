@@ -168,6 +168,54 @@ public sealed class HappieApiClient : IDisposable
             ?? throw new InvalidOperationException("The login response was empty.");
     }
 
+    /// <summary>Publishes or unpublishes a saved dish.</summary>
+    public async Task SetPublicAsync(Guid savedDishId, bool isPublic)
+    {
+        var response = await _httpClient.PatchAsJsonAsync($"saved-dishes/{savedDishId}/publish", new SetSavedDishPublicRequest(isPublic));
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Duplicates a saved dish under a new description and returns the duplicate.</summary>
+    public async Task<SavedDishDto> DuplicateSavedDishAsync(Guid savedDishId, string description)
+    {
+        var response = await _httpClient.PostAsJsonAsync($"saved-dishes/{savedDishId}/duplicate", new DuplicateSavedDishRequest(description));
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<SavedDishDto>()
+            ?? throw new InvalidOperationException("The duplicate response was empty.");
+    }
+
+    /// <summary>Deletes a saved dish. The API keeps it as a deleted row.</summary>
+    public async Task DeleteSavedDishAsync(Guid savedDishId)
+    {
+        var response = await _httpClient.DeleteAsync($"saved-dishes/{savedDishId}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Returns the public dish families that the household does not have yet, in the order of the API.</summary>
+    public async Task<IReadOnlyList<PublicDishEntryDto>> GetPublicDishesAsync()
+    {
+        var page = await _httpClient.GetFromJsonAsync<PublicDishPageResponse>("saved-dishes/public?pageSize=50")
+            ?? throw new InvalidOperationException("The public dishes response was empty.");
+
+        return page.Items;
+    }
+
+    /// <summary>Returns the versions of a public dish family, grouped by identical content.</summary>
+    public async Task<DishVariantsResponse> GetPublicVariantsAsync(Guid familyId) =>
+        await _httpClient.GetFromJsonAsync<DishVariantsResponse>($"saved-dishes/public/{familyId}/variants")
+            ?? throw new InvalidOperationException("The public dish variants response was empty.");
+
+    /// <summary>Copies a version of a public dish family into the household and returns the new saved dish.</summary>
+    public async Task<SavedDishDto> CopyPublicDishAsync(Guid familyId, string contentHash)
+    {
+        var response = await _httpClient.PostAsJsonAsync("saved-dishes/copy", new CopyPublicDishRequest(familyId, contentHash, null));
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<SavedDishDto>()
+            ?? throw new InvalidOperationException("The copy response was empty.");
+    }
+
     public void Dispose()
     {
         _httpClient.Dispose();

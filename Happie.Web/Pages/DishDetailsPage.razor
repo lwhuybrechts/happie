@@ -1,11 +1,14 @@
 @page "/saved-dishes/{Id}"
 @using Happie.Shared.Contracts
+@using Happie.Web.Http
 @using Happie.Web.Services.Caching
 @inject ICachedApiClient CachedApi
+@inject IPublicDishApiClient PublicDishApi
 @inject HttpClient Http
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<AppStrings> Localizer
 @inject IJSRuntime JS
+@inject IConnectivityService ConnectivityService
 
 <PageTitle>Happie</PageTitle>
 <NavigationLock OnBeforeInternalNavigation="OnBeforeInternalNavigation" ConfirmExternalNavigation="@HasAnyUnsavedChanges" />
@@ -65,13 +68,6 @@
             else
             {
                 <h1 class="dish-details-page__title">@_dishDescription</h1>
-                <button class="dish-details-page__icon-btn" @onclick="StartNameEdit" aria-label="@Localizer["DishDetails_EditName"]">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                    </svg>
-                </button>
                 <button class="dish-details-page__stats-btn" @onclick="NavigateToStats" aria-label="@Localizer["SavedDishes_Statistics", _dishDescription]">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -80,6 +76,57 @@
                         <line x1="6" y1="20" x2="6" y2="14" />
                     </svg>
                 </button>
+                @* A single-item list hides both move items. *@
+                <OverflowMenu IsFirst="true"
+                              IsLast="true"
+                              ShowDelete="false">
+                    <Items Context="closeMenu">
+                        <button class="overflow-menu__item dish-details-page__rename-btn"
+                                type="button"
+                                role="menuitem"
+                                @onclick="() => RunMenuActionAsync(closeMenu, StartNameEdit)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                            <span>@Localizer["DishDetails_EditName"]</span>
+                        </button>
+                        <button class="overflow-menu__item dish-details-page__duplicate-btn"
+                                type="button"
+                                role="menuitem"
+                                @onclick="() => RunMenuActionAsync(closeMenu, StartDuplicate)"
+                                disabled="@(!ConnectivityService.IsOnline)"
+                                title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)"
+                                aria-label="@Localizer["PublicDishes_Duplicate", _dishDescription]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            <span>@Localizer["PublicDishes_DuplicateButton"]</span>
+                        </button>
+                        @if (_hasDifferingVariants)
+                        {
+                            <button class="overflow-menu__item dish-details-page__compare-btn"
+                                    type="button"
+                                    role="menuitem"
+                                    @onclick="() => RunMenuActionAsync(closeMenu, StartCompareAsync)"
+                                    disabled="@(!ConnectivityService.IsOnline)"
+                                    title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)"
+                                    aria-label="@Localizer["PublicDishes_CompareLabel", _dishDescription]">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M8 3 4 7l4 4" />
+                                    <path d="M4 7h16" />
+                                    <path d="m16 21 4-4-4-4" />
+                                    <path d="M20 17H4" />
+                                </svg>
+                                <span>@Localizer["PublicDishes_Compare"]</span>
+                            </button>
+                        }
+                    </Items>
+                </OverflowMenu>
             }
         </div>
 
@@ -90,9 +137,74 @@
             </div>
         }
 
+        @* Sharing switch. *@
+        <div class="dish-details-page__share">
+            <div class="dish-details-page__share-row">
+                <span class="dish-details-page__share-label" id="dish-details-share-label">@Localizer["PublicDishes_PublishToggleLabel"]</span>
+                <button class="dish-details-page__switch @(_isPublic ? "dish-details-page__switch--on" : "")"
+                        type="button"
+                        role="switch"
+                        aria-checked="@(_isPublic ? "true" : "false")"
+                        aria-labelledby="dish-details-share-label"
+                        @onclick="ToggleShareAsync"
+                        disabled="@(!ConnectivityService.IsOnline || _isSharing)"
+                        title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)">
+                    <span class="dish-details-page__switch-thumb" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+
+        @if (_actionError is not null)
+        {
+            <div class="dish-details-page__name-error" role="alert">
+                @_actionError
+            </div>
+        }
+
         <SummaryPanel @ref="_summaryPanel" SavedDishId="@_dishId" OnServingsChanged="HandleServingsChanged" />
         <IngredientsPanel @ref="_ingredientsPanel" SavedDishId="@_dishId" BaseServings="@_baseServings" />
         <InstructionsPanel @ref="_instructionsPanel" SavedDishId="@_dishId" />
+    }
+
+    @* Compare flow — renders a dialog only while a comparison is open. *@
+    <DishCompareFlow @ref="_compareFlow" OnChanged="HandleCompareChangedAsync" OnError="HandleCompareError" />
+
+    @* Duplicate prompt. *@
+    @if (_showDuplicate)
+    {
+        <ModalShell IsOpen="true"
+                    Title="@Localizer["PublicDishes_Duplicate", _dishDescription]"
+                    ErrorMessage="@_duplicateError"
+                    OnClose="CancelDuplicate">
+            <ChildContent>
+                <div class="dish-details-page__duplicate @(_isDuplicating ? "dish-details-page__duplicate--saving" : "")">
+                    <p class="dish-details-page__duplicate-message">@Localizer["PublicDishes_DuplicatePrompt"]</p>
+                    <input class="dish-details-page__duplicate-input"
+                           type="text"
+                           maxlength="100"
+                           @bind="_duplicateDescription"
+                           @bind:event="oninput"
+                           @onkeydown="OnDuplicateKeyDownAsync"
+                           disabled="@_isDuplicating"
+                           placeholder="@Localizer["PublicDishes_DescriptionPlaceholder"]"
+                           aria-label="@Localizer["PublicDishes_DescriptionPlaceholder"]" />
+                </div>
+            </ChildContent>
+            <Footer>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn--cancel"
+                            @onclick="CancelDuplicate"
+                            disabled="@_isDuplicating">
+                        @Localizer["PublicDishes_DescriptionCancel"]
+                    </button>
+                    <button class="modal-btn modal-btn--primary"
+                            @onclick="ConfirmDuplicateAsync"
+                            disabled="@(!CanConfirmDuplicate)">
+                        @Localizer["PublicDishes_DuplicateButton"]
+                    </button>
+                </div>
+            </Footer>
+        </ModalShell>
     }
 </div>
 
@@ -104,6 +216,28 @@
     private bool _isLoading = true;
     private Guid _dishId;
     private int? _baseServings;
+    private bool _hasDifferingVariants;
+    private DishCompareFlow? _compareFlow;
+
+    // Sharing state.
+    private bool _isPublic;
+    private bool _isSharing;
+    private string? _actionError;
+
+    // Duplicate prompt state.
+    private bool _showDuplicate;
+    private string _duplicateDescription = string.Empty;
+    private string? _duplicateError;
+    private bool _isDuplicating;
+
+    // Only one dialog may be open at a time, because the scroll lock is not reference counted.
+    private bool IsOwnDialogOpen => _showDuplicate;
+
+    private bool CanConfirmDuplicate =>
+        !_isDuplicating
+        && !string.IsNullOrWhiteSpace(_duplicateDescription)
+        && _duplicateDescription.Trim().Length <= 100
+        && ConnectivityService.IsOnline;
 
     // Panel references for unsaved changes detection.
     private SummaryPanel? _summaryPanel;
@@ -172,6 +306,9 @@
                 if (dish is not null)
                 {
                     _dishDescription = dish.Description;
+                    _hasDifferingVariants = dish.HasDifferingVariants;
+                    _isPublic = dish.IsPublic;
+                    _actionError = null;
                 }
                 else
                 {
@@ -301,6 +438,148 @@
             if (!confirmed)
                 context.PreventNavigation();
         }
+    }
+
+    // --- Share ---
+
+    private async Task ToggleShareAsync()
+    {
+        if (!ConnectivityService.IsOnline || _isSharing || IsOwnDialogOpen)
+            return;
+
+        await SetPublicAsync(!_isPublic);
+    }
+
+    private async Task SetPublicAsync(bool isPublic)
+    {
+        if (!ConnectivityService.IsOnline || _isSharing)
+            return;
+
+        _isSharing = true;
+        _actionError = null;
+
+        try
+        {
+            var result = await PublicDishApi.SetPublicAsync(_dishId, isPublic);
+            if (result.IsSuccess && result.Value is not null)
+                _isPublic = result.Value.IsPublic;
+            else
+                _actionError = Localizer["PublicDishes_PublishFailed"];
+        }
+        catch (HttpRequestException)
+        {
+            _actionError = Localizer["PublicDishes_PublishFailed"];
+        }
+        finally
+        {
+            _isSharing = false;
+        }
+    }
+
+    // --- Overflow menu ---
+
+    private static async Task RunMenuActionAsync(Func<Task> closeMenu, Action action)
+    {
+        await closeMenu();
+        action();
+    }
+
+    private static async Task RunMenuActionAsync(Func<Task> closeMenu, Func<Task> action)
+    {
+        await closeMenu();
+        await action();
+    }
+
+    // --- Duplicate ---
+
+    private void StartDuplicate()
+    {
+        if (!ConnectivityService.IsOnline || IsOwnDialogOpen)
+            return;
+
+        _showDuplicate = true;
+        _duplicateDescription = _dishDescription;
+        _duplicateError = null;
+    }
+
+    private void CancelDuplicate()
+    {
+        if (_isDuplicating)
+            return;
+
+        _showDuplicate = false;
+        _duplicateError = null;
+    }
+
+    private async Task OnDuplicateKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await ConfirmDuplicateAsync();
+        else if (args.Key == "Escape")
+            CancelDuplicate();
+    }
+
+    private async Task ConfirmDuplicateAsync()
+    {
+        if (!CanConfirmDuplicate)
+            return;
+
+        _isDuplicating = true;
+        _duplicateError = null;
+
+        try
+        {
+            var result = await PublicDishApi.DuplicateAsync(_dishId, _duplicateDescription.Trim());
+            switch (result.Outcome)
+            {
+                case PublicDishApiOutcome.Success when result.Value is not null:
+                    _showDuplicate = false;
+                    NavigationManager.NavigateTo($"/saved-dishes/{result.Value.Id}");
+                    break;
+
+                case PublicDishApiOutcome.AlreadyExists:
+                    _duplicateError = Localizer["PublicDishes_DuplicateConflict"];
+                    break;
+
+                case PublicDishApiOutcome.ValidationError:
+                    _duplicateError = Localizer["PublicDishes_DuplicateInvalid"];
+                    break;
+
+                default:
+                    _duplicateError = Localizer["PublicDishes_DuplicateFailed"];
+                    break;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _duplicateError = Localizer["PublicDishes_DuplicateFailed"];
+        }
+        finally
+        {
+            _isDuplicating = false;
+        }
+    }
+
+    // --- Compare ---
+
+    private async Task StartCompareAsync()
+    {
+        if (_compareFlow is null || !ConnectivityService.IsOnline || IsOwnDialogOpen)
+            return;
+
+        await _compareFlow.StartAsync(_dishId);
+    }
+
+    private async Task HandleCompareChangedAsync(bool hasDifferingVariants)
+    {
+        // A take-over or replace changed the dish, so the name and the panels are loaded again.
+        await LoadDataAsync(_dishId);
+        _hasDifferingVariants = hasDifferingVariants;
+    }
+
+    private void HandleCompareError(string message)
+    {
+        _nameConflictError = message;
     }
 
     private void HandleServingsChanged(int? servings)

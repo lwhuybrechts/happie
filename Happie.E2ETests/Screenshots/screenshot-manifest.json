@@ -85,6 +85,10 @@
   { "id": "dish-details-name-edit", "page": "DishDetailsPage", "description": "The rename field of the dish with the confirm and discard buttons." },
   { "id": "dish-details-name-conflict", "page": "DishDetailsPage", "description": "The dish is renamed to the name of another dish and the conflict message shows." },
   { "id": "dish-details-loading", "page": "DishDetailsPage", "description": "The three recipe requests are held, so every panel shows the loading dots." },
+  { "id": "dish-details-share-off", "page": "DishDetailsPage", "description": "A dish that is not shared: the share switch is off, without help line, below the title panel." },
+  { "id": "dish-details-share-on", "page": "DishDetailsPage", "description": "The share switch is turned on without confirmation, and no help line shows. The share request is answered with a fixed body." },
+  { "id": "dish-details-title-menu", "page": "DishDetailsPage", "description": "The ⋯ menu in the title panel of Spaghetti bolognese, which has differing versions: the button without a dot and the Rename, Duplicate and Compare items." },
+  { "id": "dish-details-duplicate-prompt", "page": "DishDetailsPage", "description": "The duplicate prompt of Spaghetti bolognese, opened from the ⋯ menu, with the name of the dish filled in." },
 
   { "id": "not-found-default", "page": "NotFound", "description": "An address that no page handles, while logged in." },
 
@@ -142,5 +146,21 @@
   { "id": "guest-housemates-view", "page": "GuestSession", "description": "The housemates page of a guest session: read only, with the color button of the guest only.", "loggedIn": false },
   { "id": "guest-color-picker-modal", "page": "GuestSession", "description": "The color picker that a guest opens for itself.", "loggedIn": false },
   { "id": "guest-settings-modal", "page": "GuestSession", "description": "The Settings dialog in a guest session.", "loggedIn": false },
-  { "id": "guest-push-help", "page": "GuestSession", "description": "The push help page in a guest session.", "loggedIn": false }
+  { "id": "guest-push-help", "page": "GuestSession", "description": "The push help page in a guest session.", "loggedIn": false },
+
+  { "id": "public-dishes-panel-entries", "page": "PublicDishesPanel", "description": "The public dishes panel on the saved dishes page with three entries and no Show all link. The list answer is fixed." },
+  { "id": "public-dishes-panel-show-all", "page": "PublicDishesPanel", "description": "The public dishes panel with five entries and the Show all link, because more public dishes exist." },
+  { "id": "public-dishes-page-default", "page": "PublicDishesPage", "description": "The public dishes page with the search field and the public dishes that the household does not have yet." },
+  { "id": "public-dishes-page-search-empty", "page": "PublicDishesPage", "description": "A search without result shows the no results message." },
+  { "id": "public-dishes-page-load-error", "page": "PublicDishesPage", "description": "Loading the public dishes fails and the error message shows." },
+  { "id": "dish-variant-picker-default", "page": "DishVariantPicker", "description": "The variant picker of a family with two differing versions (copy mode): the first card is preselected and the second card highlights its differences." },
+  { "id": "dish-preview-modal-default", "page": "DishPreviewModal", "description": "The preview of a single version with a summary, duration, servings, ingredients and instructions, and the Copy this version button." },
+  { "id": "dish-variant-picker-compare", "page": "DishVariantPicker", "description": "The variant picker in compare mode, opened from the Compare item of the ⋯ menu of Spaghetti bolognese, which has two differing versions in other households." },
+  { "id": "dish-compare-modal-default", "page": "DishCompareModal", "description": "The compare dialog for the saved dish Spaghetti bolognese after choosing the first version in the picker: the own version beside the differing version with highlighted differences, intro sentence and take over buttons." },
+  { "id": "dish-compare-modal-removed-item", "page": "DishCompareModal", "description": "The compare dialog scrolled to an ingredient of the own version that the other version does not have: the Not in their version badge and the Remove button." },
+  { "id": "dish-compare-modal-save-as-new", "page": "DishCompareModal", "description": "The description prompt of Save as new dish, prefilled with their description." },
+  { "id": "dish-compare-modal-saved", "page": "DishCompareModal", "description": "The compare dialog after taking over the first difference: the Saved status line under the intro sentence." },
+  { "id": "dish-compare-modal-replace-confirm", "page": "DishCompareModal", "description": "The confirmation dialog of Replace ours with theirs, on top of the compare dialog." },
+  { "id": "public-dish-copy-flow-prompt", "page": "PublicDishCopyFlow", "description": "Copying a dish whose description the household already has asks for another description." },
+  { "id": "public-dish-copy-flow-notice", "page": "PublicDishCopyFlow", "description": "The versions of a family cannot be loaded and the notice that the version is no longer available shows." }
 ]

@@ -1,0 +1,704 @@
+@using System.Globalization
+@using System.Net
+@using Happie.Shared.Contracts
+@using Happie.Shared.Domain
+@using Happie.Web.Domain
+@using Happie.Web.Http
+@using Happie.Web.Services.Caching
+@inject HttpClient Http
+@inject ICachedApiClient CachedApi
+@inject IPublicDishApiClient PublicDishApi
+@inject IConnectivityService ConnectivityService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<AppStrings> Localizer
+@implements IDisposable
+
+@* The parent renders this component only while the compare modal is open. Only one dialog is shown at a time, because the scroll lock of ModalShell is not reference counted, so the compare dialog is removed while the description prompt is open. *@
+@if (_showPrompt)
+{
+    <ModalShell IsOpen="true"
+                Title="@Localizer["DishCompare_SaveAsNew"]"
+                ErrorMessage="@_errorMessage"
+                OnClose="CancelPrompt">
+        <ChildContent>
+            <div class="dish-compare__prompt @(_isBusy ? "dish-compare--saving" : "")">
+                <p class="dish-compare__prompt-message">@Localizer["PublicDishes_DescriptionConflictPrompt"]</p>
+                <input class="dish-compare__prompt-input"
+                       type="text"
+                       maxlength="100"
+                       @bind="_promptDescription"
+                       @bind:event="oninput"
+                       @onkeydown="OnPromptKeyDownAsync"
+                       disabled="@_isBusy"
+                       placeholder="@Localizer["PublicDishes_DescriptionPlaceholder"]"
+                       aria-label="@Localizer["PublicDishes_DescriptionPlaceholder"]" />
+            </div>
+        </ChildContent>
+        <Footer>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn--cancel" @onclick="CancelPrompt" disabled="@_isBusy">@Localizer["PublicDishes_DescriptionCancel"]</button>
+                <button class="modal-btn modal-btn--primary dish-compare__prompt-confirm" @onclick="ConfirmPromptAsync" disabled="@(!CanConfirmPrompt)">@Localizer["PublicDishes_DescriptionConfirm"]</button>
+            </div>
+        </Footer>
+    </ModalShell>
+}
+else
+{
+    <ModalShell IsOpen="true"
+                IsWide="true"
+                Footer="@WholeVersionFooter"
+                Title="@Localizer["DishCompare_Title"]"
+                ErrorMessage="@_errorMessage"
+                OnClose="CloseAsync">
+        <ChildContent>
+            <div class="dish-compare @(_isBusy ? "dish-compare--saving" : "")">
+                @if (_isLoading)
+                {
+                    <div class="loading-delayed dish-compare__loading">
+                        <LoadingDots />
+                    </div>
+                }
+                else if (_ownContent is not null)
+                {
+                    <p class="dish-compare__intro">@Localizer["DishCompare_Intro"]</p>
+
+                    @* Confirms that the last take-over is saved. It stays visible while the list scrolls. *@
+                    @if (_showSaved)
+                    {
+                        <p class="dish-compare__saved" role="status">@Localizer["DishCompare_TakeOverSaved"]</p>
+                    }
+
+                    @if (_changes.Count == 0)
+                    {
+                        <p class="dish-compare__identical" role="status">@Localizer["DishCompare_NowIdentical"]</p>
+                    }
+
+                    @* Narrow screens show one list, so a legend explains the bars. *@
+                    <div class="dish-compare__legend" aria-hidden="true">
+                        <span class="dish-compare__legend-item dish-compare__legend-item--mine">@Localizer["DishCompare_LegendMine"]</span>
+                        <span class="dish-compare__legend-item dish-compare__legend-item--theirs">@Localizer["DishCompare_LegendTheirs"]</span>
+                    </div>
+
+                    @* Wide screens show the two versions side by side, so the columns have titles. *@
+                    <div class="dish-compare__row dish-compare__column-titles">
+                        <h3 class="dish-compare__column-title dish-compare__cell--mine">@Localizer["DishCompare_MyVersion"]</h3>
+                        <h3 class="dish-compare__column-title dish-compare__cell--theirs">@Localizer["DishCompare_TheirVersion"]</h3>
+                    </div>
+
+                    @TextRow(null, _ownContent.Description, _group.Content.Description, FindChange(DishChangeKind.Description), true)
+
+                    @if (HasText(_ownContent.Summary) || HasText(_group.Content.Summary))
+                    {
+                        @TextRow(Localizer["DishPreview_Summary"], _ownContent.Summary, _group.Content.Summary, FindChange(DishChangeKind.Summary), false)
+                    }
+
+                    @if (_ownContent.CookingDurationMinutes is not null || _group.Content.CookingDurationMinutes is not null)
+                    {
+                        @TextRow(Localizer["DishPreview_Duration"], DurationText(_ownContent.CookingDurationMinutes), DurationText(_group.Content.CookingDurationMinutes), FindChange(DishChangeKind.Duration), false)
+                    }
+
+                    @if (_ownContent.Servings is not null || _group.Content.Servings is not null)
+                    {
+                        @TextRow(Localizer["DishPreview_Servings"], _ownContent.Servings?.ToString(CultureInfo.CurrentCulture), _group.Content.Servings?.ToString(CultureInfo.CurrentCulture), FindChange(DishChangeKind.Servings), false)
+                    }
+
+                    @if (_ownContent.Ingredients.Count > 0 || _group.Content.Ingredients.Count > 0)
+                    {
+                        <section class="dish-compare__section">
+                            <div class="dish-compare__heading-row">
+                                <h4 class="dish-compare__heading">@Localizer["DishPreview_Ingredients"]</h4>
+                                @if (FindChange(DishChangeKind.IngredientOrder) is { } orderChange)
+                                {
+                                    @TakeOverButton(orderChange)
+                                }
+                            </div>
+                            <ul class="dish-compare__list">
+                                @foreach (var row in BuildIngredientRows())
+                                {
+                                    var removal = row.Mine is null ? null : _changes.FirstOrDefault(x => x.Kind == DishChangeKind.IngredientRemoved && Key(x.Ingredient!.Name) == Key(row.Mine.Name));
+                                    var change = row.Theirs is null ? null : _changes.FirstOrDefault(x => x.Kind is DishChangeKind.IngredientAdded or DishChangeKind.IngredientChanged && Key(x.Ingredient!.Name) == Key(row.Theirs.Name));
+                                    @ItemRow(row.Mine is null ? null : IngredientLine(row.Mine), row.Theirs is null ? null : IngredientLine(row.Theirs), removal, change)
+                                }
+                            </ul>
+                        </section>
+                    }
+
+                    @if (_ownContent.Instructions.Count > 0 || _group.Content.Instructions.Count > 0)
+                    {
+                        <section class="dish-compare__section">
+                            <div class="dish-compare__heading-row">
+                                <h4 class="dish-compare__heading">@Localizer["DishPreview_Instructions"]</h4>
+                                @if (FindChange(DishChangeKind.InstructionOrder) is { } orderChange)
+                                {
+                                    @TakeOverButton(orderChange)
+                                }
+                            </div>
+                            <ul class="dish-compare__list">
+                                @foreach (var row in BuildInstructionRows())
+                                {
+                                    @ItemRow(row.Mine, row.Theirs, row.MineChange, row.TheirsChange)
+                                }
+                            </ul>
+                        </section>
+                    }
+                }
+
+                @if (!ConnectivityService.IsOnline)
+                {
+                    <p class="dish-compare__offline-note" role="status">@Localizer["Error_RequiresInternet"]</p>
+                }
+            </div>
+        </ChildContent>
+
+    </ModalShell>
+}
+
+@if (_showConfirm)
+{
+    <ConfirmModal Title="@Localizer["DishCompare_ConfirmTitle"]"
+                  Message="@Localizer["DishCompare_ConfirmMessage"]"
+                  CancelText="@Localizer["DishCompare_Cancel"]"
+                  ConfirmText="@Localizer["DishCompare_ConfirmReplace"]"
+                  OnConfirm="ConfirmReplaceAsync"
+                  OnCancel="CancelReplace" />
+}
+
+@code {
+    private DishVariantGroupDto _group = null!;
+    private DishContentDto? _ownContent;
+    private IReadOnlyList<IngredientDto> _ownIngredients = [];
+    private IReadOnlyList<CookingInstructionDto> _ownInstructions = [];
+    private IReadOnlyList<DishChange> _changes = [];
+    private bool _isLoading = true;
+    private bool _isBusy;
+    private bool _showConfirm;
+    private bool _showPrompt;
+    private bool _showSaved;
+    private string _promptDescription = string.Empty;
+    private string? _errorMessage;
+
+    /// <summary>The own saved dish that is compared.</summary>
+    [Parameter, EditorRequired]
+    public Guid SavedDishId { get; set; }
+
+    /// <summary>The family of the compared variant group, needed to replace the own version or save their version as a new dish.</summary>
+    [Parameter, EditorRequired]
+    public Guid FamilyId { get; set; }
+
+    /// <summary>The variant group of another household to compare with.</summary>
+    [Parameter, EditorRequired]
+    public DishVariantGroupDto Group { get; set; } = null!;
+
+    /// <summary>Callback invoked after every change with whether a differing variant still exists, so the parent can update the Compare button.</summary>
+    [Parameter]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    /// <summary>Callback invoked when the housemate closes the modal.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    // The footer acts on the whole version, so it is hidden once no difference is left. A null fragment makes ModalShell render no footer at all.
+    private RenderFragment? WholeVersionFooter => !_isLoading && _ownContent is not null && _changes.Count == 0 ? null : WholeVersionFooterContent;
+
+    private RenderFragment WholeVersionFooterContent => @<div class="dish-compare__footer" role="group" aria-labelledby="dish-compare-footer-label">
+        <p class="dish-compare__footer-label" id="dish-compare-footer-label">@Localizer["DishCompare_WholeVersionLabel"]</p>
+        <div class="modal-actions dish-compare__actions">
+            <button class="modal-btn modal-btn--cancel dish-compare__save-new"
+                    @onclick="OpenPrompt"
+                    disabled="@(!CanChange)"
+                    title="@RequiresInternetTitle">
+                @Localizer["DishCompare_SaveAsNew"]
+            </button>
+            <button class="modal-btn modal-btn--primary"
+                    @onclick="() => _showConfirm = true"
+                    disabled="@(!CanChange)"
+                    title="@RequiresInternetTitle">
+                @Localizer["DishCompare_ReplaceMine"]
+            </button>
+        </div>
+    </div>;
+
+    private bool CanChange => ConnectivityService.IsOnline && !_isBusy && !_isLoading && _ownContent is not null;
+
+    private bool CanConfirmPrompt => ConnectivityService.IsOnline && !_isBusy && !string.IsNullOrWhiteSpace(_promptDescription);
+
+    private string? RequiresInternetTitle => ConnectivityService.IsOnline ? null : (string?)Localizer["Error_RequiresInternet"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _group = Group;
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+
+        try
+        {
+            await LoadOwnContentAsync();
+            _changes = DishContentDiffer.Diff(_ownContent!, _group.Content);
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = Localizer["DishCompare_TakeOverFailed"];
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    // Builds the own version from the current data of the dish.
+    private async Task LoadOwnContentAsync()
+    {
+        var dishes = await CachedApi.GetSavedDishesAsync();
+        var description = dishes.Dishes?.FirstOrDefault(x => x.Id == SavedDishId)?.Description ?? _ownContent?.Description ?? string.Empty;
+        var summary = await Http.GetFromJsonAsync<RecipeSummaryResponse>($"saved-dishes/{SavedDishId}/summary");
+        var ingredients = await Http.GetFromJsonAsync<IngredientsResponse>($"saved-dishes/{SavedDishId}/ingredients");
+        var instructions = await Http.GetFromJsonAsync<InstructionsResponse>($"saved-dishes/{SavedDishId}/instructions");
+
+        _ownIngredients = ingredients?.Ingredients.OrderBy(x => x.SortOrder).ToList() ?? [];
+        _ownInstructions = instructions?.Instructions.OrderBy(x => x.SortOrder).ToList() ?? [];
+        _ownContent = new DishContentDto(
+            description,
+            summary?.Summary,
+            summary?.CookingDurationMinutes,
+            summary?.Servings,
+            _ownIngredients.Select(x => new DishContentIngredientDto(x.Amount, x.Unit, x.Name)).ToList(),
+            _ownInstructions.Select(x => x.Text).ToList());
+    }
+
+    // Reloads the own version and the variant groups, then tells the parent whether a differing variant remains.
+    private async Task ReloadAsync()
+    {
+        await LoadOwnContentAsync();
+        var result = await PublicDishApi.GetOwnVariantsAsync(SavedDishId);
+        if (!result.IsSuccess || result.Value is null)
+            throw new HttpRequestException("The variants could not be reloaded.");
+
+        var hasDifferingVariants = result.Value.Groups.Any(x => x.DiffersFromOwn);
+        await OnChanged.InvokeAsync(hasDifferingVariants);
+
+        var current = result.Value.Groups.FirstOrDefault(x => x.ContentHash == _group.ContentHash);
+        if (current is null)
+        {
+            // The compared version no longer exists, so there is nothing left to compare with.
+            await OnClose.InvokeAsync();
+            return;
+        }
+
+        _group = current;
+        _changes = DishContentDiffer.Diff(_ownContent!, _group.Content);
+    }
+
+    private async Task TakeOverAsync(DishChange change)
+    {
+        if (!CanChange)
+            return;
+
+        _isBusy = true;
+        _showSaved = false;
+        _errorMessage = null;
+
+        try
+        {
+            var updated = DishContentDiffer.Apply(_ownContent!, change);
+            var response = await SendChangeAsync(change.Kind, updated);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await CachedApi.RefreshSavedDishesCacheAsync();
+                await ReloadAsync();
+                _showSaved = true;
+            }
+            else if (response.StatusCode == HttpStatusCode.Conflict)
+                _errorMessage = Localizer["DishCompare_ReplaceConflict"];
+            else
+                _errorMessage = Localizer["DishCompare_TakeOverFailed"];
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = Localizer["DishCompare_TakeOverFailed"];
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    // Saves the changed part through the existing endpoint of that part.
+    private Task<HttpResponseMessage> SendChangeAsync(DishChangeKind kind, DishContentDto updated)
+    {
+        return kind switch
+        {
+            DishChangeKind.Description => Http.PutAsJsonAsync($"saved-dishes/{SavedDishId}", new UpdateSavedDishRequest(updated.Description)),
+            DishChangeKind.Summary or DishChangeKind.Duration or DishChangeKind.Servings => Http.PutAsJsonAsync(
+                $"saved-dishes/{SavedDishId}/summary",
+                new UpdateSummaryRequest(updated.Summary, updated.CookingDurationMinutes, updated.Servings)),
+            DishChangeKind.IngredientAdded or DishChangeKind.IngredientRemoved or DishChangeKind.IngredientChanged or DishChangeKind.IngredientOrder
+                => Http.PutAsJsonAsync($"saved-dishes/{SavedDishId}/ingredients", BuildIngredientsRequest(updated)),
+            DishChangeKind.InstructionAdded or DishChangeKind.InstructionRemoved or DishChangeKind.InstructionChanged or DishChangeKind.InstructionOrder
+                => Http.PutAsJsonAsync($"saved-dishes/{SavedDishId}/instructions", BuildInstructionsRequest(updated)),
+            _ => throw new InvalidOperationException($"Unhandled dish change kind: {kind}.")
+        };
+    }
+
+    // Keeps the IDs of ingredients that stay, so their checks are kept, and gives added ingredients new IDs.
+    private UpdateIngredientsRequest BuildIngredientsRequest(DishContentDto updated)
+    {
+        var existingIds = _ownIngredients
+            .GroupBy(x => Key(x.Name))
+            .ToDictionary(x => x.Key, x => new Queue<Guid>(x.Select(item => item.Id)));
+
+        var ingredients = updated.Ingredients
+            .Select((x, index) =>
+            {
+                var id = existingIds.TryGetValue(Key(x.Name), out var queue) && queue.Count > 0 ? queue.Dequeue() : Guid.NewGuid();
+                return new IngredientDto(id, x.Amount, x.Unit, x.Name.Trim(), index);
+            })
+            .ToList();
+
+        return new UpdateIngredientsRequest(ingredients);
+    }
+
+    // Keeps the IDs of instructions that stay and gives added instructions new IDs.
+    private UpdateInstructionsRequest BuildInstructionsRequest(DishContentDto updated)
+    {
+        var existingIds = _ownInstructions
+            .GroupBy(x => x.Text.Trim())
+            .ToDictionary(x => x.Key, x => new Queue<Guid>(x.Select(item => item.Id)));
+
+        var instructions = updated.Instructions
+            .Select((x, index) =>
+            {
+                var text = x.Trim();
+                var id = existingIds.TryGetValue(text, out var queue) && queue.Count > 0 ? queue.Dequeue() : Guid.NewGuid();
+                return new CookingInstructionDto(id, text, index);
+            })
+            .ToList();
+
+        return new UpdateInstructionsRequest(instructions);
+    }
+
+    private void CancelReplace()
+    {
+        _showConfirm = false;
+    }
+
+    private async Task ConfirmReplaceAsync()
+    {
+        _showConfirm = false;
+        if (!CanChange)
+            return;
+
+        _showSaved = false;
+        _isBusy = true;
+        _errorMessage = null;
+
+        try
+        {
+            var result = await PublicDishApi.ReplaceAsync(SavedDishId, FamilyId, _group.ContentHash);
+            if (result.IsSuccess)
+                await ReloadAsync();
+            else if (result.Outcome == PublicDishApiOutcome.AlreadyExists)
+                _errorMessage = Localizer["DishCompare_ReplaceConflict"];
+            else
+                _errorMessage = Localizer["DishCompare_ReplaceFailed"];
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = Localizer["DishCompare_ReplaceFailed"];
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    // Opens the description prompt, prefilled with their description. The household already has a dish with that description, so a new one is needed.
+    private void OpenPrompt()
+    {
+        if (!CanChange)
+            return;
+
+        _errorMessage = null;
+        _promptDescription = _group.Content.Description;
+        _showPrompt = true;
+    }
+
+    private void CancelPrompt()
+    {
+        if (_isBusy)
+            return;
+
+        _errorMessage = null;
+        _showPrompt = false;
+    }
+
+    private async Task OnPromptKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await ConfirmPromptAsync();
+        else if (args.Key == "Escape")
+            CancelPrompt();
+    }
+
+    // Copies their version as a new dish and opens it.
+    private async Task ConfirmPromptAsync()
+    {
+        var description = _promptDescription.Trim();
+        if (!CanConfirmPrompt || description.Length > 100)
+            return;
+
+        _isBusy = true;
+        _errorMessage = null;
+
+        try
+        {
+            var result = await PublicDishApi.CopyAsync(new CopyPublicDishRequest(FamilyId, _group.ContentHash, description));
+            switch (result.Outcome)
+            {
+                case PublicDishApiOutcome.Success when result.Value is not null:
+                    await CachedApi.RefreshSavedDishesCacheAsync();
+                    _showPrompt = false;
+                    NavigationManager.NavigateTo($"/saved-dishes/{result.Value.Id}");
+                    await OnClose.InvokeAsync();
+                    break;
+
+                case PublicDishApiOutcome.AlreadyExists:
+                    // The prompt stays open so the housemate can pick another description.
+                    _errorMessage = Localizer["PublicDishes_DuplicateConflict"];
+                    break;
+
+                case PublicDishApiOutcome.NotFound:
+                    // Their version was changed or hidden, so the comparison is reloaded.
+                    _showPrompt = false;
+                    await ReloadAsync();
+                    _errorMessage = Localizer["PublicDishes_VersionUnavailable"];
+                    break;
+
+                default:
+                    _errorMessage = Localizer["PublicDishes_CopyFailed"];
+                    break;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = Localizer["PublicDishes_CopyFailed"];
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        if (_isBusy)
+            return;
+
+        await OnClose.InvokeAsync();
+    }
+
+    private DishChange? FindChange(DishChangeKind kind)
+    {
+        return _changes.FirstOrDefault(x => x.Kind == kind);
+    }
+
+    private static bool HasText(string? text) => !string.IsNullOrWhiteSpace(text);
+
+    private static string Key(string name) => name.Trim().ToLowerInvariant();
+
+    // Pairs the ingredients of both versions by name, in the order of the own version. Ingredients only in their version follow at the end.
+    private List<(DishContentIngredientDto? Mine, DishContentIngredientDto? Theirs)> BuildIngredientRows()
+    {
+        var rows = new List<(DishContentIngredientDto? Mine, DishContentIngredientDto? Theirs)>();
+        var unmatched = _group.Content.Ingredients.ToList();
+
+        foreach (var mine in _ownContent!.Ingredients)
+        {
+            var match = unmatched.FirstOrDefault(x => Key(x.Name) == Key(mine.Name));
+            if (match is not null)
+                unmatched.Remove(match);
+
+            rows.Add((mine, match));
+        }
+
+        rows.AddRange(unmatched.Select(x => ((DishContentIngredientDto?)null, (DishContentIngredientDto?)x)));
+        return rows;
+    }
+
+    // Pairs the instructions of both versions: unchanged ones once, changed ones with their replacement, and the others on one side only.
+    private List<(string? Mine, string? Theirs, DishChange? MineChange, DishChange? TheirsChange)> BuildInstructionRows()
+    {
+        var rows = new List<(string? Mine, string? Theirs, DishChange? MineChange, DishChange? TheirsChange)>();
+
+        foreach (var instruction in _ownContent!.Instructions)
+        {
+            var removal = _changes.FirstOrDefault(x => x.Kind == DishChangeKind.InstructionRemoved && x.Text == instruction.Trim());
+            var replacement = _changes.FirstOrDefault(x => x.Kind == DishChangeKind.InstructionChanged && x.PreviousText == instruction.Trim());
+
+            if (removal is not null)
+                rows.Add((instruction, null, removal, null));
+            else if (replacement is not null)
+                rows.Add((instruction, replacement.Text, null, replacement));
+            else
+                rows.Add((instruction, instruction, null, null));
+        }
+
+        foreach (var instruction in _group.Content.Instructions)
+        {
+            var addition = _changes.FirstOrDefault(x => x.Kind == DishChangeKind.InstructionAdded && x.Text == instruction.Trim());
+            if (addition is not null)
+                rows.Add((null, instruction, null, addition));
+        }
+
+        return rows;
+    }
+
+    private string? DurationText(int? minutes)
+    {
+        return minutes is null ? null : string.Format(Localizer["DishPreview_DurationMinutes"].Value, minutes.Value);
+    }
+
+    private string IngredientLine(DishContentIngredientDto ingredient)
+    {
+        var amount = ingredient.Amount.ToString("0.##", CultureInfo.CurrentCulture);
+        return $"{amount}{UnitLabel(ingredient)} {ingredient.Name.Trim()}".Trim();
+    }
+
+    private string UnitLabel(DishContentIngredientDto ingredient)
+    {
+        if (ingredient.Unit == UnitOfMeasurement.None)
+            return string.Empty;
+
+        var key = ingredient.Amount > 1.0 ? $"DishDetails_Unit{ingredient.Unit}_Plural" : $"DishDetails_Unit{ingredient.Unit}";
+        var localized = Localizer[key];
+
+        // Falls back to the singular label when no plural label exists.
+        if (localized.ResourceNotFound)
+            localized = Localizer[$"DishDetails_Unit{ingredient.Unit}"];
+
+        return " " + localized.Value;
+    }
+
+    // Renders a text part with the own value in the first cell and the other value in the second cell. An equal value is shown once on narrow screens.
+    private RenderFragment TextRow(string? heading, string? own, string? other, DishChange? change, bool isTitle)
+    {
+        var diff = WordDiffer.Diff(own, other);
+        var sameClass = change is null ? "dish-compare__cell--same" : string.Empty;
+        var textClass = isTitle ? "dish-compare__text dish-compare__text--title" : "dish-compare__text";
+
+        return @<section class="dish-compare__section">
+            @if (heading is not null)
+            {
+                <h4 class="dish-compare__heading">@heading</h4>
+            }
+            <div class="dish-compare__row">
+                <div class="dish-compare__cell dish-compare__cell--mine @sameClass">
+                    <p class="@textClass">@Words(diff.First)</p>
+                </div>
+                <div class="dish-compare__cell dish-compare__cell--theirs @sameClass">
+                    <p class="@textClass">@Words(diff.Second)</p>
+                    @if (change is not null)
+                    {
+                        @TakeOverButton(change)
+                    }
+                </div>
+            </div>
+        </section>;
+    }
+
+    // Renders one list item with the own text in the first cell and the other text in the second cell. A missing side gets an empty cell, which narrow screens hide.
+    private RenderFragment ItemRow(string? mineText, string? theirsText, DishChange? mineChange, DishChange? theirsChange)
+    {
+        var diff = WordDiffer.Diff(mineText, theirsText);
+        var sameClass = mineText is not null && theirsText is not null && mineChange is null && theirsChange is null ? "dish-compare__cell--same" : string.Empty;
+
+        return @<li class="dish-compare__row dish-compare__item">
+            @if (mineText is null)
+            {
+                <div class="dish-compare__cell dish-compare__cell--empty" aria-hidden="true"></div>
+            }
+            else
+            {
+                <div class="dish-compare__cell dish-compare__cell--mine @sameClass">
+                    <span class="dish-compare__item-text">@Words(diff.First)</span>
+                    @if (mineChange is not null)
+                    {
+                        <span class="dish-compare__badge">@Localizer["DishCompare_NotInTheirVersion"]</span>
+                        @TakeOverButton(mineChange)
+                    }
+                </div>
+            }
+            @if (theirsText is null)
+            {
+                <div class="dish-compare__cell dish-compare__cell--empty" aria-hidden="true"></div>
+            }
+            else
+            {
+                <div class="dish-compare__cell dish-compare__cell--theirs @sameClass">
+                    <span class="dish-compare__item-text">@Words(diff.Second)</span>
+                    @if (theirsChange is not null)
+                    {
+                        @TakeOverButton(theirsChange)
+                    }
+                </div>
+            }
+        </li>;
+    }
+
+    private RenderFragment TakeOverButton(DishChange change) => @<button class="dish-compare__take-over"
+            @onclick="() => TakeOverAsync(change)"
+            disabled="@(!CanChange)"
+            title="@RequiresInternetTitle"
+            aria-label="@Localizer[TakeOverKeys(change.Kind).AriaLabel]">
+        @Localizer[TakeOverKeys(change.Kind).Label]
+    </button>;
+
+    // Names the button after what taking over the change does to the own version.
+    private static (string Label, string AriaLabel) TakeOverKeys(DishChangeKind kind)
+    {
+        return kind switch
+        {
+            DishChangeKind.IngredientAdded or DishChangeKind.InstructionAdded => ("DishCompare_Add", "DishCompare_AddAria"),
+            DishChangeKind.IngredientRemoved or DishChangeKind.InstructionRemoved => ("DishCompare_Remove", "DishCompare_RemoveAria"),
+            DishChangeKind.IngredientOrder or DishChangeKind.InstructionOrder => ("DishCompare_TakeOverOrder", "DishCompare_TakeOverOrderAria"),
+            DishChangeKind.Description or DishChangeKind.Summary or DishChangeKind.Duration or DishChangeKind.Servings
+                or DishChangeKind.IngredientChanged or DishChangeKind.InstructionChanged => ("DishCompare_TakeOver", "DishCompare_TakeOverAria"),
+            _ => throw new InvalidOperationException($"Unhandled dish change kind: {kind}.")
+        };
+    }
+
+    // Renders the words of one side. Removed words only occur on the own side and added words on the other side. A side without words shows a dash.
+    private static RenderFragment Words(IReadOnlyList<WordDiffToken> tokens) => builder =>
+    {
+        if (tokens.Count == 0)
+        {
+            builder.AddContent(0, "–");
+            return;
+        }
+
+        for (var index = 0; index < tokens.Count; index++)
+        {
+            if (index > 0)
+                builder.AddContent(1, " ");
+
+            if (tokens[index].Kind == WordDiffKind.Unchanged)
+                builder.AddContent(2, tokens[index].Text);
+            else
+            {
+                builder.OpenElement(3, "mark");
+                builder.AddAttribute(4, "class", tokens[index].Kind == WordDiffKind.Removed ? "dish-compare__mark dish-compare__mark--removed" : "dish-compare__mark dish-compare__mark--added");
+                builder.AddContent(5, tokens[index].Text);
+                builder.CloseElement();
+            }
+        }
+    };
+}

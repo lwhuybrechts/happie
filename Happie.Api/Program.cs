@@ -68,6 +68,8 @@ builder.Services.AddSingleton<IRecipeSummaryMapper, RecipeSummaryMapper>();
 builder.Services.AddSingleton<IIngredientMapper, IngredientMapper>();
 builder.Services.AddSingleton<ICookingInstructionMapper, CookingInstructionMapper>();
 builder.Services.AddSingleton<IIngredientCheckMapper, IngredientCheckMapper>();
+builder.Services.AddSingleton<IPublicDishFamilyMapper, PublicDishFamilyMapper>();
+builder.Services.AddSingleton<IPublicDishVariantMapper, PublicDishVariantMapper>();
 
 // Register all repositories as singletons.
 builder.Services.AddSingleton<IHouseholdRepository, HouseholdRepository>();
@@ -83,6 +85,8 @@ builder.Services.AddSingleton<IRecipeSummaryRepository, RecipeSummaryRepository>
 builder.Services.AddSingleton<IIngredientRepository, IngredientRepository>();
 builder.Services.AddSingleton<ICookingInstructionRepository, CookingInstructionRepository>();
 builder.Services.AddSingleton<IIngredientCheckRepository, IngredientCheckRepository>();
+builder.Services.AddSingleton<IPublicDishFamilyRepository, PublicDishFamilyRepository>();
+builder.Services.AddSingleton<IPublicDishVariantRepository, PublicDishVariantRepository>();
 
 // Register SentryOptions with startup validation. The DSN is optional.
 builder.Services.AddSentryOptions();
@@ -98,8 +102,20 @@ builder.Services.AddSingleton<IGuestHandler, GuestHandler>();
 // Register day handlers.
 builder.Services.AddSingleton<IDayHandler, DayHandler>();
 
+// Register the dish content loader.
+builder.Services.AddSingleton<IDishContentLoader, DishContentLoader>();
+
+// Register the public dish index updater.
+builder.Services.AddSingleton<IPublicDishIndexUpdater, PublicDishIndexUpdater>();
+
+// Register the saved dish record converter.
+builder.Services.AddSingleton<ISavedDishRecordConverter, SavedDishRecordConverter>();
+
 // Register saved dish handlers.
 builder.Services.AddSingleton<ISavedDishHandler, SavedDishHandler>();
+
+// Register public dish handlers.
+builder.Services.AddSingleton<IPublicDishHandler, PublicDishHandler>();
 
 // Register recipe handlers.
 builder.Services.AddSingleton<IRecipeHandler, RecipeHandler>();

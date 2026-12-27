@@ -20,4 +20,18 @@ public class SavedDishEntity : MyTableEntity
 
     /// <summary>Indicates whether the saved dish has been soft-deleted.</summary>
     public bool IsDeleted { get; set; }
+
+    /// <summary>Indicates whether the saved dish is published for other households. Existing rows read as false.</summary>
+    public bool IsPublic { get; set; }
+
+    /// <summary>The dish family this dish belongs to, or null when it has no family yet.</summary>
+    public Guid? DishFamilyId { get; set; }
+
+    /// <summary>The dish this dish was copied or duplicated from, or null.</summary>
+    public Guid? CopiedFromDishId { get; set; }
+
+    // Default (DateTimeOffset.MinValue) means "not set", because nullable DateTimeOffset is not serialized.
+
+    /// <summary>The moment this dish joined its dish family.</summary>
+    public DateTimeOffset DishFamilyJoinedAt { get; set; }
 }

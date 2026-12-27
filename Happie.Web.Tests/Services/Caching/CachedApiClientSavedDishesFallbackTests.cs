@@ -3,6 +3,7 @@ using System.Text.Json;
 using Bunit;
 using Bunit.TestDoubles;
 using Happie.Shared.Contracts;
+using Happie.Web.Http;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
@@ -110,6 +111,7 @@ public class CachedApiClientSavedDishesFallbackTests : BunitContext
         Services.AddSingleton(cachedApiMock.Object);
         Services.AddSingleton(_connectivityServiceMock.Object);
         Services.AddSingleton(_localizerMock.Object);
+        Services.AddSingleton(Mock.Of<IPublicDishApiClient>());
         this.RegisterHttpClient(HttpStatusCode.OK, new List<SavedDishSuggestionDto>());
 
         // Act.

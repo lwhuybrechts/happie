@@ -1,0 +1,108 @@
+@using Happie.Shared.Contracts
+@using Happie.Web.Domain
+@using Happie.Web.Http
+@inject IPublicDishApiClient PublicDishApiClient
+@inject IStringLocalizer<AppStrings> Localizer
+
+@* Compare flow for an own saved dish. The host renders this component once, keeps a reference and calls StartAsync(savedDishId) when the Compare button is tapped. Only one dialog is shown at a time, because the scroll lock of ModalShell is not reference counted. *@
+@if (_compareGroup is not null)
+{
+    <DishCompareModal SavedDishId="_savedDishId"
+                      FamilyId="_familyId"
+                      Group="_compareGroup"
+                      OnChanged="HandleChangedAsync"
+                      OnClose="Close" />
+}
+else if (_groups.Count > 0)
+{
+    <DishVariantPicker Groups="_groups"
+                       Mode="DishVariantPickerMode.Compare"
+                       OnConfirm="ShowCompare"
+                       OnClose="Close" />
+}
+
+@code {
+    private Guid _savedDishId;
+    private Guid _familyId;
+    private bool _isStarting;
+    private IReadOnlyList<DishVariantGroupDto> _groups = [];
+    private DishVariantGroupDto? _compareGroup;
+
+    /// <summary>Callback invoked after a take-over or replace with whether a differing variant still exists, and after a start that found none.</summary>
+    [Parameter]
+    public EventCallback<bool> OnChanged { get; set; }
+
+    /// <summary>Callback invoked with a localized message when the flow cannot start.</summary>
+    [Parameter]
+    public EventCallback<string> OnError { get; set; }
+
+    /// <summary>Whether a dialog of the flow is currently shown or the flow is starting.</summary>
+    public bool IsActive => _isStarting || _groups.Count > 0 || _compareGroup is not null;
+
+    /// <summary>Starts the flow for a saved dish: fetches the differing versions and opens the picker (several versions) or the compare modal (one version).</summary>
+    public async Task StartAsync(Guid savedDishId)
+    {
+        if (IsActive)
+            return;
+
+        _isStarting = true;
+        _savedDishId = savedDishId;
+
+        try
+        {
+            var result = await PublicDishApiClient.GetOwnVariantsAsync(savedDishId);
+            if (!result.IsSuccess || result.Value is null)
+            {
+                // No family or no visible versions, so there is nothing left to compare with.
+                await OnChanged.InvokeAsync(false);
+                await OnError.InvokeAsync(Localizer["DishCompare_NoDifferences"].Value);
+                return;
+            }
+
+            var differing = result.Value.Groups.Where(x => x.DiffersFromOwn).ToList();
+            if (differing.Count == 0)
+            {
+                await OnChanged.InvokeAsync(false);
+                await OnError.InvokeAsync(Localizer["DishCompare_NoDifferences"].Value);
+                return;
+            }
+
+            _familyId = result.Value.FamilyId;
+
+            // One version opens the compare modal directly, several versions open the picker first.
+            if (differing.Count == 1)
+                _compareGroup = differing[0];
+            else
+                _groups = differing;
+
+            // The host calls StartAsync directly, so this component renders the dialog itself.
+            StateHasChanged();
+        }
+        catch (HttpRequestException)
+        {
+            await OnError.InvokeAsync(Localizer["PublicDishes_LoadError"].Value);
+        }
+        finally
+        {
+            _isStarting = false;
+        }
+    }
+
+    private void ShowCompare(DishVariantGroupDto group)
+    {
+        // The picker closes when the compare modal opens, so only one dialog is shown.
+        _groups = [];
+        _compareGroup = group;
+    }
+
+    private async Task HandleChangedAsync(bool hasDifferingVariants)
+    {
+        await OnChanged.InvokeAsync(hasDifferingVariants);
+    }
+
+    private void Close()
+    {
+        _groups = [];
+        _compareGroup = null;
+    }
+}

@@ -5,6 +5,7 @@ using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -26,6 +27,7 @@ public class RecipeHandlerValidationPropertyTests
     private readonly Mock<IIngredientCheckRepository> _ingredientCheckRepositoryMock = new();
     private readonly Mock<IDishRepository> _dishRepositoryMock = new();
     private readonly Mock<IDayPlanDishLinkRepository> _dayPlanDishLinkRepositoryMock = new();
+    private readonly Mock<IPublicDishIndexUpdater> _publicDishIndexUpdaterMock = new();
     private readonly RecipeHandler _recipeSut;
     private readonly SavedDishHandler _savedDishSut;
 
@@ -37,7 +39,8 @@ public class RecipeHandlerValidationPropertyTests
             _recipeSummaryRepositoryMock.Object,
             _ingredientRepositoryMock.Object,
             _cookingInstructionRepositoryMock.Object,
-            _ingredientCheckRepositoryMock.Object);
+            _ingredientCheckRepositoryMock.Object,
+            _publicDishIndexUpdaterMock.Object);
 
         _savedDishSut = new SavedDishHandler(
             _savedDishRepositoryMock.Object,
@@ -46,7 +49,11 @@ public class RecipeHandlerValidationPropertyTests
             _recipeSummaryRepositoryMock.Object,
             _ingredientRepositoryMock.Object,
             _cookingInstructionRepositoryMock.Object,
-            NullLogger<SavedDishHandler>.Instance);
+            new SavedDishRecordConverter(_dishRepositoryMock.Object, _dayPlanDishLinkRepositoryMock.Object, NullLogger<SavedDishRecordConverter>.Instance),
+            _publicDishIndexUpdaterMock.Object,
+            new Mock<IDishContentLoader>().Object,
+            new Mock<IIngredientCheckRepository>().Object,
+            new Mock<IPublicDishVariantRepository>().Object);
     }
 
     /// <summary>

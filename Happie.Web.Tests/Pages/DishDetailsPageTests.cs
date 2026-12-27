@@ -2,6 +2,7 @@ using System.Net;
 using Bunit;
 using Bunit.TestDoubles;
 using Happie.Shared.Contracts;
+using Happie.Web.Http;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
@@ -18,6 +19,7 @@ public class DishDetailsPageTests : BunitContext
 {
     private readonly Mock<ICachedApiClient> _cachedApiMock = new();
     private readonly Mock<IStringLocalizer<AppStrings>> _localizerMock = new();
+    private readonly Mock<IPublicDishApiClient> _publicDishApiMock = new();
     private readonly FakeDelayService _fakeDelayService = new();
     private readonly LoadingIndicatorState _loadingIndicatorState;
 
@@ -34,6 +36,8 @@ public class DishDetailsPageTests : BunitContext
         Services.AddSingleton(_cachedApiMock.Object);
         Services.AddSingleton(_localizerMock.Object);
         Services.AddSingleton(_loadingIndicatorState);
+        Services.AddSingleton(Mock.Of<IConnectivityService>(x => x.IsOnline));
+        Services.AddSingleton(_publicDishApiMock.Object);
 
         // Register HttpClient needed by DishDetailsPage and child panels.
         this.RegisterHttpClient(HttpStatusCode.OK, new RecipeSummaryResponse(null, null, null));
@@ -153,9 +157,8 @@ public class DishDetailsPageTests : BunitContext
         cut.WaitForState(() => cut.FindAll(".dish-details-page__title").Count > 0, TimeSpan.FromSeconds(5));
 
         // Act — click the edit icon.
-        var editButton = cut.FindAll(".dish-details-page__icon-btn")
-            .First(x => x.GetAttribute("aria-label") == "DishDetails_EditName");
-        editButton.Click();
+        OpenMenu(cut);
+        cut.Find(".dish-details-page__rename-btn").Click();
 
         // Assert — input field should appear.
         var nameInput = cut.Find(".dish-details-page__name-input");
@@ -175,9 +178,8 @@ public class DishDetailsPageTests : BunitContext
         cut.WaitForState(() => cut.FindAll(".dish-details-page__title").Count > 0, TimeSpan.FromSeconds(5));
 
         // Enter edit mode.
-        var editButton = cut.FindAll(".dish-details-page__icon-btn")
-            .First(x => x.GetAttribute("aria-label") == "DishDetails_EditName");
-        editButton.Click();
+        OpenMenu(cut);
+        cut.Find(".dish-details-page__rename-btn").Click();
 
         // Act — click discard.
         var discardButton = cut.Find(".dish-details-page__icon-btn--discard");
@@ -201,9 +203,8 @@ public class DishDetailsPageTests : BunitContext
         cut.WaitForState(() => cut.FindAll(".dish-details-page__title").Count > 0, TimeSpan.FromSeconds(5));
 
         // Enter edit mode.
-        var editButton = cut.FindAll(".dish-details-page__icon-btn")
-            .First(x => x.GetAttribute("aria-label") == "DishDetails_EditName");
-        editButton.Click();
+        OpenMenu(cut);
+        cut.Find(".dish-details-page__rename-btn").Click();
 
         // Act — type text containing '&'.
         var nameInput = cut.Find(".dish-details-page__name-input");
@@ -214,12 +215,262 @@ public class DishDetailsPageTests : BunitContext
         Assert.Equal("Rice  Beans", updatedInput.GetAttribute("value"));
     }
 
-    private void SetupSavedDishesCache(Guid dishId, string description)
+    [Fact]
+    public void Render_PrivateDish_ShowsSwitchOff()
     {
-        var dishes = new List<SavedDishDto> { new(dishId, description) };
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+
+        // Act.
+        var cut = RenderPage();
+
+        // Assert.
+        Assert.Equal("false", cut.Find(".dish-details-page__switch").GetAttribute("aria-checked"));
+    }
+
+    [Fact]
+    public void Render_PublicDish_ShowsSwitchOnWithoutHelpLine()
+    {
+        // Arrange.
+        SetupSavedDishesCache(new SavedDishDto(ValidDishId, "Risotto", false, true));
+
+        // Act.
+        var cut = RenderPage();
+
+        // Assert.
+        Assert.Equal("true", cut.Find(".dish-details-page__switch").GetAttribute("aria-checked"));
+        Assert.Empty(cut.FindAll(".dish-details-page__share-help"));
+    }
+
+    [Fact]
+    public void ClickSwitch_PrivateDish_PublishesWithoutConfirmationAndShowsSwitchOn()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        SetupSetPublic(new SavedDishDto(ValidDishId, "Risotto", false, true));
+        var cut = RenderPage();
+
+        // Act.
+        cut.Find(".dish-details-page__switch").Click();
+
+        // Assert.
+        cut.WaitForAssertion(() =>
+        {
+            _publicDishApiMock.Verify(x => x.SetPublicAsync(ValidDishId, true), Times.Once);
+            Assert.Equal("true", cut.Find(".dish-details-page__switch").GetAttribute("aria-checked"));
+            Assert.Empty(cut.FindAll("[role=alertdialog]"));
+        });
+    }
+
+    [Fact]
+    public void ClickSwitch_PublishFails_ShowsErrorLineAndKeepsSwitchOff()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        _publicDishApiMock
+            .Setup(x => x.SetPublicAsync(ValidDishId, true))
+            .ReturnsAsync(new PublicDishApiResult<SavedDishDto>(PublicDishApiOutcome.NotFound));
+        var cut = RenderPage();
+
+        // Act.
+        cut.Find(".dish-details-page__switch").Click();
+
+        // Assert.
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Contains("PublicDishes_PublishFailed", cut.Find("[role=alert]").TextContent);
+            Assert.Equal("false", cut.Find(".dish-details-page__switch").GetAttribute("aria-checked"));
+        });
+    }
+
+    [Fact]
+    public void ClickSwitch_PublicDish_UnpublishesWithoutConfirmation()
+    {
+        // Arrange.
+        SetupSavedDishesCache(new SavedDishDto(ValidDishId, "Risotto", false, true));
+        SetupSetPublic(new SavedDishDto(ValidDishId, "Risotto", false, false));
+        var cut = RenderPage();
+
+        // Act.
+        cut.Find(".dish-details-page__switch").Click();
+
+        // Assert.
+        cut.WaitForAssertion(() =>
+        {
+            _publicDishApiMock.Verify(x => x.SetPublicAsync(ValidDishId, false), Times.Once);
+            Assert.Equal("false", cut.Find(".dish-details-page__switch").GetAttribute("aria-checked"));
+            Assert.Empty(cut.FindAll("[role=alertdialog]"));
+        });
+    }
+
+    [Fact]
+    public void Render_Offline_DisablesSwitchDuplicateAndCompare()
+    {
+        // Arrange.
+        Services.AddSingleton(Mock.Of<IConnectivityService>(x => !x.IsOnline));
+        SetupSavedDishesCache(new SavedDishDto(ValidDishId, "Risotto", false, false, true));
+
+        // Act.
+        var cut = RenderPage();
+        OpenMenu(cut);
+
+        // Assert.
+        var disabledCount = cut.FindAll(".dish-details-page__switch, .dish-details-page__duplicate-btn, .dish-details-page__compare-btn")
+            .Count(x => x.HasAttribute("disabled"));
+        Assert.Equal(3, disabledCount);
+    }
+
+    [Fact]
+    public void ClickDuplicate_PrivateDish_OpensPromptPrefilledWithDescription()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        var cut = RenderPage();
+        OpenMenu(cut);
+
+        // Act.
+        cut.Find(".dish-details-page__duplicate-btn").Click();
+
+        // Assert.
+        Assert.Equal("Risotto", cut.Find(".dish-details-page__duplicate-input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void ConfirmDuplicate_Success_NavigatesToDetailsOfNewDish()
+    {
+        // Arrange.
+        var newDishId = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd");
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        SetupDuplicate(new SavedDishDto(newDishId, "Risotto 2"));
+        var cut = RenderPage();
+        OpenMenu(cut);
+        cut.Find(".dish-details-page__duplicate-btn").Click();
+        cut.Find(".dish-details-page__duplicate-input").Input("Risotto 2");
+
+        // Act.
+        cut.Find(".modal-btn--primary").Click();
+
+        // Assert.
+        cut.WaitForAssertion(() =>
+        {
+            var bunitNav = (BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
+            Assert.EndsWith($"/saved-dishes/{newDishId}", bunitNav.History.First().Uri);
+        });
+    }
+
+    [Fact]
+    public void ConfirmDuplicate_DescriptionExists_ShowsConflictAndStaysOnDish()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        _publicDishApiMock
+            .Setup(x => x.DuplicateAsync(ValidDishId, It.IsAny<string>()))
+            .ReturnsAsync(new PublicDishApiResult<SavedDishDto>(PublicDishApiOutcome.AlreadyExists));
+        var cut = RenderPage();
+        OpenMenu(cut);
+        cut.Find(".dish-details-page__duplicate-btn").Click();
+
+        // Act.
+        cut.Find(".modal-btn--primary").Click();
+
+        // Assert.
+        cut.WaitForAssertion(() => Assert.Contains("PublicDishes_DuplicateConflict", cut.Find("[role=alert]").TextContent));
+    }
+
+    [Fact]
+    public void Render_DishWithDifferingVariants_ShowsCompareButton()
+    {
+        // Arrange.
+        SetupSavedDishesCache(new SavedDishDto(ValidDishId, "Risotto", false, false, true));
+        var cut = RenderPage();
+
+        // Act.
+        OpenMenu(cut);
+
+        // Assert.
+        Assert.Single(cut.FindAll(".dish-details-page__compare-btn"));
+    }
+
+    [Fact]
+    public void Render_DishWithDifferingVariants_ShowsNoDotOnMenuButton()
+    {
+        // Arrange.
+        SetupSavedDishesCache(new SavedDishDto(ValidDishId, "Risotto", false, false, true));
+
+        // Act.
+        var cut = RenderPage();
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".overflow-menu__trigger .overflow-menu__dot"));
+    }
+
+    [Fact]
+    public void OpenMenu_AnyDish_ShowsRenameAndDuplicateWithoutDelete()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        var cut = RenderPage();
+
+        // Act.
+        OpenMenu(cut);
+
+        // Assert.
+        var items = cut.FindAll(".overflow-menu__item").Select(x => x.TextContent.Trim()).ToList();
+        Assert.Equal(["DishDetails_EditName", "PublicDishes_DuplicateButton"], items);
+    }
+
+    [Fact]
+    public void Render_DishWithoutDifferingVariants_ShowsNoCompareButton()
+    {
+        // Arrange.
+        SetupSavedDishesCache(ValidDishId, "Risotto");
+        var cut = RenderPage();
+
+        // Act.
+        OpenMenu(cut);
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".dish-details-page__compare-btn"));
+    }
+
+    private IRenderedComponent<DishDetailsPage> RenderPage()
+    {
+        var cut = Render<DishDetailsPage>(parameters => parameters
+            .Add(x => x.Id, ValidDishId.ToString()));
+
+        cut.WaitForState(() => cut.FindAll(".dish-details-page__title").Count > 0, TimeSpan.FromSeconds(5));
+        return cut;
+    }
+
+    private static void OpenMenu(IRenderedComponent<DishDetailsPage> cut)
+    {
+        cut.Find(".overflow-menu__trigger").Click();
+    }
+
+    private void SetupSetPublic(SavedDishDto returns)
+    {
+        _publicDishApiMock
+            .Setup(x => x.SetPublicAsync(returns.Id, returns.IsPublic))
+            .ReturnsAsync(new PublicDishApiResult<SavedDishDto>(PublicDishApiOutcome.Success, returns));
+    }
+
+    private void SetupDuplicate(SavedDishDto returns)
+    {
+        _publicDishApiMock
+            .Setup(x => x.DuplicateAsync(ValidDishId, returns.Description))
+            .ReturnsAsync(new PublicDishApiResult<SavedDishDto>(PublicDishApiOutcome.Success, returns));
+    }
+
+    private void SetupSavedDishesCache(SavedDishDto dish)
+    {
         _cachedApiMock
             .Setup(x => x.GetSavedDishesAsync())
-            .ReturnsAsync(new SavedDishesFetchResult(dishes, false, false));
+            .ReturnsAsync(new SavedDishesFetchResult(new List<SavedDishDto> { dish }, false, false));
+    }
+
+    private void SetupSavedDishesCache(Guid dishId, string description)
+    {
+        SetupSavedDishesCache(new SavedDishDto(dishId, description));
     }
 
     private void SetupLocalizer()

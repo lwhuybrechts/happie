@@ -6,7 +6,7 @@
     <button class="overflow-menu__trigger"
             @onclick="ToggleMenu"
             @onclick:stopPropagation="true"
-            aria-label="@Localizer["Housemates_MoreActions"]"
+            aria-label="@(AriaLabel ?? Localizer["Housemates_MoreActions"])"
             aria-expanded="@_isOpen"
             aria-haspopup="true">
         <span aria-hidden="true">⋯</span>
@@ -15,6 +15,7 @@
     @if (_isOpen)
     {
         <div class="overflow-menu__dropdown" role="menu">
+            @Items?.Invoke(CloseMenu)
             @if (!IsFirst)
             {
                 <button class="overflow-menu__item"
@@ -55,17 +56,20 @@
                     <span>@Localizer["Guests_ChangePasswordLabel"]</span>
                 </button>
             }
-            <button class="overflow-menu__item overflow-menu__item--danger"
-                    role="menuitem"
-                    @onclick="OnDeleteClickAsync"
-                    @onclick:stopPropagation="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
-                <span>@Localizer["Housemates_DeleteLabel"]</span>
-            </button>
+            @if (ShowDelete)
+            {
+                <button class="overflow-menu__item overflow-menu__item--danger"
+                        role="menuitem"
+                        @onclick="OnDeleteClickAsync"
+                        @onclick:stopPropagation="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    <span>@Localizer["Housemates_DeleteLabel"]</span>
+                </button>
+            }
         </div>
     }
 </div>
@@ -79,6 +83,15 @@
 
     /// <summary>Callback for the change password item. The item is only shown when a callback is bound.</summary>
     [Parameter] public EventCallback OnChangePassword { get; set; }
+
+    /// <summary>Accessible label of the trigger. Defaults to the generic "More actions" text.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
+    /// <summary>Shows the delete item (default). Set to false for menus that only have custom items.</summary>
+    [Parameter] public bool ShowDelete { get; set; } = true;
+
+    /// <summary>Extra menu items rendered first. The argument closes the menu and must be awaited by the item's click handler.</summary>
+    [Parameter] public RenderFragment<Func<Task>>? Items { get; set; }
 
     private bool _isOpen;
     private bool _outsideClickRegistered;

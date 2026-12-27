@@ -1,0 +1,45 @@
+.public-dishes-panel {
+    background-color: var(--color-surface);
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px var(--color-shadow-04);
+}
+
+.public-dishes-panel__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin: 0 0 12px 0;
+}
+
+.public-dishes-panel__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.public-dishes-panel__item {
+    margin: 0;
+}
+
+.public-dishes-panel__error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.public-dishes-panel__show-all {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.public-dishes-panel__show-all:hover {
+    text-decoration: underline;
+}

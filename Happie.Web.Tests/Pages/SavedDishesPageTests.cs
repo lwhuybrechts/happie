@@ -1,6 +1,7 @@
 using System.Net;
 using Bunit;
 using Happie.Shared.Contracts;
+using Happie.Web.Http;
 using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
@@ -18,6 +19,7 @@ public class SavedDishesPageTests : BunitContext
 {
     private readonly Mock<ICachedApiClient> _cachedApiMock = new();
     private readonly Mock<IConnectivityService> _connectivityMock = new();
+    private readonly Mock<IPublicDishApiClient> _publicDishApiMock = new();
     private readonly Mock<IStringLocalizer<AppStrings>> _localizerMock = new();
     private readonly MockHttp _mockHttp = new();
 
@@ -40,6 +42,10 @@ public class SavedDishesPageTests : BunitContext
 
         Services.AddSingleton(_cachedApiMock.Object);
         Services.AddSingleton(_connectivityMock.Object);
+        _publicDishApiMock
+            .Setup(x => x.GetPublicDishesAsync(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<string?>()))
+            .ReturnsAsync(new PublicDishPageResponse([], null));
+        Services.AddSingleton(_publicDishApiMock.Object);
         Services.AddSingleton(_localizerMock.Object);
 
         // Register HttpClient for suggestions endpoint.
@@ -110,6 +116,33 @@ public class SavedDishesPageTests : BunitContext
         // Assert — delete buttons exist (one per dish with the danger modifier).
         var deleteButtons = cut.FindAll(".saved-dishes-page__icon-btn--danger");
         Assert.Equal(2, deleteButtons.Count);
+    }
+
+    [Fact]
+    public void Render_PublicDishWithDifferingVariants_ShowsOnlyEditStatisticsAndDeleteButtons()
+    {
+        // Arrange.
+        SetupCachedApiWithDishes([new SavedDishDto(DishIdA, "Pizza Margherita", false, true, true)]);
+
+        // Act.
+        var cut = Render<SavedDishesPage>();
+
+        // Assert.
+        var labels = cut.FindAll(".saved-dishes-page__row .saved-dishes-page__icon-btn")
+            .Select(x => x.GetAttribute("aria-label"))
+            .ToList();
+        Assert.Equal(["SavedDishes_Edit", "SavedDishes_Statistics", "SavedDishes_Delete"], labels);
+    }
+
+    [Fact]
+    public void Render_ExplanationSection_HasNoComingSoonLine()
+    {
+        // Act.
+        var cut = Render<SavedDishesPage>();
+
+        // Assert.
+        Assert.DoesNotContain("SavedDishes_ExplanationFuture", cut.Markup);
+        Assert.Single(cut.FindAll(".saved-dishes-page__info p"));
     }
 
     private void SetupCachedApiWithDishes(List<SavedDishDto> dishes)

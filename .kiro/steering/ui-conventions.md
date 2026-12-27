@@ -72,6 +72,7 @@ Every dialog in the app is built on the `ModalShell` component (`Happie.Web/Comp
 | `IsOpen` | Shows the dialog. Background scroll is locked while it is true and restored when it turns false or the component is disposed. |
 | `Title` | Heading, linked to the dialog through `aria-labelledby`. |
 | `IsAlert` | Uses `role="alertdialog"` for decisions such as confirmations. |
+| `IsWide` | Widens the dialog to 880 pixels on large screens for side-by-side content (default false). Small screens keep the 90% width. Used by `DishCompareModal`. |
 | `ShowCloseButton` | Shows the header close button (default true). |
 | `ErrorMessage` | Shows an alert banner between body and footer when not empty. |
 | `TitlePrefix` / `TitleSuffix` | Extra header content before or after the title (icon, help link). |

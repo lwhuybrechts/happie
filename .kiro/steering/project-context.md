@@ -47,6 +47,7 @@ For local development, set `KeyVaultUri` in `local.settings.json` and authentica
 | HousematesPage | `/housemates` | Housemate management (add, rename, remove, color) |
 | SavedDishesPage | `/saved-dishes` | Manage reusable saved dishes (add, rename, delete) |
 | PushHelpPage | `/push-help` | Help page explaining how to enable push notifications |
+| PublicDishesPage | `/public-dishes` | All public dishes the household does not have yet, with search and paging through an opaque page token. Not open to guests (no `[AllowGuests]`) |
 
 Pages are closed to guest sessions by default. A page that guests may open declares `@attribute [AllowGuests]` (see `AllowGuestsAttribute`); `GuestAwareRouteView` redirects guests away from every other page. Currently opted in: `LoginPage`, `DayPlanPage`, `CalendarPage`, `HousematesPage` (read-only, own color only for guests), `PushHelpPage`. A new page gets the attribute only when the guest-attendance design grants guests access, and the backend functions it calls must declare the `AllowGuests` policy too.
 
@@ -79,6 +80,14 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `GuestSelectionModal` | Day plan modal listing the household's guests that do not attend yet, plus a form to create a new guest (name, optional password of at least 12 characters) and add them to the day |
 | `ModalShell` | Shared dialog frame used by every modal: overlay, dialog semantics, header with close button, scrollable body, error banner, footer slot, scroll lock, and the shared `modal-btn` button classes. Build every new dialog on it (see `ui-conventions.md`) |
 | `ConfirmModal` | Reusable confirmation dialog (title, message, cancel and danger confirm buttons) built on `ModalShell`. The parent renders it only while the confirmation is open |
+| `PublicDishesPanel` | Panel on the SavedDishesPage, below the suggestions panel. Shows at most 5 public dish families the household does not have yet, with a "Show all" link to `/public-dishes` when more exist. Hidden when empty or offline, shows `LoadingDots` after a delay, and hosts a `PublicDishCopyFlow` |
+| `PublicDishEntry` | One public dish family as a button: representative description and "Used by N households". Shared by `PublicDishesPanel` and `PublicDishesPage` |
+| `PublicDishCopyFlow` | Copy flow for a public dish family, rendered once by its host and started with `StartAsync(familyId)`. Opens `DishPreviewModal` for one version or `DishVariantPicker` for several, asks for a new description on a `DISH_ALREADY_EXISTS` conflict, and reports the copied dish through `OnCopied` |
+| `DishVariantPicker` | Modal on `ModalShell` with one card per variant group ("Used by N households", "Most used", "Version A/B", last-changed date, word-level differences against the preselected card). Runs in copy or compare mode |
+| `DishPreviewModal` | Read-only modal on `ModalShell` showing the content of one variant group (summary, duration, servings, ingredients, instructions), household count and date, with "Copy this version" and cancel. Shows the "you already have a version" hint |
+| `DishCompareModal` | Wide modal on `ModalShell` that shows the own version beside a variant group (side by side without color bars on wide screens, one list with ours/theirs color bars and a legend on narrow screens) with word-level highlighting, a "take over" button per difference, "Replace our version" behind a `ConfirmModal`, and "Save as new dish", which asks for a description and copies their version as a new dish |
+| `DishCompareFlow` | Compare flow for an own saved dish, hosted by `DishDetailsPage` (the Compare item, with an arrow-left-right icon, sits in the `⋯` `OverflowMenu` of the title panel next to Rename and Duplicate), rendered once by its host and started with `StartAsync(savedDishId)`. Opens `DishCompareModal` for one differing group or `DishVariantPicker` in compare mode for several, and reports the remaining differences through `OnChanged` |
+| `OverflowMenu` | `⋯` dropdown menu. Defaults to Move up, Move down, optional Change password and Delete (housemates, ingredient rows); `ShowDelete="false"` hides Delete, `Items` (a `RenderFragment<Func<Task>>` whose argument closes the menu) adds custom `overflow-menu__item` buttons, `AriaLabel` overrides the trigger label. Used by `DishDetailsPage` for Rename, Duplicate and Compare |
 | `GuestAwareRouteView` | Replaces `RouteView` in `App.razor`; redirects guest sessions to today's day plan unless the page declares `[AllowGuests]` |
 
 ## API Conventions

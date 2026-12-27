@@ -4,6 +4,7 @@ using FsCheck.Xunit;
 using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -19,6 +20,7 @@ public class SavedDishHandlerSuggestionsPropertyTests
     private readonly Mock<IRecipeSummaryRepository> _recipeSummaryRepositoryMock = new();
     private readonly Mock<IIngredientRepository> _ingredientRepositoryMock = new();
     private readonly Mock<ICookingInstructionRepository> _cookingInstructionRepositoryMock = new();
+    private readonly Mock<IPublicDishIndexUpdater> _publicDishIndexUpdaterMock = new();
     private readonly SavedDishHandler _sut;
 
     /// <summary>Initializes a new instance of <see cref="SavedDishHandlerSuggestionsPropertyTests"/>.</summary>
@@ -36,7 +38,11 @@ public class SavedDishHandlerSuggestionsPropertyTests
             _recipeSummaryRepositoryMock.Object,
             _ingredientRepositoryMock.Object,
             _cookingInstructionRepositoryMock.Object,
-            NullLogger<SavedDishHandler>.Instance);
+            new SavedDishRecordConverter(_dishRepositoryMock.Object, _dayPlanDishLinkRepositoryMock.Object, NullLogger<SavedDishRecordConverter>.Instance),
+            _publicDishIndexUpdaterMock.Object,
+            new Mock<IDishContentLoader>().Object,
+            new Mock<IIngredientCheckRepository>().Object,
+            new Mock<IPublicDishVariantRepository>().Object);
     }
 
     /// <summary>

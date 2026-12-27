@@ -571,10 +571,7 @@
     <value>Gerechten laden mislukt. Probeer het opnieuw.</value>
   </data>
   <data name="SavedDishes_ExplanationCurrent" xml:space="preserve">
-    <value>Sla gerechten op om ze snel te hergebruiken op het dagplan, hun statistieken te bekijken en recepten toe te voegen.</value>
-  </data>
-  <data name="SavedDishes_ExplanationFuture" xml:space="preserve">
-    <value>Binnenkort: bewerkingsgeschiedenis en gerechten delen met andere huishoudens.</value>
+    <value>Sla gerechten op om ze snel te hergebruiken op het dagplan, hun statistieken te bekijken en recepten toe te voegen. Je kunt gerechten ook delen met andere huishoudens en gerechten kopiëren die zij delen.</value>
   </data>
   <data name="SavedDishes_SuggestionsTitle" xml:space="preserve">
     <value>Suggesties</value>
@@ -1198,5 +1195,357 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
   <data name="Settings_Version" xml:space="preserve">
     <value>Versie</value>
     <comment>Label of the app version in the settings dialog.</comment>
+  </data>
+  <data name="PublicDishes_PanelTitle" xml:space="preserve">
+    <value>Openbare gerechten</value>
+    <comment>Title of the public dishes panel on the saved dishes page.</comment>
+  </data>
+  <data name="PublicDishes_UsedByOne" xml:space="preserve">
+    <value>Gebruikt door 1 huishouden</value>
+    <comment>Singular household count of a public dish.</comment>
+  </data>
+  <data name="PublicDishes_UsedByMany" xml:space="preserve">
+    <value>Gebruikt door {0} huishoudens</value>
+    <comment>Plural household count of a public dish. {0} is the number of households.</comment>
+  </data>
+  <data name="PublicDishes_ShowAll" xml:space="preserve">
+    <value>Toon alles</value>
+    <comment>Link from the panel to the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_PageTitle" xml:space="preserve">
+    <value>Openbare gerechten</value>
+    <comment>Heading of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_BackToSavedDishes" xml:space="preserve">
+    <value>Terug naar opgeslagen gerechten</value>
+    <comment>Back link on the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_SearchPlaceholder" xml:space="preserve">
+    <value>Zoek openbare gerechten</value>
+    <comment>Placeholder and accessible label of the search box.</comment>
+  </data>
+  <data name="PublicDishes_LoadMore" xml:space="preserve">
+    <value>Meer laden</value>
+    <comment>Button that loads the next page of public dishes.</comment>
+  </data>
+  <data name="PublicDishes_Empty" xml:space="preserve">
+    <value>Geen enkel ander huishouden deelt gerechten die je nog niet hebt.</value>
+    <comment>Empty state of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_ShareNote" xml:space="preserve">
+    <value>Deze pagina toont gerechten die andere huishoudens delen en die je nog niet hebt. Je kunt je eigen gerechten met andere huishoudens delen met de schakelaar bovenaan de pagina van het gerecht.</value>
+    <comment>Explanation at the bottom of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_NoResults" xml:space="preserve">
+    <value>Geen openbare gerechten gevonden.</value>
+    <comment>Shown when a search has no results.</comment>
+  </data>
+  <data name="PublicDishes_LoadError" xml:space="preserve">
+    <value>Openbare gerechten laden mislukt. Probeer het opnieuw.</value>
+    <comment>Error when the public dishes cannot be loaded.</comment>
+  </data>
+  <data name="PublicDishes_CopyFailed" xml:space="preserve">
+    <value>Het gerecht kopiëren is mislukt. Probeer het opnieuw.</value>
+    <comment>Error when copying a public dish fails.</comment>
+  </data>
+  <data name="PublicDishes_VersionUnavailable" xml:space="preserve">
+    <value>Deze versie is niet meer beschikbaar. De versies zijn opnieuw geladen.</value>
+    <comment>Shown when the owner changed or hid the chosen version.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionConflictPrompt" xml:space="preserve">
+    <value>Je hebt al een gerecht met deze naam. Vul een andere naam in voor de kopie.</value>
+    <comment>Prompt shown when the description of a copy already exists in the household.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionPlaceholder" xml:space="preserve">
+    <value>Naam nieuw gerecht</value>
+    <comment>Placeholder of the input for a different description.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionConfirm" xml:space="preserve">
+    <value>Kopiëren</value>
+    <comment>Confirm button of the different description prompt.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionCancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>Cancel button of the different description prompt.</comment>
+  </data>
+  <data name="PublicDishes_PublishToggleLabel" xml:space="preserve">
+    <value>Delen met andere huishoudens</value>
+    <comment>Visible label of the sharing switch on the dish details page.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateButton" xml:space="preserve">
+    <value>Dupliceren</value>
+    <comment>Visible label of the duplicate button and the confirm button of the duplicate prompt.</comment>
+  </data>
+  <data name="PublicDishes_PublishFailed" xml:space="preserve">
+    <value>De deelinstelling wijzigen is mislukt. Probeer het opnieuw.</value>
+    <comment>Error when publishing or unpublishing fails.</comment>
+  </data>
+  <data name="PublicDishes_Duplicate" xml:space="preserve">
+    <value>Dupliceer {0}</value>
+    <comment>Accessible label of the duplicate action. {0} is the dish name.</comment>
+  </data>
+  <data name="PublicDishes_DuplicatePrompt" xml:space="preserve">
+    <value>Vul een naam in voor het duplicaat.</value>
+    <comment>Prompt for the description of a duplicated dish.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateConflict" xml:space="preserve">
+    <value>Je hebt al een gerecht met deze naam. Vul een andere naam in.</value>
+    <comment>Error when the duplicate description already exists.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateFailed" xml:space="preserve">
+    <value>Het gerecht dupliceren is mislukt. Probeer het opnieuw.</value>
+    <comment>Error when duplicating fails.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateInvalid" xml:space="preserve">
+    <value>Voer een naam van 1 tot 100 tekens in.</value>
+    <comment>Error when the duplicate description is rejected as invalid.</comment>
+  </data>
+  <data name="PublicDishes_Compare" xml:space="preserve">
+    <value>Vergelijk</value>
+    <comment>Button on a saved dish that has differing versions in other households.</comment>
+  </data>
+  <data name="PublicDishes_CompareLabel" xml:space="preserve">
+    <value>Vergelijk {0} met andere huishoudens</value>
+    <comment>Accessible label of the compare button. {0} is the dish name.</comment>
+  </data>
+  <data name="DishVariantPicker_Title" xml:space="preserve">
+    <value>Kies een versie</value>
+    <comment>Title of the version picker when copying.</comment>
+  </data>
+  <data name="DishVariantPicker_CompareTitle" xml:space="preserve">
+    <value>Vergelijk met andere versies</value>
+    <comment>Title of the version picker when comparing.</comment>
+  </data>
+  <data name="DishVariantPicker_MostUsed" xml:space="preserve">
+    <value>Meest gebruikt</value>
+    <comment>Badge on the most used version.</comment>
+  </data>
+  <data name="DishVariantPicker_Version" xml:space="preserve">
+    <value>Versie {0}</value>
+    <comment>Version label. {0} is a letter such as A or B.</comment>
+  </data>
+  <data name="DishVariantPicker_LastChanged" xml:space="preserve">
+    <value>Laatst gewijzigd {0}</value>
+    <comment>Last change date of a version. {0} is the formatted date.</comment>
+  </data>
+  <data name="DishVariantPicker_IngredientsDifferOne" xml:space="preserve">
+    <value>1 ingrediënt verschilt</value>
+    <comment>Difference summary, singular.</comment>
+  </data>
+  <data name="DishVariantPicker_IngredientsDiffer" xml:space="preserve">
+    <value>{0} ingrediënten verschillen</value>
+    <comment>Difference summary, plural. {0} is the number of ingredients.</comment>
+  </data>
+  <data name="DishVariantPicker_InstructionsDifferOne" xml:space="preserve">
+    <value>1 stap verschilt</value>
+    <comment>Difference summary, singular.</comment>
+  </data>
+  <data name="DishVariantPicker_InstructionsDiffer" xml:space="preserve">
+    <value>{0} stappen verschillen</value>
+    <comment>Difference summary, plural. {0} is the number of instructions.</comment>
+  </data>
+  <data name="DishVariantPicker_OtherDiffer" xml:space="preserve">
+    <value>Andere gegevens verschillen</value>
+    <comment>Difference summary when only description, summary, duration or servings differ.</comment>
+  </data>
+  <data name="DishVariantPicker_Identical" xml:space="preserve">
+    <value>Gelijk aan onze versie</value>
+    <comment>Shown on a version that equals the own version.</comment>
+  </data>
+  <data name="DishVariantPicker_Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>Button that opens the full content of a version.</comment>
+  </data>
+  <data name="DishVariantPicker_CopyVersion" xml:space="preserve">
+    <value>Deze versie kopiëren</value>
+    <comment>Button that copies the selected version.</comment>
+  </data>
+  <data name="DishVariantPicker_CompareVersion" xml:space="preserve">
+    <value>Deze versie vergelijken</value>
+    <comment>Button that compares the own dish with the selected version.</comment>
+  </data>
+  <data name="DishVariantPicker_Previous" xml:space="preserve">
+    <value>Vorige versie</value>
+    <comment>Accessible label of the previous button.</comment>
+  </data>
+  <data name="DishVariantPicker_Next" xml:space="preserve">
+    <value>Volgende versie</value>
+    <comment>Accessible label of the next button.</comment>
+  </data>
+  <data name="DishVariantPicker_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>Cancel button of the version picker.</comment>
+  </data>
+  <data name="DishVariantPicker_AlreadyHaveVersion" xml:space="preserve">
+    <value>Je hebt al een versie van dit gerecht.</value>
+    <comment>Hint shown when the household already has a dish in this family.</comment>
+  </data>
+  <data name="DishVariantPicker_Position" xml:space="preserve">
+    <value>{0} van {1}</value>
+    <comment>Position of the shown version. {0} is the current number, {1} the total.</comment>
+  </data>
+  <data name="DishPreview_Title" xml:space="preserve">
+    <value>Voorbeeld</value>
+    <comment>Title of the dish preview dialog.</comment>
+  </data>
+  <data name="DishPreview_Summary" xml:space="preserve">
+    <value>Samenvatting</value>
+    <comment>Label of the recipe summary.</comment>
+  </data>
+  <data name="DishPreview_Duration" xml:space="preserve">
+    <value>Bereidingstijd</value>
+    <comment>Label of the cooking duration.</comment>
+  </data>
+  <data name="DishPreview_DurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Cooking duration value. {0} is the number of minutes.</comment>
+  </data>
+  <data name="DishPreview_Servings" xml:space="preserve">
+    <value>Porties</value>
+    <comment>Label of the number of servings.</comment>
+  </data>
+  <data name="DishPreview_Ingredients" xml:space="preserve">
+    <value>Ingrediënten</value>
+    <comment>Heading of the ingredient list.</comment>
+  </data>
+  <data name="DishPreview_Instructions" xml:space="preserve">
+    <value>Bereidingswijze</value>
+    <comment>Heading of the instruction list.</comment>
+  </data>
+  <data name="DishPreview_NoContent" xml:space="preserve">
+    <value>Deze versie heeft geen recept.</value>
+    <comment>Shown when a version has no recipe content.</comment>
+  </data>
+  <data name="DishPreview_CopyVersion" xml:space="preserve">
+    <value>Deze versie kopiëren</value>
+    <comment>Button that copies the previewed version.</comment>
+  </data>
+  <data name="DishPreview_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>Cancel button of the preview dialog.</comment>
+  </data>
+  <data name="DishPreview_AlreadyHaveVersion" xml:space="preserve">
+    <value>Je hebt al een versie van dit gerecht.</value>
+    <comment>Hint shown when the household already has a dish in this family.</comment>
+  </data>
+  <data name="DishCompare_Title" xml:space="preserve">
+    <value>Versies vergelijken</value>
+    <comment>Title of the compare dialog.</comment>
+  </data>
+  <data name="DishCompare_MyVersion" xml:space="preserve">
+    <value>Onze versie</value>
+    <comment>Heading of the own version.</comment>
+  </data>
+  <data name="DishCompare_TheirVersion" xml:space="preserve">
+    <value>Hun versie</value>
+    <comment>Heading of the other version.</comment>
+  </data>
+  <data name="DishCompare_TakeOver" xml:space="preserve">
+    <value>Overnemen</value>
+    <comment>Button that applies a single difference to the own version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverAria" xml:space="preserve">
+    <value>Dit verschil overnemen in onze versie</value>
+    <comment>Accessible name of the take over button.</comment>
+  </data>
+  <data name="DishCompare_Add" xml:space="preserve">
+    <value>Toevoegen</value>
+    <comment>Button that adds an item of the other version to the own version.</comment>
+  </data>
+  <data name="DishCompare_AddAria" xml:space="preserve">
+    <value>Dit item toevoegen aan onze versie</value>
+    <comment>Accessible name of the add button.</comment>
+  </data>
+  <data name="DishCompare_Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+    <comment>Button that removes an item from the own version because the other version lacks it.</comment>
+  </data>
+  <data name="DishCompare_RemoveAria" xml:space="preserve">
+    <value>Dit item verwijderen uit onze versie</value>
+    <comment>Accessible name of the remove button.</comment>
+  </data>
+  <data name="DishCompare_TakeOverOrder" xml:space="preserve">
+    <value>Volgorde overnemen</value>
+    <comment>Button that applies the order of the other version to the own version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverOrderAria" xml:space="preserve">
+    <value>De volgorde van hun versie overnemen in onze versie</value>
+    <comment>Accessible name of the take over order button.</comment>
+  </data>
+  <data name="DishCompare_NotInTheirVersion" xml:space="preserve">
+    <value>Niet in hun versie</value>
+    <comment>Marks an item of the own version that the other version lacks.</comment>
+  </data>
+  <data name="DishCompare_Intro" xml:space="preserve">
+    <value>Hun versie is een kopie van hetzelfde gerecht bij een ander huishouden.</value>
+    <comment>Explains what the compare dialog compares.</comment>
+  </data>
+  <data name="DishCompare_ReplaceMine" xml:space="preserve">
+    <value>Onze vervangen door hun versie</value>
+    <comment>Footer button that replaces the whole own version with their version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverSaved" xml:space="preserve">
+    <value>Opgeslagen</value>
+    <comment>Status shown after a single change has been saved.</comment>
+  </data>
+  <data name="DishCompare_WholeVersionLabel" xml:space="preserve">
+    <value>Of gebruik hun hele versie:</value>
+    <comment>Label above the footer buttons that act on the whole other version.</comment>
+  </data>
+  <data name="DishCompare_ConfirmTitle" xml:space="preserve">
+    <value>Onze versie vervangen</value>
+    <comment>Title of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_ConfirmMessage" xml:space="preserve">
+    <value>Je omschrijving, samenvatting, ingrediënten en bereidingswijze worden overschreven met deze versie. Afgevinkte ingrediënten worden gewist. Dit kan niet ongedaan worden gemaakt.</value>
+    <comment>Message of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_ConfirmReplace" xml:space="preserve">
+    <value>Vervangen</value>
+    <comment>Confirm button of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+    <comment>Cancel button of the compare dialog and the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_SaveAsNew" xml:space="preserve">
+    <value>Hun versie opslaan als nieuw gerecht</value>
+    <comment>Button and prompt title that copy their version as a new dish of the household.</comment>
+  </data>
+  <data name="DishCompare_LegendMine" xml:space="preserve">
+    <value>Onze</value>
+    <comment>Legend entry for the color bar of the own version on narrow screens.</comment>
+  </data>
+  <data name="DishCompare_LegendTheirs" xml:space="preserve">
+    <value>Hun</value>
+    <comment>Legend entry for the color bar of the other version on narrow screens.</comment>
+  </data>
+  <data name="DishCompare_NoDifferences" xml:space="preserve">
+    <value>De versies zijn gelijk.</value>
+    <comment>Shown when no differences remain.</comment>
+  </data>
+  <data name="DishCompare_NowIdentical" xml:space="preserve">
+    <value>Onze versie is nu hetzelfde als die van hen.</value>
+    <comment>Shown in the compare dialog after the last difference has been taken over.</comment>
+  </data>
+  <data name="DishCompare_TakeOverFailed" xml:space="preserve">
+    <value>De wijziging overnemen is mislukt. Probeer het opnieuw.</value>
+    <comment>Error when a take-over fails.</comment>
+  </data>
+  <data name="DishCompare_ReplaceFailed" xml:space="preserve">
+    <value>Onze versie vervangen is mislukt. Probeer het opnieuw.</value>
+    <comment>Error when replacing fails.</comment>
+  </data>
+  <data name="DishCompare_ReplaceConflict" xml:space="preserve">
+    <value>Je hebt al een ander gerecht met de omschrijving van deze versie. Hernoem dat gerecht eerst.</value>
+    <comment>Error when the replace description conflicts with another dish.</comment>
+  </data>
+  <data name="PublicDishes_NoticeClose" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>Close button of the message dialog shown by the public dish copy flow.</comment>
+  </data>
+  <data name="PublicDishes_NoticeTitle" xml:space="preserve">
+    <value>Openbare gerechten</value>
+    <comment>Title of the message dialog shown by the public dish copy flow.</comment>
   </data>
 </root>

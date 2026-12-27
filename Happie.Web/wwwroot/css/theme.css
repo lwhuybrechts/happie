@@ -145,6 +145,10 @@
     --color-info-action: #0C5460;
     --color-info-fill: #094049;
 
+    /* Side bars that mark the own version and the other version in the compare dialog. */
+    --color-compare-mine: #1E88E5;
+    --color-compare-theirs: #E65100;
+
     /* Chef and other blues. */
     --color-chef: #1E88E5;
     --color-chef-light: #42A5F5;
@@ -304,6 +308,10 @@
     --color-info-text: #8ee1ee;
     --color-info-action: #1f7a8c;
     --color-info-fill: #094049;
+
+    /* Side bars that mark the own version and the other version in the compare dialog. */
+    --color-compare-mine: #64b5f6;
+    --color-compare-theirs: #ffb74d;
 
     /* Chef and other blues. */
     --color-chef: #1870cb;

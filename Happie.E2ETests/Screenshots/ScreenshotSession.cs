@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Happie.E2ETests.Infrastructure;
 using Microsoft.Playwright;
 
@@ -147,12 +148,44 @@ public sealed class ScreenshotSession
         // Moving it to the top left corner, where nothing reacts to hover, removes every hover style.
         await Page.Mouse.MoveAsync(1, 1);
 
+        // The box is measured before the screenshot, with animations finished, so it matches the picture.
+        var dialogBox = await GetDialogBoxAsync();
+
+        var imagePath = Path.Combine(_outputDirectory, $"{Entry.Id}-{DeviceName}.png");
         await Page.ScreenshotAsync(new PageScreenshotOptions
         {
-            Path = Path.Combine(_outputDirectory, $"{Entry.Id}-{DeviceName}.png"),
+            Path = imagePath,
             Animations = ScreenshotAnimations.Disabled,
             Caret = ScreenshotCaret.Hide,
         });
+
+        // A sidecar next to the picture holds the dialog box. A state without a dialog must not keep the sidecar of an earlier run.
+        var sidecarPath = Path.ChangeExtension(imagePath, ".json");
+        if (dialogBox is null)
+            File.Delete(sidecarPath);
+        else
+            await File.WriteAllTextAsync(sidecarPath, JsonSerializer.Serialize(dialogBox));
+    }
+
+    // Returns the box of the open dialog in device pixels, or null when exactly one dialog is not open. With stacked dialogs the
+    // box of one of them says nothing about the other, so the comparison falls back to the whole picture.
+    private async Task<ScreenshotDialogBox?> GetDialogBoxAsync()
+    {
+        var dialogs = Page.Locator(ModalScenarios.DialogSelector);
+        if (await dialogs.CountAsync() != 1)
+            return null;
+
+        var box = await dialogs.BoundingBoxAsync();
+        if (box is null)
+            return null;
+
+        var scale = await Page.EvaluateAsync<double>("window.devicePixelRatio");
+        var left = (int)Math.Round(box.X * scale);
+        var top = (int)Math.Round(box.Y * scale);
+        var right = (int)Math.Round((box.X + box.Width) * scale);
+        var bottom = (int)Math.Round((box.Y + box.Height) * scale);
+
+        return new ScreenshotDialogBox(left, top, right - left, bottom - top);
     }
 
     // Counts the API requests that are still running, so a capture can wait until the background refreshes have finished.

@@ -74,6 +74,44 @@ public static class ScreenshotDiff
         }
     }
 
+    /// <summary>
+    /// Counts the pixels inside one rectangle whose channels differ by more than the tolerance. The rectangle is clipped to the smaller image.
+    /// Returns the changed count and the number of pixels compared.
+    /// </summary>
+    public static int[] CompareRegion(string baselinePath, string otherPath, int tolerance, int regionX, int regionY, int regionWidth, int regionHeight)
+    {
+        using (Bitmap baseline = new Bitmap(baselinePath))
+        using (Bitmap other = new Bitmap(otherPath))
+        {
+            int left = Math.Max(0, regionX);
+            int top = Math.Max(0, regionY);
+            int right = Math.Min(Math.Min(baseline.Width, other.Width), regionX + regionWidth);
+            int bottom = Math.Min(Math.Min(baseline.Height, other.Height), regionY + regionHeight);
+
+            byte[] baselineBytes = ReadBytes(baseline);
+            byte[] otherBytes = ReadBytes(other);
+            int changed = 0;
+            int total = 0;
+
+            for (int y = top; y < bottom; y++)
+            {
+                for (int x = left; x < right; x++)
+                {
+                    int baselineIndex = (y * baseline.Width + x) * 4;
+                    int otherIndex = (y * other.Width + x) * 4;
+                    total++;
+
+                    if (Math.Abs(baselineBytes[baselineIndex] - otherBytes[otherIndex]) > tolerance ||
+                        Math.Abs(baselineBytes[baselineIndex + 1] - otherBytes[otherIndex + 1]) > tolerance ||
+                        Math.Abs(baselineBytes[baselineIndex + 2] - otherBytes[otherIndex + 2]) > tolerance)
+                        changed++;
+                }
+            }
+
+            return new int[] { changed, total };
+        }
+    }
+
     private static byte[] ReadBytes(Bitmap bitmap)
     {
         Rectangle area = new Rectangle(0, 0, bitmap.Width, bitmap.Height);

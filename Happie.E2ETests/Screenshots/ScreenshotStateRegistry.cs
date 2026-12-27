@@ -20,6 +20,7 @@ public static class ScreenshotStateRegistry
         StatsChartScreenshotStates.Drivers,
         PushBannerScreenshotStates.Drivers,
         GuestSessionScreenshotStates.Drivers,
+        PublicDishesScreenshotStates.Drivers,
     ];
 
     /// <summary>Every driver by state id.</summary>

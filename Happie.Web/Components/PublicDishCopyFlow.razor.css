@@ -1,0 +1,28 @@
+.public-dish-copy-flow__message {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted-cool);
+    margin: 0 0 12px 0;
+    line-height: 1.5;
+}
+
+.public-dish-copy-flow__input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border: 2px solid var(--color-primary);
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.public-dish-copy-flow__input:focus {
+    border-color: var(--color-primary-strong);
+}
+
+/* Stale_Overlay while the copy request runs. */
+.public-dish-copy-flow__prompt--saving {
+    opacity: 0.4;
+    pointer-events: none;
+}

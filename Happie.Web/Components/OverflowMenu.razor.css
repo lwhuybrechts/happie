@@ -6,6 +6,7 @@
 
 /* Three-dot trigger button. */
 .overflow-menu__trigger {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -41,8 +42,8 @@
     animation: overflow-menu-in 0.12s ease-out;
 }
 
-/* Individual menu item. */
-.overflow-menu__item {
+/* Individual menu item. ::deep also styles items that a parent passes in. */
+.overflow-menu__dropdown ::deep .overflow-menu__item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -58,15 +59,20 @@
     transition: background-color 0.12s ease;
 }
 
-.overflow-menu__item:hover {
+.overflow-menu__dropdown ::deep .overflow-menu__item:hover:not(:disabled) {
     background-color: var(--color-surface-subtle);
 }
 
-.overflow-menu__item--danger {
+.overflow-menu__dropdown ::deep .overflow-menu__item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.overflow-menu__dropdown ::deep .overflow-menu__item--danger {
     color: var(--color-danger);
 }
 
-.overflow-menu__item--danger:hover {
+.overflow-menu__dropdown ::deep .overflow-menu__item--danger:hover {
     background-color: var(--color-danger-alpha-06);
 }
 

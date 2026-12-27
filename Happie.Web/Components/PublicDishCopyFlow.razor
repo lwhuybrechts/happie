@@ -1,0 +1,317 @@
+@using Happie.Shared.Contracts
+@using Happie.Web.Domain
+@using Happie.Web.Http
+@inject IPublicDishApiClient PublicDishApiClient
+@inject IStringLocalizer<AppStrings> Localizer
+
+@* Copy flow for a public dish family. The host (panel or page) renders this component once, keeps a reference and calls StartAsync(familyId) when an entry is tapped. Only one dialog is shown at a time, because the scroll lock of ModalShell is not reference counted. *@
+@switch (_step)
+{
+    case PublicDishCopyFlowStep.Loading:
+        <DishPreviewModal OnCopy="CopyFromPreviewAsync"
+                          OnCancel="Close" />
+        break;
+
+    case PublicDishCopyFlowStep.Picker:
+        <DishVariantPicker Groups="_groups"
+                           Mode="DishVariantPickerMode.Copy"
+                           HasOwnVersion="_hasOwnVersion"
+                           OnConfirm="CopyFromPickerAsync"
+                           OnDetails="ShowDetails"
+                           OnClose="Close" />
+        break;
+
+    case PublicDishCopyFlowStep.Preview:
+        <DishPreviewModal Group="_selectedGroup"
+                          HasOwnVersion="_hasOwnVersion"
+                          IsCopying="_isCopying"
+                          ErrorMessage="@_errorMessage"
+                          OnCopy="CopyFromPreviewAsync"
+                          OnCancel="CancelPreview" />
+        break;
+
+    case PublicDishCopyFlowStep.Prompt:
+        <ModalShell IsOpen="true"
+                    Title="@Localizer["PublicDishes_PanelTitle"]"
+                    ErrorMessage="@_errorMessage"
+                    OnClose="CancelPrompt">
+            <ChildContent>
+                <div class="public-dish-copy-flow__prompt @(_isCopying ? "public-dish-copy-flow__prompt--saving" : "")">
+                    <p class="public-dish-copy-flow__message">@Localizer["PublicDishes_DescriptionConflictPrompt"]</p>
+                    <input class="public-dish-copy-flow__input"
+                           type="text"
+                           maxlength="100"
+                           @bind="_promptDescription"
+                           @bind:event="oninput"
+                           @onkeydown="OnPromptKeyDownAsync"
+                           disabled="@_isCopying"
+                           placeholder="@Localizer["PublicDishes_DescriptionPlaceholder"]"
+                           aria-label="@Localizer["PublicDishes_DescriptionPlaceholder"]" />
+                </div>
+            </ChildContent>
+            <Footer>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn--cancel"
+                            @onclick="CancelPrompt"
+                            disabled="@_isCopying">
+                        @Localizer["PublicDishes_DescriptionCancel"]
+                    </button>
+                    <button class="modal-btn modal-btn--primary"
+                            @onclick="ConfirmPromptAsync"
+                            disabled="@(!CanConfirmPrompt)">
+                        @Localizer["PublicDishes_DescriptionConfirm"]
+                    </button>
+                </div>
+            </Footer>
+        </ModalShell>
+        break;
+
+    case PublicDishCopyFlowStep.Notice:
+        <ModalShell IsOpen="true"
+                    IsAlert="true"
+                    Title="@Localizer["PublicDishes_NoticeTitle"]"
+                    OnClose="DismissNotice">
+            <ChildContent>
+                <p class="public-dish-copy-flow__message" role="alert">@_noticeMessage</p>
+            </ChildContent>
+            <Footer>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn--primary" @onclick="DismissNotice">@Localizer["PublicDishes_NoticeClose"]</button>
+                </div>
+            </Footer>
+        </ModalShell>
+        break;
+}
+
+@code {
+    private PublicDishCopyFlowStep _step = PublicDishCopyFlowStep.None;
+    private PublicDishCopyFlowStep _stepAfterNotice = PublicDishCopyFlowStep.None;
+    private Guid _familyId;
+    private IReadOnlyList<DishVariantGroupDto> _groups = [];
+    private bool _hasOwnVersion;
+    private DishVariantGroupDto? _selectedGroup;
+    private bool _isCopying;
+    private string? _errorMessage;
+    private string? _noticeMessage;
+    private string _promptDescription = string.Empty;
+
+    /// <summary>Callback invoked with the new saved dish after a copy succeeded. The host refreshes its saved dishes list and removes the family.</summary>
+    [Parameter]
+    public EventCallback<SavedDishDto> OnCopied { get; set; }
+
+    /// <summary>Callback invoked with the family ID when no visible version of the family is left. The host removes the family from its list.</summary>
+    [Parameter]
+    public EventCallback<Guid> OnFamilyUnavailable { get; set; }
+
+    /// <summary>Whether a dialog of the flow is currently shown.</summary>
+    public bool IsActive => _step != PublicDishCopyFlowStep.None;
+
+    /// <summary>Starts the flow for a family: fetches its versions and opens the preview (one version) or the picker (several versions).</summary>
+    public async Task StartAsync(Guid familyId)
+    {
+        if (IsActive)
+            return;
+
+        _familyId = familyId;
+        _errorMessage = null;
+        _selectedGroup = null;
+        _step = PublicDishCopyFlowStep.Loading;
+        StateHasChanged();
+
+        var isLoaded = await LoadVariantsAsync();
+
+        // The housemate closed the loading dialog in the meantime.
+        if (_step != PublicDishCopyFlowStep.Loading)
+            return;
+
+        if (!isLoaded)
+        {
+            // The load failed or the family is gone, so the explanation is shown and the flow ends after it.
+            _step = PublicDishCopyFlowStep.Notice;
+            _stepAfterNotice = PublicDishCopyFlowStep.None;
+            StateHasChanged();
+            return;
+        }
+
+        _step = StepForGroups();
+        _selectedGroup = _groups.Count == 1 ? _groups[0] : null;
+        StateHasChanged();
+    }
+
+    private bool CanConfirmPrompt => !_isCopying && !string.IsNullOrWhiteSpace(_promptDescription);
+
+    // Fetches the variants. Returns false when none can be shown, after setting the notice message and raising the unavailable event when needed.
+    private async Task<bool> LoadVariantsAsync()
+    {
+        PublicDishApiResult<DishVariantsResponse> result;
+        try
+        {
+            result = await PublicDishApiClient.GetPublicVariantsAsync(_familyId);
+        }
+        catch (HttpRequestException)
+        {
+            _noticeMessage = Localizer["PublicDishes_LoadError"].Value;
+            return false;
+        }
+
+        if (!result.IsSuccess || result.Value is null || result.Value.Groups.Count == 0)
+        {
+            _groups = [];
+            _noticeMessage = Localizer["PublicDishes_VersionUnavailable"].Value;
+            await OnFamilyUnavailable.InvokeAsync(_familyId);
+            return false;
+        }
+
+        _groups = result.Value.Groups;
+        _hasOwnVersion = result.Value.HasOwnVersion;
+        return true;
+    }
+
+    // One version opens the preview, several versions open the picker.
+    private PublicDishCopyFlowStep StepForGroups()
+    {
+        return _groups.Count == 1 ? PublicDishCopyFlowStep.Preview : PublicDishCopyFlowStep.Picker;
+    }
+
+    private void ShowDetails(DishVariantGroupDto group)
+    {
+        _selectedGroup = group;
+        _errorMessage = null;
+        _step = PublicDishCopyFlowStep.Preview;
+    }
+
+    private async Task CopyFromPickerAsync(DishVariantGroupDto group)
+    {
+        // The copy runs from the preview, so progress and errors have a place to show.
+        _selectedGroup = group;
+        _errorMessage = null;
+        _step = PublicDishCopyFlowStep.Preview;
+        await CopyAsync(group, null);
+    }
+
+    private async Task CopyFromPreviewAsync(DishVariantGroupDto group)
+    {
+        await CopyAsync(group, null);
+    }
+
+    private async Task CopyAsync(DishVariantGroupDto group, string? description)
+    {
+        if (_isCopying)
+            return;
+
+        _isCopying = true;
+        _errorMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var result = await PublicDishApiClient.CopyAsync(new CopyPublicDishRequest(_familyId, group.ContentHash, description));
+            switch (result.Outcome)
+            {
+                case PublicDishApiOutcome.Success when result.Value is not null:
+                    _step = PublicDishCopyFlowStep.None;
+                    _selectedGroup = null;
+                    await OnCopied.InvokeAsync(result.Value);
+                    break;
+
+                case PublicDishApiOutcome.AlreadyExists:
+                    // The housemate must pick another description. A second conflict keeps the prompt open with an error.
+                    if (_step == PublicDishCopyFlowStep.Prompt)
+                        _errorMessage = Localizer["PublicDishes_DuplicateConflict"].Value;
+                    else
+                        _promptDescription = description ?? group.Content.Description;
+
+                    _step = PublicDishCopyFlowStep.Prompt;
+                    break;
+
+                case PublicDishApiOutcome.NotFound:
+                    await HandleVersionUnavailableAsync();
+                    break;
+
+                default:
+                    _errorMessage = Localizer["PublicDishes_CopyFailed"].Value;
+                    break;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = Localizer["PublicDishes_CopyFailed"].Value;
+        }
+        finally
+        {
+            _isCopying = false;
+        }
+    }
+
+    // The chosen version was changed or hidden, so the message is shown and the versions are loaded again.
+    private async Task HandleVersionUnavailableAsync()
+    {
+        var isLoaded = await LoadVariantsAsync();
+
+        // A load failure sets its own message, a reload with versions needs the unavailable message.
+        if (isLoaded)
+        {
+            _noticeMessage = Localizer["PublicDishes_VersionUnavailable"].Value;
+            _stepAfterNotice = StepForGroups();
+            _selectedGroup = _groups.Count == 1 ? _groups[0] : null;
+        }
+        else
+        {
+            _stepAfterNotice = PublicDishCopyFlowStep.None;
+        }
+
+        _step = PublicDishCopyFlowStep.Notice;
+    }
+
+    private async Task ConfirmPromptAsync()
+    {
+        var description = _promptDescription.Trim();
+        if (_selectedGroup is null || !CanConfirmPrompt || description.Length > 100)
+            return;
+
+        await CopyAsync(_selectedGroup, description);
+    }
+
+    private async Task OnPromptKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+            await ConfirmPromptAsync();
+        else if (args.Key == "Escape")
+            CancelPrompt();
+    }
+
+    private void CancelPrompt()
+    {
+        if (_isCopying)
+            return;
+
+        // Back to the version that was being copied.
+        _errorMessage = null;
+        _step = PublicDishCopyFlowStep.Preview;
+    }
+
+    private void CancelPreview()
+    {
+        if (_isCopying)
+            return;
+
+        _errorMessage = null;
+
+        // With several versions the housemate returns to the picker, otherwise the flow ends.
+        _selectedGroup = null;
+        _step = _groups.Count > 1 ? PublicDishCopyFlowStep.Picker : PublicDishCopyFlowStep.None;
+    }
+
+    private void DismissNotice()
+    {
+        _step = _stepAfterNotice;
+        _stepAfterNotice = PublicDishCopyFlowStep.None;
+    }
+
+    private void Close()
+    {
+        _errorMessage = null;
+        _selectedGroup = null;
+        _step = PublicDishCopyFlowStep.None;
+    }
+}

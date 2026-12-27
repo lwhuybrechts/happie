@@ -63,6 +63,49 @@ fileMatchPattern: "**/Handlers/**,**/Functions/**,**/Domain/**,**/*.razor,**/Con
 - Deleting a saved dish that is linked to day plans → soft delete (`IsDeleted = true`)
 - Soft-deleted saved dishes do NOT appear in the selection modal but remain visible on historical day plans
 
+## Public Dishes
+
+### Publishing and families
+
+- A saved dish has `IsPublic` (default false). Only an active dish can be published; publishing a deleted dish is rejected with HTTP 422 `VALIDATION_ERROR`. Unpublishing a deleted dish is allowed
+- A `Dish_Family` is a set of saved dishes that share a `DishFamilyId`. All members are equal variants, there is no special original. `CopiedFromDishId` is provenance only and MUST NOT drive visibility or comparison
+- Publishing a dish without a family assigns it a new `DishFamilyId` and `DishFamilyJoinedAt`. A plain create never produces a family
+- The first copy or duplicate of a dish without a family assigns one new `DishFamilyId` to both the source and the new dish. Later copies and duplicates reuse the family of the source
+- The family link is never cleared: unpublishing, soft delete, and undelete keep it. A household MAY hold several dishes in the same family, so no code, index, or API may assume one dish per family per household
+- `DishFamilyJoinedAt` gives the stable "Version A/B" order. It is set when a dish joins a family
+- A **visible variant** has `IsPublic` true and `IsDeleted` false. Every other family member is a **hidden variant**. A hidden variant keeps its link and returns as a visible variant when it is published or undeleted again. Visibility applies equally to the public list, the variant picker, the preview, and the compare modal
+- Changes never propagate between variants. Copy, duplicate, take over, and replace leave every other variant unchanged
+
+### Copy, duplicate, and replace
+
+- **Copy** creates a dish in the receiving household from a visible variant of another household. The new dish gets the description and recipe content (summary, duration, servings, ingredients, instructions) of the source, new IDs for ingredients and instructions, no ingredient checks, `IsPublic = true`, the family of the source, and `CopiedFromDishId` set. Existing day plan dish records that match the description are linked, as for a new saved dish
+- **Duplicate** creates a dish in the same household from an active dish. Defaults: `IsPublic = false`, the family of the source (assigned to both when missing), `CopiedFromDishId` set, new IDs, no checks. The description is prompted and prefilled with the source description
+- **Replace** sets the content of an own dish to the content of a variant group of another household as a normal edit. **Take over** applies one difference through the existing edit endpoints. Neither changes `IsPublic` or the compared variant
+- A variant group is addressed by `familyId` and `contentHash`, never by the dish ID or household ID of another household
+- A copy, duplicate, or replace that would give a dish the description of another dish of the household (active or deleted, case-insensitive after trimming) fails with HTTP 409 `DISH_ALREADY_EXISTS` and writes nothing. The client then asks for a different description. Duplicate also fails with 422 `VALIDATION_ERROR` when the trimmed description is empty or longer than 100 characters
+- A source that is not a visible variant of another household, or a group whose content hash no longer matches, returns 404 `NOT_FOUND`
+- Publish, duplicate, and compare live on the `DishDetailsPage`, not on the `SavedDishesPage` rows (which keep only Edit, Statistics, and Delete). Publishing is a "Share with other households" switch (`role="switch"`) without a help line. Toggling the switch saves directly in both directions, with no confirmation; a failure shows an error line. Rename, Duplicate, and Compare sit in a `⋯` `OverflowMenu` in the title panel (there is no separate action row); the menu items keep their icons, and Compare (arrow-left-right icon) appears only when the dish has differing variants. The `⋯` button looks the same in every case. A successful duplicate navigates to the details page of the new dish. Only one dialog is open at a time
+- The compare menu item shows only when `HasDifferingVariants` is true: the dish has a family and a visible variant of another household has a different content hash. Variants of the same household are never compared with each other
+
+### Index tables
+
+- `PublicDishFamilies` and `PublicDishVariants` are **derived data**. The household tables stay the source of truth, and the `SavedDishes` table is never queried across households
+- A variant row exists exactly for each dish that has a family, is public, and is not deleted. A family row exists exactly while its family has at least one variant row. The household count is derived from the distinct households in the variants partition, never from a counter
+- Handlers write the source data first and then call `IPublicDishIndexUpdater.RefreshVariantAsync(householdId, savedDishId, cancellationToken)` after every change to `IsPublic`, `IsDeleted`, the description, or the recipe content (summary, ingredients, instructions). Ingredient checks do not refresh the index. The refresh is idempotent and a no-op for a dish without a family
+- The content hash is a SHA-256 over the description and recipe content, ordered. It excludes IDs and ingredient checks. Grouping and the `HasDifferingVariants` check compare hashes and never load recipe content of other variants
+- When a refresh fails, the exception propagates and the source data stays intact. A retry or any later change to the family repairs the index
+
+### Privacy and access
+
+- Responses to other households MUST NOT contain household names, `HouseholdId`, the `SavedDishId` of another household's variant, the `DishFamilyId` of a hidden variant, or ingredient checks. Only the content, the household count, and the last-changed date are exposed
+- Public dish endpoints and the `PublicDishesPage` are closed to guest sessions: no `AllowGuests` policy and no `[AllowGuests]` attribute. A guest request returns 403 `FORBIDDEN`
+- The public list contains only families in which the household has no active dish
+
+### Offline
+
+- Public dish data is never cached in IndexedDB. Only the saved dishes list (with `isPublic` and `hasDifferingVariants`) stays in the cache
+- Offline, the `PublicDishesPanel` is hidden and the share switch, duplicate, compare, preview, copy, take over, and replace are disabled with the existing "requires internet" message
+
 ## Comments
 
 - Exactly one comment slot per housemate per day (upsert semantics on PUT)

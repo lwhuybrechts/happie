@@ -13,6 +13,11 @@ unless -SkipDiff is set. A state counts as different when more than -ThresholdPe
 The comparison runs in ScreenshotDiff.cs (System.Drawing with LockBits, compiled with Add-Type) and writes a diff image per
 different state to {feature}-screenshots/diff/{baseline}-vs-{label}/.
 
+A state with an open dialog has a sidecar {state-id}-{viewport}.json next to its PNG with the dialog box in device pixels. When a
+full image differs, both sets have a sidecar and the boxes are equal, only that rectangle is compared. If no pixel inside it differs,
+the status is background-only: treated as unchanged by the toggle, shown with a "background differs" label, counted separately.
+Without sidecars (older sets) or with different boxes the full-image result stands.
+
 The result is embedded in the page (data attributes per state). The page has two toggles that work with plain JavaScript, with no server:
   Only show changed states  on by default; hides identical and below-threshold states and shows how many are hidden.
   Show diff column          shows or hides the diff image next to each later set.
@@ -112,6 +117,17 @@ function Get-Comparisons($entries)
         if (Test-Path $diffFolder) { Remove-Item $diffFolder -Recurse -Force }
     }
 
+    # Reads the dialog box sidecar of a picture as 'x,y,width,height', or returns $null when there is no usable sidecar (older sets).
+    function Read-DialogBox([string]$path)
+    {
+        if (-not (Test-Path $path)) { return $null }
+
+        try { $box = Get-Content $path -Raw | ConvertFrom-Json } catch { return $null }
+        if ($null -eq $box -or $null -eq $box.Width -or $null -eq $box.Height -or $box.Width -le 0 -or $box.Height -le 0) { return $null }
+
+        return "$($box.X),$($box.Y),$($box.Width),$($box.Height)"
+    }
+
     foreach ($entry in $entries)
     {
         $perLabel = @()
@@ -137,7 +153,21 @@ function Get-Comparisons($entries)
                     $result = [ScreenshotDiff]::Compare($baselineFile, $otherFile, $Tolerance, $diffFile)
                     $percent = 100.0 * $result[0] / $result[1]
 
-                    if ($percent -gt $ThresholdPercent) { $status = 'changed'; $diffRelative = "diff/$baseline-vs-$label/$file" }
+                    if ($percent -gt $ThresholdPercent)
+                    {
+                        $status = 'changed'
+                        $diffRelative = "diff/$baseline-vs-$label/$file"
+
+                        # Only the background differs when both sets have the same dialog box and no pixel inside it differs.
+                        $baselineBox = Read-DialogBox ([System.IO.Path]::ChangeExtension($baselineFile, '.json'))
+                        $otherBox = Read-DialogBox ([System.IO.Path]::ChangeExtension($otherFile, '.json'))
+                        if ($baselineBox -and $otherBox -and $baselineBox -eq $otherBox)
+                        {
+                            $box = $baselineBox -split ','
+                            $region = [ScreenshotDiff]::CompareRegion($baselineFile, $otherFile, $Tolerance, [int]$box[0], [int]$box[1], [int]$box[2], [int]$box[3])
+                            if ($region[1] -gt 0 -and $region[0] -eq 0) { $status = 'background-only' }
+                        }
+                    }
                     elseif ($result[0] -eq 0) { $status = 'identical' }
                     else { $status = 'below'; Remove-Item $diffFile -ErrorAction SilentlyContinue }
                 }
@@ -146,12 +176,14 @@ function Get-Comparisons($entries)
             }
         }
 
-        # The state status: new or removed when it exists in only one set, changed when pixels differ, otherwise unchanged.
+        # The state status: new or removed when it exists in only one set, changed when pixels differ, background-only when only the
+        # area around an identical dialog differs, otherwise unchanged.
         $statuses = @($perLabel | ForEach-Object { $_.Status })
         $stateStatus = 'unchanged'
         if ($statuses -contains 'changed') { $stateStatus = 'changed' }
         elseif ($statuses -contains 'new') { $stateStatus = 'new' }
         elseif ($statuses -contains 'removed') { $stateStatus = 'removed' }
+        elseif ($statuses -contains 'background-only') { $stateStatus = 'background-only' }
 
         [pscustomobject]@{ Entry = $entry; Results = $perLabel; Status = $stateStatus }
     }
@@ -163,7 +195,7 @@ if ($compare)
     $comparisons = @(Get-Comparisons $entries)
 }
 
-$css = 'body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin-top:32px;border-bottom:2px solid #999}h3{margin:16px 0 4px}p{margin:0 0 6px;color:#555;font-size:13px}.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.col{flex:1;min-width:0}.col b{display:block;font-size:12px}.col img{max-width:100%;border:1px solid #ccc;display:block}.phone{flex-wrap:wrap}.phone .col{flex:0 0 auto;max-width:32%}.ph{padding:30px;background:#eee;border:1px dashed #999;color:#777;font-size:13px}.tag{display:inline-block;padding:1px 6px;border-radius:3px;color:#fff;font-size:12px;margin-left:6px}.tag.new{background:#2e7d32}.tag.removed{background:#c62828}.tag.changed{background:#e65100}nav a{margin-right:8px}.toolbar{position:sticky;top:0;background:#fff;border:1px solid #ccc;padding:8px 12px;margin:8px 0;display:flex;gap:24px;align-items:center;z-index:5}.toolbar label{font-size:14px}.toolbar label.off{color:#999}[hidden]{display:none!important}.hide-diff .diffcol{display:none}'
+$css = 'body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin-top:32px;border-bottom:2px solid #999}h3{margin:16px 0 4px}p{margin:0 0 6px;color:#555;font-size:13px}.row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.col{flex:1;min-width:0}.col b{display:block;font-size:12px}.col img{max-width:100%;border:1px solid #ccc;display:block}.phone{flex-wrap:wrap}.phone .col{flex:0 0 auto;max-width:32%}.ph{padding:30px;background:#eee;border:1px dashed #999;color:#777;font-size:13px}.tag{display:inline-block;padding:1px 6px;border-radius:3px;color:#fff;font-size:12px;margin-left:6px}.tag.new{background:#2e7d32}.tag.removed{background:#c62828}.tag.changed{background:#e65100}.tag.background-only{background:#757575;font-size:11px}nav a{margin-right:8px}.toolbar{position:sticky;top:0;background:#fff;border:1px solid #ccc;padding:8px 12px;margin:8px 0;display:flex;gap:24px;align-items:center;z-index:5}.toolbar label{font-size:14px}.toolbar label.off{color:#999}[hidden]{display:none!important}.hide-diff .diffcol{display:none}'
 
 $script = @'
 (function () {
@@ -176,7 +208,7 @@ $script = @'
         var hidden = 0;
 
         Array.prototype.forEach.call(document.querySelectorAll('.state'), function (state) {
-            var hide = hideUnchanged && state.getAttribute('data-status') === 'unchanged';
+            var hide = hideUnchanged && ['unchanged', 'background-only'].indexOf(state.getAttribute('data-status')) >= 0;
             state.hidden = hide;
             if (hide) hidden++;
         });
@@ -260,7 +292,9 @@ foreach ($page in $pages)
         # Per-state diff info for the page script and for reading: the status and the changed share per label and viewport.
         $info = ($results | ForEach-Object { "$($_.Label)/$($_.Device)=$($_.Status):$([math]::Round($_.Percent, 3))" }) -join ' '
         $statusAttribute = if ($compare) { $stateStatus } else { 'all' }
-        $tag = if ($stateStatus -in 'changed', 'new', 'removed') { "<span class=`"tag $stateStatus`">$stateStatus</span>" } else { '' }
+        $tag = if ($stateStatus -in 'changed', 'new', 'removed') { "<span class=`"tag $stateStatus`">$stateStatus</span>" }
+               elseif ($stateStatus -eq 'background-only') { "<span class=`"tag background-only`">background differs</span>" }
+               else { '' }
 
         [void]$html.AppendLine("<div class=`"state`" data-id=`"$($entry.id)`" data-status=`"$statusAttribute`" data-diff=`"$(Format-Html $info)`"><h3>$($entry.id)$tag</h3><p>$(Format-Html $entry.description)</p>")
 
@@ -308,8 +342,9 @@ if ($compare)
     $changedCount = @($comparisons | Where-Object { $_.Status -eq 'changed' }).Count
     $newCount = @($comparisons | Where-Object { $_.Status -eq 'new' }).Count
     $removedCount = @($comparisons | Where-Object { $_.Status -eq 'removed' }).Count
+    $backgroundOnlyCount = @($comparisons | Where-Object { $_.Status -eq 'background-only' }).Count
     $unchangedCount = @($comparisons | Where-Object { $_.Status -eq 'unchanged' }).Count
-    Write-Host "Of $($comparisons.Count) states: $changedCount changed, $newCount new, $removedCount removed, $unchangedCount unchanged (hidden by default)."
+    Write-Host "Of $($comparisons.Count) states: $changedCount changed, $newCount new, $removedCount removed, $backgroundOnlyCount background-only, $unchangedCount unchanged (unchanged and background-only are hidden by default)."
 }
 
 Write-Output $outputPath

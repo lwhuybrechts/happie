@@ -1,0 +1,396 @@
+@using System.Globalization
+@using Happie.Shared.Contracts
+@using Happie.Shared.Domain
+@using Happie.Web.Domain
+@inject IStringLocalizer<AppStrings> Localizer
+@inject IJSRuntime JS
+@inject IConnectivityService ConnectivityService
+@implements IDisposable
+
+@* The parent renders this component only while the picker is open. Cards are compared with the first card, which is preselected. *@
+<ModalShell IsOpen="true"
+            Title="@(Mode == DishVariantPickerMode.Compare ? Localizer["DishVariantPicker_CompareTitle"] : Localizer["DishVariantPicker_Title"])"
+            ShowFooterDivider="true"
+            OnClose="OnClose">
+    <ChildContent>
+        <div class="dish-variant-picker">
+            @if (Mode == DishVariantPickerMode.Copy && HasOwnVersion)
+            {
+                <p class="dish-variant-picker__hint" role="status">@Localizer["DishVariantPicker_AlreadyHaveVersion"]</p>
+            }
+
+            @if (Groups.Count > 1)
+            {
+                <div class="dish-variant-picker__nav">
+                    <button class="dish-variant-picker__nav-btn"
+                            @onclick="SelectPreviousAsync"
+                            disabled="@(_selectedIndex == 0)"
+                            aria-label="@Localizer["DishVariantPicker_Previous"]">
+                        <span aria-hidden="true">‹</span>
+                    </button>
+                    <span class="dish-variant-picker__position" aria-live="polite">
+                        @string.Format(Localizer["DishVariantPicker_Position"].Value, _selectedIndex + 1, Groups.Count)
+                    </span>
+                    <button class="dish-variant-picker__nav-btn"
+                            @onclick="SelectNextAsync"
+                            disabled="@(_selectedIndex >= Groups.Count - 1)"
+                            aria-label="@Localizer["DishVariantPicker_Next"]">
+                        <span aria-hidden="true">›</span>
+                    </button>
+                </div>
+            }
+
+            <div class="dish-variant-picker__cards"
+                 role="radiogroup"
+                 @ontouchstart="OnTouchStart"
+                 @ontouchend="OnTouchEnd">
+                @for (var index = 0; index < Groups.Count; index++)
+                {
+                    var cardIndex = index;
+                    var group = Groups[cardIndex];
+                    var isSelected = cardIndex == _selectedIndex;
+                    var isBaseline = cardIndex == 0;
+                    <div class="dish-variant-picker__card @(isSelected ? "dish-variant-picker__card--selected" : "")"
+                         id="@CardId(cardIndex)"
+                         role="radio"
+                         aria-checked="@(isSelected ? "true" : "false")"
+                         tabindex="0"
+                         @onclick="() => Select(cardIndex)"
+                         @onkeydown="args => OnCardKeyDown(args, cardIndex)">
+                        <div class="dish-variant-picker__card-header">
+                            <span class="dish-variant-picker__version">@string.Format(Localizer["DishVariantPicker_Version"].Value, VersionLetter(group))</span>
+                            @if (group.IsMostUsed)
+                            {
+                                <span class="dish-variant-picker__badge">@Localizer["DishVariantPicker_MostUsed"]</span>
+                            }
+                        </div>
+                        <p class="dish-variant-picker__meta">
+                            @HouseholdCountText(group.HouseholdCount)
+                            <span aria-hidden="true"> · </span>
+                            @string.Format(Localizer["DishVariantPicker_LastChanged"].Value, FormatDate(group.LastChangedAt))
+                        </p>
+                        @if (!isBaseline && _summaries.TryGetValue(cardIndex, out var summary) && summary.Length > 0)
+                        {
+                            <p class="dish-variant-picker__summary">@summary</p>
+                        }
+
+                        <div class="dish-variant-picker__content">
+                            <p class="dish-variant-picker__description">
+                                @RenderTokens(Tokens(Groups[0].Content.Description, group.Content.Description, isBaseline))
+                            </p>
+                            @if (!string.IsNullOrWhiteSpace(group.Content.Summary))
+                            {
+                                <p class="dish-variant-picker__text">
+                                    @RenderTokens(Tokens(Groups[0].Content.Summary, group.Content.Summary, isBaseline))
+                                </p>
+                            }
+                            @if (group.Content.Ingredients.Count > 0)
+                            {
+                                <ul class="dish-variant-picker__list">
+                                    @foreach (var ingredient in group.Content.Ingredients)
+                                    {
+                                        <li>@RenderTokens(Tokens(BaselineIngredientLine(ingredient), IngredientLine(ingredient), isBaseline))</li>
+                                    }
+                                </ul>
+                            }
+                            @if (group.Content.Instructions.Count > 0)
+                            {
+                                <ol class="dish-variant-picker__list">
+                                    @for (var step = 0; step < group.Content.Instructions.Count; step++)
+                                    {
+                                        var instruction = group.Content.Instructions[step];
+                                        <li>@RenderTokens(Tokens(BaselineInstruction(instruction, step), instruction, isBaseline))</li>
+                                    }
+                                </ol>
+                            }
+                        </div>
+
+                        @* The preview offers copying, so it is only reachable in copy mode. *@
+                        @if (Mode == DishVariantPickerMode.Copy)
+                        {
+                            <div class="dish-variant-picker__card-actions">
+                                <button class="dish-variant-picker__details-btn"
+                                        @onclick="() => ShowDetailsAsync(group)"
+                                        @onclick:stopPropagation="true"
+                                        disabled="@(!ConnectivityService.IsOnline)"
+                                        title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)">
+                                    @Localizer["DishVariantPicker_Details"]
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (!ConnectivityService.IsOnline)
+            {
+                <p class="dish-variant-picker__offline-note" role="status">@Localizer["Error_RequiresInternet"]</p>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn--cancel" @onclick="OnClose">@Localizer["DishVariantPicker_Cancel"]</button>
+            <button class="modal-btn modal-btn--primary"
+                    @onclick="ConfirmAsync"
+                    disabled="@(!ConnectivityService.IsOnline || Groups.Count == 0)"
+                    title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)">
+                @(Mode == DishVariantPickerMode.Compare ? Localizer["DishVariantPicker_CompareVersion"] : Localizer["DishVariantPicker_CopyVersion"])
+            </button>
+        </div>
+    </Footer>
+</ModalShell>
+
+@code {
+    // The minimum horizontal distance in pixels that counts as a swipe.
+    private const double SwipeThreshold = 50;
+
+    private readonly string _idPrefix = $"dish-variant-card-{Guid.NewGuid():N}-";
+    private readonly Dictionary<int, string> _summaries = [];
+    private IReadOnlyList<DishVariantGroupDto>? _summarizedGroups;
+    private int _selectedIndex;
+    private double _touchStartX;
+    private double _touchStartY;
+
+    /// <summary>The variant groups to choose from, already ordered by the API. The first group is preselected.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DishVariantGroupDto> Groups { get; set; } = [];
+
+    /// <summary>Whether the picker is used to copy a version or to compare with the own version.</summary>
+    [Parameter]
+    public DishVariantPickerMode Mode { get; set; } = DishVariantPickerMode.Copy;
+
+    /// <summary>Whether the household already has a dish in this family. Shows a hint in copy mode.</summary>
+    [Parameter]
+    public bool HasOwnVersion { get; set; }
+
+    /// <summary>Callback invoked with the selected group when the housemate confirms.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<DishVariantGroupDto> OnConfirm { get; set; }
+
+    /// <summary>Callback invoked with a group when the housemate opens its details.</summary>
+    [Parameter]
+    public EventCallback<DishVariantGroupDto> OnDetails { get; set; }
+
+    /// <summary>Callback invoked when the housemate closes the picker without confirming.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnClose { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_summarizedGroups, Groups))
+            return;
+
+        // The groups changed, so the selection returns to the first card and the summaries are computed again.
+        _summarizedGroups = Groups;
+        _selectedIndex = 0;
+        _summaries.Clear();
+        for (var index = 1; index < Groups.Count; index++)
+            _summaries[index] = BuildSummary(Groups[0].Content, Groups[index].Content);
+    }
+
+    public void Dispose()
+    {
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private string CardId(int index) => $"{_idPrefix}{index}";
+
+    private static char VersionLetter(DishVariantGroupDto group) => (char)('A' + group.VersionIndex % 26);
+
+    private string HouseholdCountText(int householdCount)
+    {
+        return householdCount == 1
+            ? Localizer["PublicDishes_UsedByOne"]
+            : string.Format(Localizer["PublicDishes_UsedByMany"].Value, householdCount);
+    }
+
+    private static string FormatDate(DateTimeOffset date) => date.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+
+    // Describes in a few words what differs between a card and the preselected card.
+    private string BuildSummary(DishContentDto baseline, DishContentDto other)
+    {
+        var changes = DishContentDiffer.Diff(baseline, other);
+        var ingredientCount = changes.Count(x => x.Kind is DishChangeKind.IngredientAdded or DishChangeKind.IngredientRemoved or DishChangeKind.IngredientChanged);
+        var instructionCount = changes.Count(x => x.Kind is DishChangeKind.InstructionAdded or DishChangeKind.InstructionRemoved or DishChangeKind.InstructionChanged);
+        var parts = new List<string>();
+
+        if (ingredientCount == 1)
+            parts.Add(Localizer["DishVariantPicker_IngredientsDifferOne"]);
+        else if (ingredientCount > 1)
+            parts.Add(string.Format(Localizer["DishVariantPicker_IngredientsDiffer"].Value, ingredientCount));
+
+        if (instructionCount == 1)
+            parts.Add(Localizer["DishVariantPicker_InstructionsDifferOne"]);
+        else if (instructionCount > 1)
+            parts.Add(string.Format(Localizer["DishVariantPicker_InstructionsDiffer"].Value, instructionCount));
+
+        // Description, summary, duration, servings and ordering changes are shown as one general line.
+        if (parts.Count == 0 && changes.Count > 0)
+            parts.Add(Localizer["DishVariantPicker_OtherDiffer"]);
+
+        return string.Join(", ", parts);
+    }
+
+    // Returns the tokens of the text with the words that are not in the baseline marked as added.
+    private static IReadOnlyList<WordDiffToken> Tokens(string? baseline, string? text, bool isBaseline)
+    {
+        return WordDiffer.Diff(isBaseline ? text : baseline, text).Second;
+    }
+
+    private string IngredientLine(DishContentIngredientDto ingredient)
+    {
+        var amount = ingredient.Amount.ToString("0.##", CultureInfo.CurrentCulture);
+        var unit = UnitLabel(ingredient);
+        return $"{amount}{unit} {ingredient.Name}".Trim();
+    }
+
+    private string UnitLabel(DishContentIngredientDto ingredient)
+    {
+        if (ingredient.Unit == UnitOfMeasurement.None)
+            return string.Empty;
+
+        var key = ingredient.Amount > 1.0 ? $"DishDetails_Unit{ingredient.Unit}_Plural" : $"DishDetails_Unit{ingredient.Unit}";
+        var localized = Localizer[key];
+
+        // Falls back to the singular label when no plural label exists.
+        if (localized.ResourceNotFound)
+            localized = Localizer[$"DishDetails_Unit{ingredient.Unit}"];
+
+        return " " + localized.Value;
+    }
+
+    // The preselected card's ingredient with the same name, so a changed amount or unit is highlighted.
+    private string? BaselineIngredientLine(DishContentIngredientDto ingredient)
+    {
+        var match = Groups[0].Content.Ingredients.FirstOrDefault(x =>
+            string.Equals(x.Name.Trim(), ingredient.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+        return match is null ? null : IngredientLine(match);
+    }
+
+    // The same step of the preselected card, or the step at the same position when the text does not occur there.
+    private string? BaselineInstruction(string instruction, int position)
+    {
+        var instructions = Groups[0].Content.Instructions;
+        if (instructions.Any(x => x.Trim() == instruction.Trim()))
+            return instruction;
+
+        return position < instructions.Count ? instructions[position] : null;
+    }
+
+    private static RenderFragment RenderTokens(IReadOnlyList<WordDiffToken> tokens) => builder =>
+    {
+        for (var index = 0; index < tokens.Count; index++)
+        {
+            if (index > 0)
+                builder.AddContent(0, " ");
+
+            if (tokens[index].Kind == WordDiffKind.Added)
+            {
+                builder.OpenElement(1, "mark");
+                builder.AddAttribute(2, "class", "dish-variant-picker__mark");
+                builder.AddContent(3, tokens[index].Text);
+                builder.CloseElement();
+            }
+            else
+                builder.AddContent(4, tokens[index].Text);
+        }
+    };
+
+    private void Select(int index)
+    {
+        _selectedIndex = index;
+    }
+
+    private void OnCardKeyDown(KeyboardEventArgs args, int index)
+    {
+        if (args.Key is "Enter" or " ")
+            Select(index);
+    }
+
+    private async Task SelectPreviousAsync()
+    {
+        await MoveSelectionAsync(-1);
+    }
+
+    private async Task SelectNextAsync()
+    {
+        await MoveSelectionAsync(1);
+    }
+
+    private async Task MoveSelectionAsync(int step)
+    {
+        var target = _selectedIndex + step;
+        if (target < 0 || target >= Groups.Count)
+            return;
+
+        _selectedIndex = target;
+        await ScrollToSelectedAsync();
+    }
+
+    private async Task ScrollToSelectedAsync()
+    {
+        // Wait for the render so the selected card is in place before scrolling to it.
+        await Task.Yield();
+
+        try
+        {
+            await JS.InvokeVoidAsync("happie.scrollIntoView", CardId(_selectedIndex));
+        }
+        catch (JSException)
+        {
+            // Scrolling is best-effort.
+        }
+    }
+
+    private void OnTouchStart(TouchEventArgs args)
+    {
+        if (args.ChangedTouches.Length == 0)
+            return;
+
+        _touchStartX = args.ChangedTouches[0].ClientX;
+        _touchStartY = args.ChangedTouches[0].ClientY;
+    }
+
+    private async Task OnTouchEnd(TouchEventArgs args)
+    {
+        if (args.ChangedTouches.Length == 0)
+            return;
+
+        var deltaX = args.ChangedTouches[0].ClientX - _touchStartX;
+        var deltaY = args.ChangedTouches[0].ClientY - _touchStartY;
+
+        // Only a mostly horizontal movement counts, so vertical scrolling does not change the selection.
+        if (Math.Abs(deltaX) < SwipeThreshold || Math.Abs(deltaX) <= Math.Abs(deltaY))
+            return;
+
+        // A swipe to the left shows the next card.
+        await MoveSelectionAsync(deltaX < 0 ? 1 : -1);
+    }
+
+    private async Task ShowDetailsAsync(DishVariantGroupDto group)
+    {
+        if (!ConnectivityService.IsOnline)
+            return;
+
+        await OnDetails.InvokeAsync(group);
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (!ConnectivityService.IsOnline || _selectedIndex >= Groups.Count)
+            return;
+
+        await OnConfirm.InvokeAsync(Groups[_selectedIndex]);
+    }
+}

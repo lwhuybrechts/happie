@@ -1,0 +1,33 @@
+.public-dish-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--color-primary);
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    color: var(--color-text);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.public-dish-entry:hover {
+    background-color: var(--color-primary-alpha-06);
+    border-color: var(--color-primary-strong);
+}
+
+.public-dish-entry__description {
+    max-width: 100%;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.public-dish-entry__count {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}

@@ -571,10 +571,7 @@
     <value>Failed to load dishes. Please try again.</value>
   </data>
   <data name="SavedDishes_ExplanationCurrent" xml:space="preserve">
-    <value>Save dishes to quickly reuse them on the day plan, view their statistics, and add recipes.</value>
-  </data>
-  <data name="SavedDishes_ExplanationFuture" xml:space="preserve">
-    <value>Coming soon: dish edit history and sharing dishes with other households.</value>
+    <value>Save dishes to quickly reuse them on the day plan, view their statistics, and add recipes. You can also share dishes with other households and copy dishes they share.</value>
   </data>
   <data name="SavedDishes_SuggestionsTitle" xml:space="preserve">
     <value>Suggestions</value>
@@ -1198,5 +1195,357 @@ This may differ from the total times cooked, since you can be chef on days you'r
   <data name="Settings_Version" xml:space="preserve">
     <value>Version</value>
     <comment>Label of the app version in the settings dialog.</comment>
+  </data>
+  <data name="PublicDishes_PanelTitle" xml:space="preserve">
+    <value>Public dishes</value>
+    <comment>Title of the public dishes panel on the saved dishes page.</comment>
+  </data>
+  <data name="PublicDishes_UsedByOne" xml:space="preserve">
+    <value>Used by 1 household</value>
+    <comment>Singular household count of a public dish.</comment>
+  </data>
+  <data name="PublicDishes_UsedByMany" xml:space="preserve">
+    <value>Used by {0} households</value>
+    <comment>Plural household count of a public dish. {0} is the number of households.</comment>
+  </data>
+  <data name="PublicDishes_ShowAll" xml:space="preserve">
+    <value>Show all</value>
+    <comment>Link from the panel to the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_PageTitle" xml:space="preserve">
+    <value>Public dishes</value>
+    <comment>Heading of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_BackToSavedDishes" xml:space="preserve">
+    <value>Back to saved dishes</value>
+    <comment>Back link on the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_SearchPlaceholder" xml:space="preserve">
+    <value>Search public dishes</value>
+    <comment>Placeholder and accessible label of the search box.</comment>
+  </data>
+  <data name="PublicDishes_LoadMore" xml:space="preserve">
+    <value>Load more</value>
+    <comment>Button that loads the next page of public dishes.</comment>
+  </data>
+  <data name="PublicDishes_Empty" xml:space="preserve">
+    <value>No other household shares dishes that you do not have yet.</value>
+    <comment>Empty state of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_ShareNote" xml:space="preserve">
+    <value>This page shows dishes that other households share and that you don't have yet. You can share your own dishes with other households with the switch at the top of the dish's page.</value>
+    <comment>Explanation at the bottom of the public dishes page.</comment>
+  </data>
+  <data name="PublicDishes_NoResults" xml:space="preserve">
+    <value>No public dishes found.</value>
+    <comment>Shown when a search has no results.</comment>
+  </data>
+  <data name="PublicDishes_LoadError" xml:space="preserve">
+    <value>Failed to load public dishes. Please try again.</value>
+    <comment>Error when the public dishes cannot be loaded.</comment>
+  </data>
+  <data name="PublicDishes_CopyFailed" xml:space="preserve">
+    <value>Copying the dish failed. Please try again.</value>
+    <comment>Error when copying a public dish fails.</comment>
+  </data>
+  <data name="PublicDishes_VersionUnavailable" xml:space="preserve">
+    <value>This version is no longer available. The versions have been reloaded.</value>
+    <comment>Shown when the owner changed or hid the chosen version.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionConflictPrompt" xml:space="preserve">
+    <value>You already have a dish with this name. Enter a different name for the copy.</value>
+    <comment>Prompt shown when the description of a copy already exists in the household.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionPlaceholder" xml:space="preserve">
+    <value>New dish name</value>
+    <comment>Placeholder of the input for a different description.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionConfirm" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Confirm button of the different description prompt.</comment>
+  </data>
+  <data name="PublicDishes_DescriptionCancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button of the different description prompt.</comment>
+  </data>
+  <data name="PublicDishes_PublishToggleLabel" xml:space="preserve">
+    <value>Share with other households</value>
+    <comment>Visible label of the sharing switch on the dish details page.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateButton" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>Visible label of the duplicate button and the confirm button of the duplicate prompt.</comment>
+  </data>
+  <data name="PublicDishes_PublishFailed" xml:space="preserve">
+    <value>Changing the sharing setting failed. Please try again.</value>
+    <comment>Error when publishing or unpublishing fails.</comment>
+  </data>
+  <data name="PublicDishes_Duplicate" xml:space="preserve">
+    <value>Duplicate {0}</value>
+    <comment>Accessible label of the duplicate action. {0} is the dish name.</comment>
+  </data>
+  <data name="PublicDishes_DuplicatePrompt" xml:space="preserve">
+    <value>Enter a name for the duplicate.</value>
+    <comment>Prompt for the description of a duplicated dish.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateConflict" xml:space="preserve">
+    <value>You already have a dish with this name. Enter a different name.</value>
+    <comment>Error when the duplicate description already exists.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateFailed" xml:space="preserve">
+    <value>Duplicating the dish failed. Please try again.</value>
+    <comment>Error when duplicating fails.</comment>
+  </data>
+  <data name="PublicDishes_DuplicateInvalid" xml:space="preserve">
+    <value>Enter a name of 1 to 100 characters.</value>
+    <comment>Error when the duplicate description is rejected as invalid.</comment>
+  </data>
+  <data name="PublicDishes_Compare" xml:space="preserve">
+    <value>Compare</value>
+    <comment>Button on a saved dish that has differing versions in other households.</comment>
+  </data>
+  <data name="PublicDishes_CompareLabel" xml:space="preserve">
+    <value>Compare {0} with other households</value>
+    <comment>Accessible label of the compare button. {0} is the dish name.</comment>
+  </data>
+  <data name="DishVariantPicker_Title" xml:space="preserve">
+    <value>Choose a version</value>
+    <comment>Title of the version picker when copying.</comment>
+  </data>
+  <data name="DishVariantPicker_CompareTitle" xml:space="preserve">
+    <value>Compare with other versions</value>
+    <comment>Title of the version picker when comparing.</comment>
+  </data>
+  <data name="DishVariantPicker_MostUsed" xml:space="preserve">
+    <value>Most used</value>
+    <comment>Badge on the most used version.</comment>
+  </data>
+  <data name="DishVariantPicker_Version" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>Version label. {0} is a letter such as A or B.</comment>
+  </data>
+  <data name="DishVariantPicker_LastChanged" xml:space="preserve">
+    <value>Last changed {0}</value>
+    <comment>Last change date of a version. {0} is the formatted date.</comment>
+  </data>
+  <data name="DishVariantPicker_IngredientsDifferOne" xml:space="preserve">
+    <value>1 ingredient differs</value>
+    <comment>Difference summary, singular.</comment>
+  </data>
+  <data name="DishVariantPicker_IngredientsDiffer" xml:space="preserve">
+    <value>{0} ingredients differ</value>
+    <comment>Difference summary, plural. {0} is the number of ingredients.</comment>
+  </data>
+  <data name="DishVariantPicker_InstructionsDifferOne" xml:space="preserve">
+    <value>1 instruction differs</value>
+    <comment>Difference summary, singular.</comment>
+  </data>
+  <data name="DishVariantPicker_InstructionsDiffer" xml:space="preserve">
+    <value>{0} instructions differ</value>
+    <comment>Difference summary, plural. {0} is the number of instructions.</comment>
+  </data>
+  <data name="DishVariantPicker_OtherDiffer" xml:space="preserve">
+    <value>Other details differ</value>
+    <comment>Difference summary when only description, summary, duration or servings differ.</comment>
+  </data>
+  <data name="DishVariantPicker_Identical" xml:space="preserve">
+    <value>Same as our version</value>
+    <comment>Shown on a version that equals the own version.</comment>
+  </data>
+  <data name="DishVariantPicker_Details" xml:space="preserve">
+    <value>Details</value>
+    <comment>Button that opens the full content of a version.</comment>
+  </data>
+  <data name="DishVariantPicker_CopyVersion" xml:space="preserve">
+    <value>Copy this version</value>
+    <comment>Button that copies the selected version.</comment>
+  </data>
+  <data name="DishVariantPicker_CompareVersion" xml:space="preserve">
+    <value>Compare this version</value>
+    <comment>Button that compares the own dish with the selected version.</comment>
+  </data>
+  <data name="DishVariantPicker_Previous" xml:space="preserve">
+    <value>Previous version</value>
+    <comment>Accessible label of the previous button.</comment>
+  </data>
+  <data name="DishVariantPicker_Next" xml:space="preserve">
+    <value>Next version</value>
+    <comment>Accessible label of the next button.</comment>
+  </data>
+  <data name="DishVariantPicker_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button of the version picker.</comment>
+  </data>
+  <data name="DishVariantPicker_AlreadyHaveVersion" xml:space="preserve">
+    <value>You already have a version of this dish.</value>
+    <comment>Hint shown when the household already has a dish in this family.</comment>
+  </data>
+  <data name="DishVariantPicker_Position" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>Position of the shown version. {0} is the current number, {1} the total.</comment>
+  </data>
+  <data name="DishPreview_Title" xml:space="preserve">
+    <value>Preview</value>
+    <comment>Title of the dish preview dialog.</comment>
+  </data>
+  <data name="DishPreview_Summary" xml:space="preserve">
+    <value>Summary</value>
+    <comment>Label of the recipe summary.</comment>
+  </data>
+  <data name="DishPreview_Duration" xml:space="preserve">
+    <value>Cooking time</value>
+    <comment>Label of the cooking duration.</comment>
+  </data>
+  <data name="DishPreview_DurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Cooking duration value. {0} is the number of minutes.</comment>
+  </data>
+  <data name="DishPreview_Servings" xml:space="preserve">
+    <value>Servings</value>
+    <comment>Label of the number of servings.</comment>
+  </data>
+  <data name="DishPreview_Ingredients" xml:space="preserve">
+    <value>Ingredients</value>
+    <comment>Heading of the ingredient list.</comment>
+  </data>
+  <data name="DishPreview_Instructions" xml:space="preserve">
+    <value>Instructions</value>
+    <comment>Heading of the instruction list.</comment>
+  </data>
+  <data name="DishPreview_NoContent" xml:space="preserve">
+    <value>This version has no recipe.</value>
+    <comment>Shown when a version has no recipe content.</comment>
+  </data>
+  <data name="DishPreview_CopyVersion" xml:space="preserve">
+    <value>Copy this version</value>
+    <comment>Button that copies the previewed version.</comment>
+  </data>
+  <data name="DishPreview_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button of the preview dialog.</comment>
+  </data>
+  <data name="DishPreview_AlreadyHaveVersion" xml:space="preserve">
+    <value>You already have a version of this dish.</value>
+    <comment>Hint shown when the household already has a dish in this family.</comment>
+  </data>
+  <data name="DishCompare_Title" xml:space="preserve">
+    <value>Compare versions</value>
+    <comment>Title of the compare dialog.</comment>
+  </data>
+  <data name="DishCompare_MyVersion" xml:space="preserve">
+    <value>Our version</value>
+    <comment>Heading of the own version.</comment>
+  </data>
+  <data name="DishCompare_TheirVersion" xml:space="preserve">
+    <value>Their version</value>
+    <comment>Heading of the other version.</comment>
+  </data>
+  <data name="DishCompare_TakeOver" xml:space="preserve">
+    <value>Take over</value>
+    <comment>Button that applies a single difference to the own version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverAria" xml:space="preserve">
+    <value>Take over this difference into our version</value>
+    <comment>Accessible name of the take over button.</comment>
+  </data>
+  <data name="DishCompare_Add" xml:space="preserve">
+    <value>Add</value>
+    <comment>Button that adds an item of the other version to the own version.</comment>
+  </data>
+  <data name="DishCompare_AddAria" xml:space="preserve">
+    <value>Add this item to our version</value>
+    <comment>Accessible name of the add button.</comment>
+  </data>
+  <data name="DishCompare_Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button that removes an item from the own version because the other version lacks it.</comment>
+  </data>
+  <data name="DishCompare_RemoveAria" xml:space="preserve">
+    <value>Remove this item from our version</value>
+    <comment>Accessible name of the remove button.</comment>
+  </data>
+  <data name="DishCompare_TakeOverOrder" xml:space="preserve">
+    <value>Take over order</value>
+    <comment>Button that applies the order of the other version to the own version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverOrderAria" xml:space="preserve">
+    <value>Take over the order of their version into our version</value>
+    <comment>Accessible name of the take over order button.</comment>
+  </data>
+  <data name="DishCompare_NotInTheirVersion" xml:space="preserve">
+    <value>Not in their version</value>
+    <comment>Marks an item of the own version that the other version lacks.</comment>
+  </data>
+  <data name="DishCompare_Intro" xml:space="preserve">
+    <value>Their version is a copy of the same dish in another household.</value>
+    <comment>Explains what the compare dialog compares.</comment>
+  </data>
+  <data name="DishCompare_ReplaceMine" xml:space="preserve">
+    <value>Replace ours with theirs</value>
+    <comment>Footer button that replaces the whole own version with their version.</comment>
+  </data>
+  <data name="DishCompare_TakeOverSaved" xml:space="preserve">
+    <value>Saved</value>
+    <comment>Status shown after a single change has been saved.</comment>
+  </data>
+  <data name="DishCompare_WholeVersionLabel" xml:space="preserve">
+    <value>Or use their whole version:</value>
+    <comment>Label above the footer buttons that act on the whole other version.</comment>
+  </data>
+  <data name="DishCompare_ConfirmTitle" xml:space="preserve">
+    <value>Replace our version</value>
+    <comment>Title of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_ConfirmMessage" xml:space="preserve">
+    <value>Your description, summary, ingredients and instructions will be overwritten with this version. Ingredient checks are cleared. This cannot be undone.</value>
+    <comment>Message of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_ConfirmReplace" xml:space="preserve">
+    <value>Replace</value>
+    <comment>Confirm button of the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button of the compare dialog and the replace confirmation.</comment>
+  </data>
+  <data name="DishCompare_SaveAsNew" xml:space="preserve">
+    <value>Save theirs as new dish</value>
+    <comment>Button and prompt title that copy their version as a new dish of the household.</comment>
+  </data>
+  <data name="DishCompare_LegendMine" xml:space="preserve">
+    <value>Ours</value>
+    <comment>Legend entry for the color bar of the own version on narrow screens.</comment>
+  </data>
+  <data name="DishCompare_LegendTheirs" xml:space="preserve">
+    <value>Theirs</value>
+    <comment>Legend entry for the color bar of the other version on narrow screens.</comment>
+  </data>
+  <data name="DishCompare_NoDifferences" xml:space="preserve">
+    <value>The versions are identical.</value>
+    <comment>Shown when no differences remain.</comment>
+  </data>
+  <data name="DishCompare_NowIdentical" xml:space="preserve">
+    <value>Our version is now the same as theirs.</value>
+    <comment>Shown in the compare dialog after the last difference has been taken over.</comment>
+  </data>
+  <data name="DishCompare_TakeOverFailed" xml:space="preserve">
+    <value>Taking over the change failed. Please try again.</value>
+    <comment>Error when a take-over fails.</comment>
+  </data>
+  <data name="DishCompare_ReplaceFailed" xml:space="preserve">
+    <value>Replacing our version failed. Please try again.</value>
+    <comment>Error when replacing fails.</comment>
+  </data>
+  <data name="DishCompare_ReplaceConflict" xml:space="preserve">
+    <value>You already have another dish with the description of this version. Rename that dish first.</value>
+    <comment>Error when the replace description conflicts with another dish.</comment>
+  </data>
+  <data name="PublicDishes_NoticeClose" xml:space="preserve">
+    <value>Close</value>
+    <comment>Close button of the message dialog shown by the public dish copy flow.</comment>
+  </data>
+  <data name="PublicDishes_NoticeTitle" xml:space="preserve">
+    <value>Public dishes</value>
+    <comment>Title of the message dialog shown by the public dish copy flow.</comment>
   </data>
 </root>

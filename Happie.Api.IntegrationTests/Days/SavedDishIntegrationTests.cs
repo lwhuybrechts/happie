@@ -6,6 +6,7 @@ using Happie.Api.Infrastructure.Mappers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.IntegrationTests.Infrastructure;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -57,7 +58,15 @@ public class SavedDishIntegrationTests
             new RecipeSummaryRepository(storageClient, new RecipeSummaryMapper()),
             new IngredientRepository(storageClient, new IngredientMapper()),
             new CookingInstructionRepository(storageClient, new CookingInstructionMapper()),
-            NullLogger<SavedDishHandler>.Instance);
+            new SavedDishRecordConverter(_dishRepository, _dayPlanDishLinkRepository, NullLogger<SavedDishRecordConverter>.Instance),
+            new NoOpPublicDishIndexUpdater(),
+            new DishContentLoader(
+                _savedDishRepository,
+                new RecipeSummaryRepository(storageClient, new RecipeSummaryMapper()),
+                new IngredientRepository(storageClient, new IngredientMapper()),
+                new CookingInstructionRepository(storageClient, new CookingInstructionMapper())),
+            new IngredientCheckRepository(storageClient, new IngredientCheckMapper()),
+            new PublicDishVariantRepository(storageClient, new PublicDishVariantMapper()));
 
         _dayHandler = new DayHandler(
             _housemateRepository,

@@ -44,8 +44,8 @@ internal sealed class FakeInvocationFeatures : IInvocationFeatures
     }
 
     /// <inheritdoc/>
-    public IEnumerator<KeyValuePair<Type, object?>> GetEnumerator() =>
-        new List<KeyValuePair<Type, object?>> { new(_bindingsFeatureType, _bindingsFeatureProxy) }.GetEnumerator();
+    public IEnumerator<KeyValuePair<Type, object>> GetEnumerator() =>
+        new List<KeyValuePair<Type, object>> { new(_bindingsFeatureType, _bindingsFeatureProxy) }.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

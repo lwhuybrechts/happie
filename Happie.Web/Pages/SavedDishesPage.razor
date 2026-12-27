@@ -169,10 +169,12 @@
         </div>
     }
 
+    @* Public dishes panel — hidden by the panel itself when empty or offline. *@
+    <PublicDishesPanel OnCopied="HandleCopiedAsync" />
+
     @* Explanation section — always visible. *@
     <div class="saved-dishes-page__info">
         <p class="saved-dishes-page__info-text">@Localizer["SavedDishes_ExplanationCurrent"]</p>
-        <p class="saved-dishes-page__info-text saved-dishes-page__info-text--future">@Localizer["SavedDishes_ExplanationFuture"]</p>
     </div>
 
     @* Delete confirmation modal. *@
@@ -481,6 +483,32 @@
         {
             ShowError(Localizer["SavedDishes_SaveError"]);
         }
+    }
+
+    // Adds a new dish to the list at its alphabetical position and highlights it.
+    private void ShowNewDish(SavedDishDto newDish)
+    {
+        if (_dishes.All(x => x.Id != newDish.Id))
+        {
+            var insertIndex = _dishes.FindIndex(x => string.Compare(x.Description, newDish.Description, StringComparison.OrdinalIgnoreCase) > 0);
+            if (insertIndex < 0)
+                _dishes.Add(newDish);
+            else
+                _dishes.Insert(insertIndex, newDish);
+        }
+
+        _highlightedDishId = newDish.Id;
+        _shouldScrollToHighlighted = true;
+        _ = ScheduleHighlightClearAsync(newDish.Id);
+    }
+
+    // --- Public dishes panel ---
+
+    private async Task HandleCopiedAsync(SavedDishDto dish)
+    {
+        // The client refreshed the cache after the copy, so the list is read again.
+        await LoadDishesAsync();
+        ShowNewDish(dish);
     }
 
     // --- Highlight animation ---

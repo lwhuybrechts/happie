@@ -1,0 +1,228 @@
+@using Happie.Shared.Contracts
+@using Happie.Shared.Domain
+@using Happie.Web.Domain
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@implements IDisposable
+
+@* The parent renders this component only while the preview is open. *@
+<ModalShell IsOpen="true"
+            Title="@Localizer["DishPreview_Title"]"
+            ErrorMessage="@ErrorMessage"
+            OnClose="Cancel">
+    <ChildContent>
+        <div class="dish-preview">
+            @if (Group is null)
+            {
+                <div class="loading-delayed dish-preview__loading">
+                    <LoadingDots />
+                </div>
+            }
+            else
+            {
+                var content = Group.Content;
+                <div class="dish-preview__body @(IsCopying ? "dish-preview__body--saving" : "")">
+                    <h3 class="dish-preview__description">@content.Description</h3>
+
+                    <p class="dish-preview__meta">
+                        @(Group.HouseholdCount == 1
+                            ? Localizer["PublicDishes_UsedByOne"].Value
+                            : string.Format(Localizer["PublicDishes_UsedByMany"].Value, Group.HouseholdCount))
+                        · @string.Format(Localizer["DishVariantPicker_LastChanged"].Value, Group.LastChangedAt.LocalDateTime.ToString("d"))
+                    </p>
+
+                    @if (content.CookingDurationMinutes is not null || content.Servings is not null)
+                    {
+                        <div class="dish-preview__facts">
+                            @if (content.CookingDurationMinutes is not null)
+                            {
+                                <span class="dish-preview__fact" title="@Localizer["DishPreview_Duration"]">
+                                    <svg class="dish-preview__fact-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
+                                    </svg>
+                                    <span class="dish-preview__fact-label">@Localizer["DishPreview_Duration"]</span>
+                                    <span class="dish-preview__fact-value">@string.Format(Localizer["DishPreview_DurationMinutes"].Value, content.CookingDurationMinutes.Value)</span>
+                                </span>
+                            }
+
+                            @if (content.Servings is not null)
+                            {
+                                <span class="dish-preview__fact" title="@Localizer["DishPreview_Servings"]">
+                                    <svg class="dish-preview__fact-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                    </svg>
+                                    <span class="dish-preview__fact-label">@Localizer["DishPreview_Servings"]</span>
+                                    <span class="dish-preview__fact-value">@content.Servings.Value</span>
+                                </span>
+                            }
+                        </div>
+                    }
+
+                    @if (HasOwnVersion)
+                    {
+                        <p class="dish-preview__hint" role="status">@Localizer["DishPreview_AlreadyHaveVersion"]</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(content.Summary))
+                    {
+                        <section class="dish-preview__section">
+                            <h4 class="dish-preview__heading">@Localizer["DishPreview_Summary"]</h4>
+                            <p class="dish-preview__text">@content.Summary</p>
+                        </section>
+                    }
+
+                    @if (content.Ingredients.Count > 0)
+                    {
+                        <section class="dish-preview__section">
+                            <h4 class="dish-preview__heading">@Localizer["DishPreview_Ingredients"]</h4>
+                            <ul class="dish-preview__ingredients">
+                                @foreach (var ingredient in content.Ingredients)
+                                {
+                                    <li class="dish-preview__ingredient">
+                                        <span class="dish-preview__amount">@FormatAmount(ingredient)</span>
+                                        <span class="dish-preview__name">@ingredient.Name</span>
+                                    </li>
+                                }
+                            </ul>
+                        </section>
+                    }
+
+                    @if (content.Instructions.Count > 0)
+                    {
+                        <section class="dish-preview__section">
+                            <h4 class="dish-preview__heading">@Localizer["DishPreview_Instructions"]</h4>
+                            <ol class="dish-preview__steps">
+                                @foreach (var instruction in content.Instructions)
+                                {
+                                    <li class="dish-preview__step">
+                                        <span class="dish-preview__step-text">@instruction</span>
+                                    </li>
+                                }
+                            </ol>
+                        </section>
+                    }
+
+                    @if (!HasRecipeContent(content))
+                    {
+                        <p class="dish-preview__empty">@Localizer["DishPreview_NoContent"]</p>
+                    }
+                </div>
+
+                @if (IsCopying)
+                {
+                    <div class="loading-delayed dish-preview__loading">
+                        <LoadingDots />
+                    </div>
+                }
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn--cancel"
+                    @onclick="Cancel"
+                    disabled="@IsCopying">
+                @Localizer["DishPreview_Cancel"]
+            </button>
+            <button class="modal-btn modal-btn--primary"
+                    @onclick="Copy"
+                    disabled="@(Group is null || IsCopying || !ConnectivityService.IsOnline)"
+                    title="@(!ConnectivityService.IsOnline ? (string?)Localizer["Error_RequiresInternet"] : null)">
+                @Localizer["DishPreview_CopyVersion"]
+            </button>
+        </div>
+    </Footer>
+</ModalShell>
+
+@code {
+    /// <summary>The version to preview. While null, the content is loading.</summary>
+    [Parameter]
+    public DishVariantGroupDto? Group { get; set; }
+
+    /// <summary>Whether the household already has a version of this dish.</summary>
+    [Parameter]
+    public bool HasOwnVersion { get; set; }
+
+    /// <summary>Whether a copy request is in progress.</summary>
+    [Parameter]
+    public bool IsCopying { get; set; }
+
+    /// <summary>An error message to show below the content, for example after a failed copy.</summary>
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>Callback invoked when the user chooses to copy this version.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback<DishVariantGroupDto> OnCopy { get; set; }
+
+    /// <summary>Callback invoked when the user cancels or taps the backdrop.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback OnCancel { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+    }
+
+    public void Dispose()
+    {
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Copy()
+    {
+        if (Group is null || IsCopying || !ConnectivityService.IsOnline)
+            return;
+
+        await OnCopy.InvokeAsync(Group);
+    }
+
+    private async Task Cancel()
+    {
+        if (IsCopying)
+            return;
+
+        await OnCancel.InvokeAsync();
+    }
+
+    private static bool HasRecipeContent(DishContentDto content)
+    {
+        return !string.IsNullOrWhiteSpace(content.Summary)
+            || content.CookingDurationMinutes is not null
+            || content.Servings is not null
+            || content.Ingredients.Count > 0
+            || content.Instructions.Count > 0;
+    }
+
+    private string FormatAmount(DishContentIngredientDto ingredient)
+    {
+        var amount = RecipeConstants.CountBasedUnits.Contains(ingredient.Unit)
+            ? PortionScaler.FormatAmount(ingredient.Amount, ingredient.Unit)
+            : ingredient.Amount.ToString("0.##");
+
+        return $"{amount}{FormatUnit(ingredient.Unit, ingredient.Amount)}";
+    }
+
+    private string FormatUnit(UnitOfMeasurement unit, double amount)
+    {
+        if (unit == UnitOfMeasurement.None)
+            return string.Empty;
+
+        var localized = amount > 1.0 ? Localizer[$"DishDetails_Unit{unit}_Plural"] : Localizer[$"DishDetails_Unit{unit}"];
+
+        // Fall back to the singular label when no plural key exists.
+        if (localized.ResourceNotFound)
+            localized = Localizer[$"DishDetails_Unit{unit}"];
+
+        return " " + localized.Value;
+    }
+}

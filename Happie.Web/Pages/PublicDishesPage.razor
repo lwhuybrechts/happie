@@ -1,0 +1,303 @@
+@page "/public-dishes"
+@using Happie.Shared.Contracts
+@using Happie.Web.Http
+@using Happie.Web.Services
+@inject IPublicDishApiClient PublicDishApiClient
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@inject NavigationManager NavigationManager
+@implements IDisposable
+
+<PageTitle>Happie</PageTitle>
+
+<div class="public-dishes-page">
+
+    @* Header with back link and title. *@
+    <div class="public-dishes-page__header">
+        <a class="public-dishes-page__back-link"
+           href="saved-dishes"
+           title="@Localizer["PublicDishes_BackToSavedDishes"]"
+           aria-label="@Localizer["PublicDishes_BackToSavedDishes"]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+        </a>
+        <h1 class="public-dishes-page__title">@Localizer["PublicDishes_PageTitle"]</h1>
+    </div>
+
+    @if (!_isOnline)
+    {
+        @* Public data is never cached, so nothing is shown while offline. *@
+        <div class="public-dishes-page__offline-banner" role="status">
+            @Localizer["Error_RequiresInternet"]
+        </div>
+    }
+    else
+    {
+        <input class="public-dishes-page__search"
+               type="search"
+               maxlength="100"
+               value="@_searchText"
+               @oninput="OnSearchInput"
+               placeholder="@Localizer["PublicDishes_SearchPlaceholder"]"
+               aria-label="@Localizer["PublicDishes_SearchPlaceholder"]" />
+
+        @if (_isLoading)
+        {
+            <div class="loading-delayed">
+                <LoadingDots />
+            </div>
+        }
+        else if (_hasLoadError)
+        {
+            <p class="public-dishes-page__message" role="alert">@Localizer["PublicDishes_LoadError"]</p>
+        }
+        else if (_entries.Count == 0)
+        {
+            <p class="public-dishes-page__message">
+                @(string.IsNullOrWhiteSpace(_activeSearch) ? Localizer["PublicDishes_Empty"] : Localizer["PublicDishes_NoResults"])
+            </p>
+        }
+        else
+        {
+            <ul class="public-dishes-page__list" aria-label="@Localizer["PublicDishes_PageTitle"]">
+                @foreach (var entry in _entries)
+                {
+                    <li class="public-dishes-page__item" @key="entry.FamilyId">
+                        <PublicDishEntry Entry="entry" OnTapped="StartCopyAsync" />
+                    </li>
+                }
+            </ul>
+
+            @if (_isLoadingMore)
+            {
+                <div class="loading-delayed">
+                    <LoadingDots />
+                </div>
+            }
+            else
+            {
+                @if (_hasLoadMoreError)
+                {
+                    <p class="public-dishes-page__message" role="alert">@Localizer["PublicDishes_LoadError"]</p>
+                }
+
+                @if (_nextPageToken is not null)
+                {
+                    <button class="public-dishes-page__load-more" type="button" @onclick="LoadMoreAsync">
+                        @Localizer["PublicDishes_LoadMore"]
+                    </button>
+                }
+            }
+        }
+    }
+
+    @* Explanation section, styled like the one on the saved dishes page. *@
+    <div class="public-dishes-page__info">
+        <p class="public-dishes-page__info-note">@Localizer["PublicDishes_ShareNote"]</p>
+    </div>
+
+    @* The flow stays rendered while offline, so a dialog that is open never disappears. *@
+    <PublicDishCopyFlow @ref="_copyFlow"
+                        OnCopied="HandleCopiedAsync"
+                        OnFamilyUnavailable="HandleFamilyUnavailable" />
+</div>
+
+@code {
+    private const int PageSize = 20;
+    private const int SearchDebounceMilliseconds = 300;
+
+    private List<PublicDishEntryDto> _entries = [];
+    private PublicDishCopyFlow? _copyFlow;
+    private CancellationTokenSource? _debounceSource;
+    private string _searchText = string.Empty;
+    private string? _activeSearch;
+    private string? _nextPageToken;
+    private bool _isOnline;
+    private bool _isLoading = true;
+    private bool _isLoadingMore;
+    private bool _hasLoadError;
+    private bool _hasLoadMoreError;
+    private bool _hasLoaded;
+    private bool _isDisposed;
+    private int _requestNumber;
+    private Guid? _activeFamilyId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isOnline = ConnectivityService.IsOnline;
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+
+        if (_isOnline)
+            await LoadFirstPageAsync();
+        else
+            _isLoading = false;
+    }
+
+    private async Task LoadFirstPageAsync()
+    {
+        // A newer request makes the answer of an older one obsolete.
+        var requestNumber = ++_requestNumber;
+        var search = NormalizeSearch(_searchText);
+
+        _isLoading = true;
+        _isLoadingMore = false;
+        _hasLoadError = false;
+        _hasLoadMoreError = false;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            var response = await PublicDishApiClient.GetPublicDishesAsync(search, PageSize, null);
+            if (requestNumber != _requestNumber)
+                return;
+
+            _entries = response.Items.ToList();
+            _nextPageToken = string.IsNullOrEmpty(response.NextPageToken) ? null : response.NextPageToken;
+            _activeSearch = search;
+            _hasLoaded = true;
+        }
+        catch (HttpRequestException)
+        {
+            if (requestNumber != _requestNumber)
+                return;
+
+            _entries = [];
+            _nextPageToken = null;
+            _activeSearch = search;
+            _hasLoadError = true;
+        }
+
+        _isLoading = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (_nextPageToken is null || _isLoadingMore || _isLoading)
+            return;
+
+        var requestNumber = ++_requestNumber;
+
+        _isLoadingMore = true;
+        _hasLoadMoreError = false;
+
+        try
+        {
+            var response = await PublicDishApiClient.GetPublicDishesAsync(_activeSearch, PageSize, _nextPageToken);
+            if (requestNumber != _requestNumber)
+                return;
+
+            var knownFamilyIds = _entries.Select(x => x.FamilyId).ToHashSet();
+            _entries.AddRange(response.Items.Where(x => !knownFamilyIds.Contains(x.FamilyId)));
+            _nextPageToken = string.IsNullOrEmpty(response.NextPageToken) ? null : response.NextPageToken;
+        }
+        catch (HttpRequestException)
+        {
+            if (requestNumber != _requestNumber)
+                return;
+
+            _hasLoadMoreError = true;
+        }
+
+        _isLoadingMore = false;
+    }
+
+    private void OnSearchInput(ChangeEventArgs args)
+    {
+        _searchText = args.Value?.ToString() ?? string.Empty;
+
+        _debounceSource?.Cancel();
+        _debounceSource?.Dispose();
+        _debounceSource = new CancellationTokenSource();
+        _ = SearchAfterDelayAsync(_debounceSource.Token);
+    }
+
+    private async Task SearchAfterDelayAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(SearchDebounceMilliseconds, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_isDisposed || !_isOnline)
+            return;
+
+        // An unchanged search does not need another request.
+        if (NormalizeSearch(_searchText) == _activeSearch && _hasLoaded && !_hasLoadError)
+            return;
+
+        await LoadFirstPageAsync();
+    }
+
+    private static string? NormalizeSearch(string text)
+    {
+        var trimmed = text.Trim();
+        return trimmed.Length == 0 ? null : trimmed;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (_isDisposed)
+                return;
+
+            var wasOnline = _isOnline;
+            _isOnline = isOnline;
+
+            // Back online: the list is loaded again, because it may be outdated or never loaded.
+            if (isOnline && !wasOnline)
+            {
+                await LoadFirstPageAsync();
+                return;
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task StartCopyAsync(PublicDishEntryDto entry)
+    {
+        if (_copyFlow is null || !_isOnline)
+            return;
+
+        _activeFamilyId = entry.FamilyId;
+        await _copyFlow.StartAsync(entry.FamilyId);
+    }
+
+    private Task HandleCopiedAsync(SavedDishDto dish)
+    {
+        // The household now has a version of the tapped family, so the family leaves the list.
+        if (_activeFamilyId is { } familyId)
+            RemoveFamily(familyId);
+
+        _activeFamilyId = null;
+
+        NavigationManager.NavigateTo($"/saved-dishes/{dish.Id}");
+        return Task.CompletedTask;
+    }
+
+    private void HandleFamilyUnavailable(Guid familyId)
+    {
+        RemoveFamily(familyId);
+    }
+
+    private void RemoveFamily(Guid familyId)
+    {
+        _entries.RemoveAll(x => x.FamilyId == familyId);
+    }
+
+    public void Dispose()
+    {
+        _isDisposed = true;
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+        _debounceSource?.Cancel();
+        _debounceSource?.Dispose();
+    }
+}

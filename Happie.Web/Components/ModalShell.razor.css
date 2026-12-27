@@ -26,6 +26,11 @@
     pointer-events: auto;
 }
 
+/* Wider dialog for side-by-side content. On small screens the default width of 90% still applies. */
+.modal-shell.modal-shell--wide {
+    max-width: 880px;
+}
+
 .modal-shell__header {
     display: flex;
     align-items: center;

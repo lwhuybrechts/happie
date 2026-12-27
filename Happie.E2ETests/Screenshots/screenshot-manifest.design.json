@@ -61,6 +61,9 @@
   { "id": "dish-details-populated", "page": "DishDetailsPage", "description": "A dish with a summary, duration, servings, ingredients and instructions." },
   { "id": "dish-details-name-edit", "page": "DishDetailsPage", "description": "The rename field of the dish with the confirm and discard buttons." },
   { "id": "dish-details-loading", "page": "DishDetailsPage", "description": "The three recipe requests are held, so every panel shows the loading dots." },
+  { "id": "dish-details-share-on", "page": "DishDetailsPage", "description": "The share switch is turned on without confirmation, and no help line shows. The share request is answered with a fixed body." },
+  { "id": "dish-details-title-menu", "page": "DishDetailsPage", "description": "The ⋯ menu in the title panel of Spaghetti bolognese, which has differing versions: the button without a dot and the Rename, Duplicate and Compare items." },
+  { "id": "dish-details-duplicate-prompt", "page": "DishDetailsPage", "description": "The duplicate prompt of Spaghetti bolognese, opened from the ⋯ menu, with the name of the dish filled in." },
 
   { "id": "not-found-default", "page": "NotFound", "description": "An address that no page handles, while logged in." },
 
@@ -103,5 +106,17 @@
 
   { "id": "guest-day-plan-not-attending", "page": "GuestSession", "description": "A guest session on a day the guest does not attend yet: the join button, no add guest button and no history.", "loggedIn": false },
   { "id": "guest-day-plan-attending", "page": "GuestSession", "description": "The guest joined the day and shows as an attending guest.", "loggedIn": false },
-  { "id": "guest-housemates-view", "page": "GuestSession", "description": "The housemates page of a guest session: read only, with the color button of the guest only.", "loggedIn": false }
+  { "id": "guest-housemates-view", "page": "GuestSession", "description": "The housemates page of a guest session: read only, with the color button of the guest only.", "loggedIn": false },
+
+  { "id": "public-dishes-panel-show-all", "page": "PublicDishesPanel", "description": "The public dishes panel with five entries and the Show all link, because more public dishes exist." },
+  { "id": "public-dishes-page-default", "page": "PublicDishesPage", "description": "The public dishes page with the search field and the public dishes that the household does not have yet." },
+  { "id": "public-dishes-page-search-empty", "page": "PublicDishesPage", "description": "A search without result shows the no results message." },
+  { "id": "public-dishes-page-load-error", "page": "PublicDishesPage", "description": "Loading the public dishes fails and the error message shows." },
+  { "id": "dish-variant-picker-default", "page": "DishVariantPicker", "description": "The variant picker of a family with two differing versions (copy mode): the first card is preselected and the second card highlights its differences." },
+  { "id": "dish-preview-modal-default", "page": "DishPreviewModal", "description": "The preview of a single version with a summary, duration, servings, ingredients and instructions, and the Copy this version button." },
+  { "id": "dish-variant-picker-compare", "page": "DishVariantPicker", "description": "The variant picker in compare mode, opened from the Compare item of the ⋯ menu of Spaghetti bolognese, which has two differing versions in other households." },
+  { "id": "dish-compare-modal-default", "page": "DishCompareModal", "description": "The compare dialog for the saved dish Spaghetti bolognese after choosing the first version in the picker: the own version beside the differing version with highlighted differences, intro sentence and take over buttons." },
+  { "id": "dish-compare-modal-save-as-new", "page": "DishCompareModal", "description": "The description prompt of Save as new dish, prefilled with their description." },
+  { "id": "public-dish-copy-flow-prompt", "page": "PublicDishCopyFlow", "description": "Copying a dish whose description the household already has asks for another description." },
+  { "id": "public-dish-copy-flow-notice", "page": "PublicDishCopyFlow", "description": "The versions of a family cannot be loaded and the notice that the version is no longer available shows." }
 ]

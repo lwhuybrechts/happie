@@ -1,3 +1,4 @@
+using Happie.E2ETests.Infrastructure;
 using Microsoft.Playwright;
 
 namespace Happie.E2ETests.Screenshots;
@@ -16,6 +17,10 @@ public static class DishDetailsScreenshotStates
         ["dish-details-name-edit"] = ReachNameEditAsync,
         ["dish-details-name-conflict"] = ReachNameConflictAsync,
         ["dish-details-loading"] = ReachLoadingAsync,
+        ["dish-details-share-off"] = ReachShareOffAsync,
+        ["dish-details-share-on"] = ReachShareOnAsync,
+        ["dish-details-duplicate-prompt"] = ReachDuplicatePromptAsync,
+        ["dish-details-title-menu"] = ReachTitleMenuAsync,
         ["summary-panel-edit"] = ReachSummaryEditAsync,
         ["summary-panel-save-error"] = ReachSummarySaveErrorAsync,
         ["ingredients-panel-checked"] = ReachIngredientsCheckedAsync,
@@ -51,7 +56,8 @@ public static class DishDetailsScreenshotStates
     private static async Task ReachNameEditAsync(ScreenshotSession session)
     {
         await ReachPopulatedAsync(session);
-        await session.Page.Locator("button[aria-label='Edit name']").ClickAsync();
+        await OpenTitleMenuAsync(session);
+        await session.Page.Locator(".dish-details-page__rename-btn").ClickAsync();
         await session.Page.Locator(".dish-details-page__name-input").WaitForAsync();
     }
 
@@ -74,6 +80,66 @@ public static class DishDetailsScreenshotStates
         await session.Page.Locator(".summary-panel .loading-delayed").WaitForAsync();
         await session.Page.Locator(".ingredients-panel .loading-delayed").WaitForAsync();
         await session.Page.Locator(".instructions-panel .loading-delayed").WaitForAsync();
+    }
+
+    // The dish is not shared, so the switch is off.
+    private static async Task ReachShareOffAsync(ScreenshotSession session)
+    {
+        var ids = await ScreenshotStatsSeed.EnsureAsync(session.Fixture);
+
+        await session.Page.GotoAsync($"/saved-dishes/{ids.Risotto}");
+        await session.Page.Locator(".dish-details-page__switch[aria-checked='false']").WaitForAsync();
+    }
+
+    // The share request is answered with a fixed body, so the dish stays private in the database and the other states are not affected.
+    private static async Task ReachShareOnAsync(ScreenshotSession session)
+    {
+        var ids = await ScreenshotStatsSeed.EnsureAsync(session.Fixture);
+        var body = $$"""{"id":"{{ids.Risotto}}","description":"{{ScreenshotStatsSeed.RisottoName}}","hasContent":false,"isPublic":true,"hasDifferingVariants":false}""";
+        await ScreenshotRoutes.RespondAsync(session.Page, "PATCH", "saved-dishes/[^/]+/publish", 200, body);
+
+        await session.Page.GotoAsync($"/saved-dishes/{ids.Risotto}");
+        await session.Page.Locator(".dish-details-page__switch[aria-checked='false']").ClickAsync();
+        await session.Page.Locator(".dish-details-page__switch[aria-checked='true']").WaitForAsync();
+    }
+
+    private static async Task ReachDuplicatePromptAsync(ScreenshotSession session)
+    {
+        await ReachPopulatedAsync(session);
+        await OpenTitleMenuAsync(session);
+        await session.Page.Locator(".dish-details-page__duplicate-btn").ClickAsync();
+        await session.Page.Locator(".dish-details-page__duplicate-input").WaitForAsync();
+    }
+
+    // The dish has differing versions in other households, so the menu shows the Compare item. The menu stays open while the fresh list arrives, and the wait for the item covers that.
+    private static async Task ReachTitleMenuAsync(ScreenshotSession session)
+    {
+        await LoadDishWithDifferingVariantsAsync(session);
+        await OpenTitleMenuAsync(session);
+        await session.Page.Locator(".dish-details-page__compare-btn").WaitForAsync();
+    }
+
+    /// <summary>Opens the details page of Spaghetti bolognese after the saved dishes list is loaded once, because the Compare item belongs to the fresh list.</summary>
+    public static async Task LoadDishWithDifferingVariantsAsync(ScreenshotSession session)
+    {
+        var ids = await ScreenshotStatsSeed.EnsureAsync(session.Fixture);
+
+        await session.Page.RunAndWaitForResponseAsync(
+            () => session.Page.GotoAsync("/saved-dishes"),
+            response => response.Request.Method == "GET" && response.Url.EndsWith("/api/saved-dishes", StringComparison.OrdinalIgnoreCase));
+        await session.WaitForPushBannerAsync();
+        await session.Page.Locator($"button[aria-label='Delete {HappieAppFixture.SavedDishPrefix} 01']").WaitForAsync();
+
+        await session.Page.GotoAsync($"/saved-dishes/{ids.Spaghetti}");
+        await session.WaitForPushBannerAsync();
+        await session.Page.Locator(".dish-details-page__header .overflow-menu__trigger").WaitForAsync();
+    }
+
+    /// <summary>Opens the overflow menu in the title panel of the dish details page.</summary>
+    public static async Task OpenTitleMenuAsync(ScreenshotSession session)
+    {
+        await session.Page.Locator(".dish-details-page__header .overflow-menu__trigger").ClickAsync();
+        await session.Page.Locator(".dish-details-page__header .overflow-menu__dropdown").WaitForAsync();
     }
 
     private static async Task ReachSummaryEditAsync(ScreenshotSession session)

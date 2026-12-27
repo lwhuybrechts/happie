@@ -98,6 +98,9 @@ builder.Services.AddScoped<ISyncService, SyncService>();
 // Register the statistics API client as scoped for fetching dish and housemate statistics.
 builder.Services.AddScoped<IStatisticsApiClient, StatisticsApiClient>();
 
+// Register the public dishes API client as scoped. It calls the API directly and refreshes the saved dishes cache after mutations.
+builder.Services.AddScoped<IPublicDishApiClient, PublicDishApiClient>();
+
 var host = builder.Build();
 
 // Initialize the LocaleService and set the thread culture before rendering so the correct locale is active from the first frame.

@@ -27,25 +27,50 @@ public static class ScreenshotDataReset
         "Ingredients", "PushSubscriptions", "RecipeSummaries", "SavedDishes",
     ];
 
+    // The derived index of the public dishes. Its partition keys are family IDs, not household IDs.
+    private static readonly string[] PublicDishIndexTables = ["PublicDishFamilies", "PublicDishVariants"];
+
     /// <summary>
-    /// Deletes every row of the test household in every table (housemates, guests, saved dishes, recipes and all day data), so leftovers of earlier runs
+    /// Deletes every row of the test household and of the households of the public dish seed in every table (housemates, guests, saved dishes, recipes and
+    /// all day data) and every row of the public dish index (PublicDishFamilies and PublicDishVariants), so leftovers of earlier runs
     /// cannot show up in a set, and then seeds the same baseline as a fresh database. Every capture run starts here, so every set sees identical data.
     /// </summary>
     public static async Task ResetHouseholdAsync(HappieAppFixture fixture)
     {
+        // The households of the public dish seed hold the dishes that the test household sees as public dishes.
         foreach (var tableName in HouseholdTables)
         {
             var client = new TableClient(HappieAppFixture.StorageConnectionString, tableName);
             await client.CreateIfNotExistsAsync();
 
-            var rows = client.QueryAsync<TableEntity>($"PartitionKey eq '{HappieAppFixture.HouseholdId}'", select: ["PartitionKey", "RowKey"]);
+            foreach (var householdId in ScreenshotPublicDishSeed.HouseholdIds)
+            {
+                var rows = client.QueryAsync<TableEntity>($"PartitionKey eq '{householdId}'", select: ["PartitionKey", "RowKey"]);
 
-            await foreach (var row in rows)
-                await client.DeleteEntityAsync(row.PartitionKey, row.RowKey);
+                await foreach (var row in rows)
+                    await client.DeleteEntityAsync(row.PartitionKey, row.RowKey);
+            }
         }
 
+        await DeletePublicDishIndexAsync();
+
         ScreenshotStatsSeed.InvalidateAll();
+        ScreenshotPublicDishSeed.Invalidate();
         await fixture.SeedBaselineAsync();
+    }
+
+    // Removes every row of the public dish index. Families of any other household in the local database would show up in the public dish states, so
+    // the index is emptied completely. It holds derived data only, and the Azurite integration tests empty these tables as well.
+    private static async Task DeletePublicDishIndexAsync()
+    {
+        foreach (var tableName in PublicDishIndexTables)
+        {
+            var client = new TableClient(HappieAppFixture.StorageConnectionString, tableName);
+            await client.CreateIfNotExistsAsync();
+
+            await foreach (var row in client.QueryAsync<TableEntity>(select: ["PartitionKey", "RowKey"]))
+                await client.DeleteEntityAsync(row.PartitionKey, row.RowKey);
+        }
     }
 
     /// <summary>Deletes every attendance, comment, history, dish link and dish row on the fixed dates.</summary>

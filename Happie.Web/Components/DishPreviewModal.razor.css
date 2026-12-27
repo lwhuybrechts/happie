@@ -1,0 +1,168 @@
+.dish-preview__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dish-preview__body--saving {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.dish-preview__description {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+}
+
+.dish-preview__meta {
+    margin: -8px 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted-cool);
+}
+
+/* Compact row with cooking time and servings. */
+.dish-preview__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.dish-preview__fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+}
+
+.dish-preview__fact-icon {
+    color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.dish-preview__fact-label {
+    color: var(--color-text-muted-slate);
+    font-size: 0.8125rem;
+}
+
+.dish-preview__fact-value {
+    color: var(--color-text-strong);
+    font-weight: 600;
+}
+
+.dish-preview__hint {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--color-surface-cool);
+    color: var(--color-text-body);
+    font-size: 0.875rem;
+}
+
+/* Each part of the recipe is a card, like the panels on the dish page. */
+.dish-preview__section {
+    background-color: var(--color-surface-cool);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.dish-preview__heading {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-primary);
+}
+
+.dish-preview__text {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-text-strong);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Ingredients: bold amount column, name next to it. */
+.dish-preview__ingredients {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dish-preview__ingredient {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, max-content) 1fr;
+    column-gap: 12px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.dish-preview__amount {
+    font-weight: 700;
+    color: var(--color-text-strong);
+}
+
+.dish-preview__name {
+    color: var(--color-text-strong);
+    overflow-wrap: anywhere;
+}
+
+/* Numbered instructions with a round counter, like the dish page. */
+.dish-preview__steps {
+    list-style: none;
+    counter-reset: preview-step;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dish-preview__step {
+    counter-increment: preview-step;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.dish-preview__step::before {
+    content: counter(preview-step);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.dish-preview__step-text {
+    color: var(--color-text-strong);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-top: 1px;
+}
+
+.dish-preview__empty {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted-cool);
+}
+
+.dish-preview__loading {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0;
+}

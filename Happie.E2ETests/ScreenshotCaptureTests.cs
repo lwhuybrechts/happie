@@ -48,6 +48,9 @@ public class ScreenshotCaptureTests
         // The saved dishes and guests of the statistics states stay in the database, so every state sees them, also in a filtered run.
         await ScreenshotStatsSeed.EnsurePersistentAsync(_fixture);
 
+        // The public dishes of two other households stay in the database too, because the panel and the page of the public dishes show them.
+        await ScreenshotPublicDishSeed.EnsureAsync(_fixture);
+
         // Act.
         foreach (var device in devices)
         {

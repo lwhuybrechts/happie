@@ -6,7 +6,7 @@
 @if (IsOpen)
 {
     <div class="modal-shell__overlay" @onclick="CloseAsync" aria-hidden="true"></div>
-    <div class="modal-shell"
+    <div class="modal-shell @(IsWide ? "modal-shell--wide" : "")"
          role="@(IsAlert ? "alertdialog" : "dialog")"
          aria-modal="true"
          aria-labelledby="@_titleId">
@@ -56,6 +56,10 @@
     /// <summary>Whether the dialog is an alert dialog that asks for a decision, instead of a regular dialog.</summary>
     [Parameter]
     public bool IsAlert { get; set; }
+
+    /// <summary>Whether the dialog is wider on large screens, for content that needs side-by-side columns.</summary>
+    [Parameter]
+    public bool IsWide { get; set; }
 
     /// <summary>Whether the header shows a close button.</summary>
     [Parameter]
