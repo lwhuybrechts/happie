@@ -294,22 +294,13 @@
             if (response is null)
                 return;
 
-            // If no new cooking days were returned, stop further loading.
-            var hasNewData = response.Entries.Any(x => x.CookingDays.Count > 0);
-            if (!hasNewData)
-            {
-                _canLoadMoreTimeline = false;
-                _timelineStartDate = newStart;
-                StateHasChanged();
-                return;
-            }
-
-            // Merge new timeline data into existing rows.
+            // Merge new timeline data into existing rows. A month without cooking days is valid, so loading
+            // only stops at the floor.
             MergeTimelineData(response.Entries);
             _timelineStartDate = newStart;
 
             // Stop loading if we've reached the floor.
-            if (_timelineFloor.HasValue && newStart <= _timelineFloor.Value)
+            if (!_timelineFloor.HasValue || newStart <= _timelineFloor.Value)
                 _canLoadMoreTimeline = false;
 
             StateHasChanged();
