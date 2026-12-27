@@ -1,8 +1,13 @@
 {
-  "unreleased": [
-    { "nl": "Versiegeschiedenis toegevoegd", "en": "Added release notes" }
-  ],
+  "unreleased": [],
   "releases": [
+    {
+      "version": "1.0.133",
+      "date": "2026-12-27",
+      "notes": [
+        { "nl": "Versiegeschiedenis toegevoegd", "en": "Added release notes" }
+      ]
+    },
     {
       "version": "1.0.132",
       "date": "2026-12-27",
