@@ -1,0 +1,72 @@
+@using System.Globalization
+@using Happie.Shared.Domain
+@using Happie.Shared.ReleaseNotes
+@inject IStringLocalizer<AppStrings> Localizer
+@inject ReleaseNotesService ReleaseNotesService
+
+<div class="release-notes">
+    @if (_isLoading)
+    {
+        <div class="loading-delayed">
+            <LoadingDots />
+        </div>
+    }
+    else if (_hasFailed)
+    {
+        <p class="release-notes__message" role="alert">@Localizer["ReleaseNotes_LoadFailed"]</p>
+    }
+    else if (_releases.Count == 0)
+    {
+        <p class="release-notes__message">@Localizer["ReleaseNotes_Empty"]</p>
+    }
+    else
+    {
+        var locale = CultureInfo.CurrentUICulture.Name == "en" ? Locale.En : Locale.Nl;
+
+        @foreach (var entry in _releases)
+        {
+            <section class="release-notes__entry">
+                <h3 class="release-notes__version">v@(entry.Version) <span class="release-notes__date">@FormatDate(entry.Date)</span></h3>
+                <ul class="release-notes__list">
+                    @foreach (var note in entry.Notes)
+                    {
+                        <li>@note.GetText(locale)</li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private bool _isLoading = true;
+
+    private bool _hasFailed;
+
+    private IReadOnlyList<ReleaseNoteEntry> _releases = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var releaseNotes = await ReleaseNotesService.LoadAsync();
+            _releases = releaseNotes.GetOrderedReleases();
+        }
+        catch (Exception)
+        {
+            _hasFailed = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private static string FormatDate(string date)
+    {
+        if (DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+            return parsed.ToString("d MMMM yyyy", CultureInfo.CurrentUICulture);
+
+        return date;
+    }
+}

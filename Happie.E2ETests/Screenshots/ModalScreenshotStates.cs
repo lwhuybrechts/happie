@@ -6,6 +6,30 @@ namespace Happie.E2ETests.Screenshots;
 /// <summary>The drivers of the open dialog states.</summary>
 public static class ModalScreenshotStates
 {
+    // The release notes that the release notes state shows, with two versions so the order and the date line are visible.
+    private const string FixedReleaseNotes = """
+        {
+          "unreleased": [],
+          "releases": [
+            {
+              "version": "1.0.10",
+              "date": "2026-03-02",
+              "notes": [
+                { "nl": "Openbare gerechten toegevoegd", "en": "Public dishes added" },
+                { "nl": "Diverse bugs opgelost", "en": "Various bugs fixed" }
+              ]
+            },
+            {
+              "version": "1.0.9",
+              "date": "2026-02-14",
+              "notes": [
+                { "nl": "Donkere modus toegevoegd", "en": "Dark mode added" }
+              ]
+            }
+          ]
+        }
+        """;
+
     public static IReadOnlyDictionary<string, Func<ScreenshotSession, Task>> Drivers { get; } = new Dictionary<string, Func<ScreenshotSession, Task>>
     {
         ["nudge-modal-default"] = ReachNudgeDefaultAsync,
@@ -29,6 +53,9 @@ public static class ModalScreenshotStates
         ["settings-modal-theme-light"] = ReachSettingsThemeLightAsync,
         ["settings-modal-theme-dark"] = ReachSettingsThemeDarkAsync,
         ["settings-modal-locale-nl"] = ReachSettingsLocaleNlAsync,
+        ["settings-modal-version-link"] = ReachSettingsVersionLinkAsync,
+        ["sidebar-version-link"] = ReachSidebarVersionLinkAsync,
+        ["release-notes-view"] = ReachReleaseNotesViewAsync,
     };
 
     private static async Task ReachNudgeDefaultAsync(ScreenshotSession session)
@@ -189,6 +216,50 @@ public static class ModalScreenshotStates
         await session.Page.Locator("button[aria-haspopup='dialog']").First.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
         await OpenSettingsDialogAsync(session);
         await session.Page.Locator(".settings-modal__body .locale-btn--active", new PageLocatorOptions { HasTextString = "NL" }).WaitForAsync();
+    }
+
+    // The version line sits in the Settings dialog on the phone only. On the desktop the sidebar shows the link instead.
+    private static async Task ReachSettingsVersionLinkAsync(ScreenshotSession session)
+    {
+        if (session.Device != DeviceType.Phone)
+            throw new ScreenshotStateUnavailableException("The Settings dialog shows the version link on the phone only.");
+
+        await ReachSettingsDefaultAsync(session);
+        await session.Page.Locator(".settings-modal__version .version-link").WaitForAsync();
+    }
+
+    // The sidebar, with the version link between the avatar and the settings button, exists on the desktop only.
+    private static async Task ReachSidebarVersionLinkAsync(ScreenshotSession session)
+    {
+        if (session.Device != DeviceType.Desktop)
+            throw new ScreenshotStateUnavailableException("The sidebar with the version link shows on the desktop only.");
+
+        await session.GotoDayPlanAsync();
+        await session.Page.Locator(".sidebar__bottom-row .version-link").WaitForAsync();
+    }
+
+    // The desktop opens the notes with the sidebar link, the phone with the link in the Settings dialog.
+    // The shipped file grows with every release, so the state serves fixed notes and every set shows the same list.
+    private static async Task ReachReleaseNotesViewAsync(ScreenshotSession session)
+    {
+        await session.Page.RouteAsync("**/release-notes.json", route => route.FulfillAsync(new RouteFulfillOptions
+        {
+            Status = 200,
+            ContentType = "application/json",
+            Body = FixedReleaseNotes,
+        }));
+        await session.GotoDayPlanAsync();
+
+        if (session.Device == DeviceType.Desktop)
+            await session.Page.Locator(".sidebar__bottom-row .version-link").ClickAsync();
+        else
+        {
+            await OpenSettingsDialogAsync(session);
+            await session.Page.Locator(".settings-modal__version .version-link").ClickAsync();
+        }
+
+        await session.WaitForDialogAsync();
+        await session.Page.Locator(".release-notes__entry").First.WaitForAsync();
     }
 
     private static async Task OpenSettingsDialogAsync(ScreenshotSession session)

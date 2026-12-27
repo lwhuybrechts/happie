@@ -11,14 +11,28 @@
     </svg>
 </button>
 
-<SettingsModal IsOpen="_isOpen" OnClose="Close" />
+<SettingsModal IsOpen="_isOpen" ShowReleaseNotesOnOpen="_showReleaseNotesOnOpen" OnClose="Close" />
 
 @code {
     private bool _isOpen;
 
+    private bool _showReleaseNotesOnOpen;
+
     private void Open()
     {
+        _showReleaseNotesOnOpen = false;
         _isOpen = true;
+    }
+
+    /// <summary>Opens the settings dialog directly on the release notes view.</summary>
+    public Task OpenReleaseNotes()
+    {
+        return InvokeAsync(() =>
+        {
+            _showReleaseNotesOnOpen = true;
+            _isOpen = true;
+            StateHasChanged();
+        });
     }
 
     private void Close()

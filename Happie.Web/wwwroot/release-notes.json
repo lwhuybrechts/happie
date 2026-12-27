@@ -1,0 +1,189 @@
+{
+  "unreleased": [],
+  "releases": [
+    {
+      "version": "1.0.132",
+      "date": "2026-12-27",
+      "notes": [
+        { "nl": "Gerechten delen met andere huishoudens", "en": "Share dishes with other households" }
+      ]
+    },
+    {
+      "version": "1.0.131",
+      "date": "2026-12-26",
+      "notes": [
+        { "nl": "Donkere modus en instellingen toegevoegd", "en": "Dark mode and settings added" }
+      ]
+    },
+    {
+      "version": "1.0.125",
+      "date": "2026-12-06",
+      "notes": [
+        { "nl": "Ondersteuning voor gasten toegevoegd", "en": "Guest support added" }
+      ]
+    },
+    {
+      "version": "1.0.124",
+      "date": "2026-10-03",
+      "notes": [
+        { "nl": "Opgeslagen gerechten met een recept zijn herkenbaar aan het boekje", "en": "Saved dishes with a recipe are marked with the book icon" }
+      ]
+    },
+    {
+      "version": "1.0.122",
+      "date": "2026-08-25",
+      "notes": [
+        { "nl": "Laadindicatoren verbeterd", "en": "Loading indicators improved" }
+      ]
+    },
+    {
+      "version": "1.0.120",
+      "date": "2026-08-25",
+      "notes": [
+        { "nl": "Tijdlijn kan worden in- en uitgeklapt", "en": "Timeline can be expanded and collapsed" }
+      ]
+    },
+    {
+      "version": "1.0.117",
+      "date": "2026-08-23",
+      "notes": [
+        { "nl": "Pagina van een gerecht verbeterd", "en": "Dish page improved" }
+      ]
+    },
+    {
+      "version": "1.0.111",
+      "date": "2026-08-03",
+      "notes": [
+        { "nl": "Recepten met ingrediënten en bereiding toegevoegd aan gerechten", "en": "Recipes with ingredients and instructions added to dishes" }
+      ]
+    },
+    {
+      "version": "1.0.109",
+      "date": "2026-08-02",
+      "notes": [
+        { "nl": "Gerechten worden automatisch aangevuld tijdens het typen", "en": "Dishes are suggested automatically while typing" }
+      ]
+    },
+    {
+      "version": "1.0.102",
+      "date": "2026-07-28",
+      "notes": [
+        { "nl": "Pagina's van gerechten en huisgenoten verbeterd", "en": "Dish and housemate pages improved" }
+      ]
+    },
+    {
+      "version": "1.0.100",
+      "date": "2026-07-26",
+      "notes": [
+        { "nl": "Statistieken over gerechten en huisgenoten toegevoegd", "en": "Statistics about dishes and housemates added" }
+      ]
+    },
+    {
+      "version": "1.0.89",
+      "date": "2026-07-22",
+      "notes": [
+        { "nl": "Opgeslagen gerechten toegevoegd", "en": "Saved dishes added" },
+        { "nl": "Meerdere gerechten per dag kiezen", "en": "Multiple dishes can be chosen per day" }
+      ]
+    },
+    {
+      "version": "1.0.84",
+      "date": "2026-07-03",
+      "notes": [
+        { "nl": "Zwiepen tussen maanden in de kalender toegevoegd", "en": "Swiping between months in the calendar added" },
+        { "nl": "Diverse bugs opgelost", "en": "Various bugs fixed" }
+      ]
+    },
+    {
+      "version": "1.0.80",
+      "date": "2026-07-01",
+      "notes": [
+        { "nl": "Zwiepen tussen dagen met een voorbeeld van de naastgelegen dagen", "en": "Swiping between days with a preview of the adjacent days" }
+      ]
+    },
+    {
+      "version": "1.0.79",
+      "date": "2026-07-01",
+      "notes": [
+        { "nl": "Datum toegevoegd aan pushmeldingen", "en": "Date added to push notifications" }
+      ]
+    },
+    {
+      "version": "1.0.73",
+      "date": "2026-06-06",
+      "notes": [
+        { "nl": "Offline gebruik verbeterd", "en": "Offline use improved" }
+      ]
+    },
+    {
+      "version": "1.0.64",
+      "date": "2026-06-04",
+      "notes": [
+        { "nl": "Optionele etenstijd toegevoegd", "en": "Optional dinner time added" }
+      ]
+    },
+    {
+      "version": "1.0.62",
+      "date": "2026-06-03",
+      "notes": [
+        { "nl": "Opmerkingen bewerken verbeterd", "en": "Editing comments improved" }
+      ]
+    },
+    {
+      "version": "1.0.58",
+      "date": "2026-06-03",
+      "notes": [
+        { "nl": "Animatie bij het kiezen van aanwezigheid", "en": "Animation when choosing attendance" }
+      ]
+    },
+    {
+      "version": "1.0.52",
+      "date": "2026-06-02",
+      "notes": [
+        { "nl": "Geschiedenis wordt getoond in de gekozen taal", "en": "History is shown in the chosen language" }
+      ]
+    },
+    {
+      "version": "1.0.50",
+      "date": "2026-06-01",
+      "notes": [
+        { "nl": "Scrollen in de kalender toegevoegd", "en": "Scrolling in the calendar added" }
+      ]
+    },
+    {
+      "version": "1.0.49",
+      "date": "2026-06-01",
+      "notes": [
+        { "nl": "Kok-knop toegevoegd aan het dagplan", "en": "Chef button added to the day plan" }
+      ]
+    },
+    {
+      "version": "1.0.48",
+      "date": "2026-06-01",
+      "notes": [
+        { "nl": "Appicoon als favicon in de browser", "en": "App icon used as browser favicon" }
+      ]
+    },
+    {
+      "version": "1.0.40",
+      "date": "2026-05-19",
+      "notes": [
+        { "nl": "Voortgangsbalk bij het laden van gegevens", "en": "Progress bar while data loads" }
+      ]
+    },
+    {
+      "version": "1.0.36",
+      "date": "2026-05-19",
+      "notes": [
+        { "nl": "Offline gebruik toegevoegd", "en": "Offline use added" }
+      ]
+    },
+    {
+      "version": "1.0.31",
+      "date": "2026-05-17",
+      "notes": [
+        { "nl": "Versienummer zichtbaar in de app", "en": "Version number shown in the app" }
+      ]
+    }
+  ]
+}

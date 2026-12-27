@@ -5,6 +5,7 @@ using Happie.Web;
 using Happie.Web.Http;
 using Happie.Web.Services;
 using Happie.Web.Services.Caching;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Logging;
@@ -100,6 +101,16 @@ builder.Services.AddScoped<IStatisticsApiClient, StatisticsApiClient>();
 
 // Register the public dishes API client as scoped. It calls the API directly and refreshes the saved dishes cache after mutations.
 builder.Services.AddScoped<IPublicDishApiClient, PublicDishApiClient>();
+
+// Register the release notes service as scoped with a typed HttpClient that points at the app base address, because the notes are a static file and not an API resource.
+builder.Services.AddHttpClient(nameof(ReleaseNotesService));
+builder.Services.AddScoped(serviceProvider =>
+{
+    var factory = serviceProvider.GetRequiredService<IHttpClientFactory>();
+    var httpClient = factory.CreateClient(nameof(ReleaseNotesService));
+    httpClient.BaseAddress = new Uri(serviceProvider.GetRequiredService<NavigationManager>().BaseUri);
+    return new ReleaseNotesService(httpClient);
+});
 
 var host = builder.Build();
 

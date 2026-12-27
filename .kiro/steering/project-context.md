@@ -75,7 +75,9 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `LocaleSwitcher` | Language toggle between Dutch and English |
 | `ThemeSwitcher` | Theme toggle between System, Light, and Dark; applies the choice without a reload through `ThemeService` |
 | `SettingsButton` | Gear icon button with `aria-haspopup="dialog"` that owns the open flag and renders `SettingsModal`; replaces the locale switcher in the header and sidebar |
-| `SettingsModal` | Settings dialog on `ModalShell` with Language (`LocaleSwitcher`), Appearance (`ThemeSwitcher`) and About (app version) sections, and a logout button in the footer |
+| `SettingsModal` | Settings dialog on `ModalShell` with Language (`LocaleSwitcher`), Appearance (`ThemeSwitcher`) and About sections, and a logout button in the footer. The About section shows the app version as a `VersionLink`, visible only on the mobile layout (CSS media query at 641px). The modal can switch to a release notes view (`ReleaseNotesView`) with a back arrow in the header and no logout button. `ShowReleaseNotesOnOpen` opens it directly on that view |
+| `VersionLink` | `v{version}` button styled as a text link (`aria-label` "Open release notes"). Parameter `OnClick`. Used by `SettingsModal` and `Sidebar` |
+| `ReleaseNotesView` | List of released versions with date and notes in the active language, loaded through `ReleaseNotesService` from `release-notes.json`. Shown inside `SettingsModal`, with loading, error and empty states |
 | `HousemateAvatar` | Colored circle with housemate initial |
 | `GuestSelectionModal` | Day plan modal listing the household's guests that do not attend yet, plus a form to create a new guest (name, optional password of at least 12 characters) and add them to the day |
 | `ModalShell` | Shared dialog frame used by every modal: overlay, dialog semantics, header with close button, scrollable body, error banner, footer slot, scroll lock, and the shared `modal-btn` button classes. Build every new dialog on it (see `ui-conventions.md`) |
@@ -88,6 +90,7 @@ The browser tab title MUST always be **Happie** on every page. Use `<PageTitle>H
 | `DishCompareModal` | Wide modal on `ModalShell` that shows the own version beside a variant group (side by side without color bars on wide screens, one list with ours/theirs color bars and a legend on narrow screens) with word-level highlighting, a "take over" button per difference, "Replace our version" behind a `ConfirmModal`, and "Save as new dish", which asks for a description and copies their version as a new dish |
 | `DishCompareFlow` | Compare flow for an own saved dish, hosted by `DishDetailsPage` (the Compare item, with an arrow-left-right icon, sits in the `⋯` `OverflowMenu` of the title panel next to Rename and Duplicate), rendered once by its host and started with `StartAsync(savedDishId)`. Opens `DishCompareModal` for one differing group or `DishVariantPicker` in compare mode for several, and reports the remaining differences through `OnChanged` |
 | `OverflowMenu` | `⋯` dropdown menu. Defaults to Move up, Move down, optional Change password and Delete (housemates, ingredient rows); `ShowDelete="false"` hides Delete, `Items` (a `RenderFragment<Func<Task>>` whose argument closes the menu) adds custom `overflow-menu__item` buttons, `AriaLabel` overrides the trigger label. Used by `DishDetailsPage` for Rename, Duplicate and Compare |
+| `Sidebar` (layout note) | The bottom row shows `HousemateAvatar`, then the `VersionLink`, then the `SettingsButton`. The link opens `SettingsModal` on the release notes view. `MobileHeader` has no version link |
 | `GuestAwareRouteView` | Replaces `RouteView` in `App.razor`; redirects guest sessions to today's day plan unless the page declares `[AllowGuests]` |
 
 ## API Conventions
@@ -134,6 +137,7 @@ Steering files marked "Loaded when" below are only loaded automatically when a m
 - Before writing or changing any test (`Happie.*Tests*/`): read `testing-conventions.md` (Arrange/Act/Assert comments, helpers at the bottom, naming).
 - Before writing or changing handlers, functions, or domain code: read `api-conventions.md` and `domain-rules.md`.
 - Before running tests for a change that touches repositories, handlers, or `Program.cs`: read `testing-conventions.md` for the Azurite and integration test rules.
+- Before merging a feature branch into `main` or committing directly to `main`: read `release-notes.md` and run its proposal flow.
 
 After finishing, check the new or changed files against the steering file again, not only against the surrounding code. Existing code in the repository can deviate from the conventions and is not a reference.
 
@@ -157,4 +161,5 @@ Additional conventions are loaded automatically when working on relevant files. 
 | `infrastructure.md` | Azure resources, Bicep, deployment | Manual (`#infrastructure`) |
 | `lan-testing.md` | iPhone LAN testing setup | Manual (`#lan-testing`) |
 | `screenshot-comparison.md` | Before/after screenshot sets and side-by-side index for UI changes; always ask the user for the mode (`full`, `design` or `focused`; the changed-only view is a toggle on the index page; the agent may use `focused` unasked to verify its own work) and keep both manifests current | Editing `Happie.E2ETests/Screenshots/` or `tools/screenshots/`; read it before any change that alters how the UI looks |
+| `release-notes.md` | Writing rules and proposal flow for `release-notes.json`; read before every merge into `main` and every commit directly to `main` | Editing `release-notes.json` or `ReleaseNotes/`; read it before any merge into or commit to `main` |
 | `loading-strategy.md` | Loading indicators and loading state conventions | Editing `.razor` / `Happie.Web/` |

@@ -131,6 +131,9 @@
   { "id": "settings-modal-theme-light", "page": "SettingsModal", "description": "The Settings dialog with the Light appearance selected." },
   { "id": "settings-modal-theme-dark", "page": "SettingsModal", "description": "The Settings dialog with the Dark appearance selected." },
   { "id": "settings-modal-locale-nl", "page": "SettingsModal", "description": "The Settings dialog in Dutch." },
+  { "id": "settings-modal-version-link", "page": "SettingsModal", "description": "The Settings dialog on the phone with the version link in the About line. Not captured on the desktop, where the dialog hides the line.", "optional": true },
+  { "id": "sidebar-version-link", "page": "Sidebar", "description": "The day plan on the desktop with the version link centered between the avatar and the settings button in the sidebar. Not captured on the phone.", "optional": true },
+  { "id": "release-notes-view", "page": "SettingsModal", "description": "The Settings dialog on the release notes view with the back arrow and two fixed versions, opened with the sidebar link on the desktop and the dialog link on the phone." },
 
   { "id": "push-enable-banner", "page": "PushBanner", "description": "The banner that asks to enable push notifications, with the permission not yet asked." },
   { "id": "push-denied-banner", "page": "PushBanner", "description": "The banner that says push notifications are blocked, with the link to the help page." },

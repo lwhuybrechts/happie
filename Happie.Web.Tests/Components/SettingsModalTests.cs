@@ -99,10 +99,159 @@ public class SettingsModalTests : BunitContext
         Assert.Equal(1, closeCount);
     }
 
+    [Fact]
+    public void Render_Open_ShowsVersionLinkAfterLabel()
+    {
+        // Arrange & Act.
+        var cut = RenderModal(isOpen: true);
+
+        // Assert.
+        Assert.Equal(
+            $"Settings_Version: v{SettingsServicesExtensions.AppVersion}",
+            cut.Find(".settings-modal__version").TextContent.Trim());
+        Assert.Single(cut.Find(".settings-modal__version").QuerySelectorAll("button.version-link"));
+    }
+
+    [Fact]
+    public void Click_VersionLink_ShowsReleaseNotesWithBackButtonAndNoFooter()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+
+        // Act.
+        cut.Find(".version-link").Click();
+
+        // Assert.
+        Assert.Equal(
+            ("ReleaseNotes_Title", 1, 0, 1),
+            (cut.Find(".modal-shell__title").TextContent.Trim(),
+                cut.FindAll("[aria-label='ReleaseNotes_Back']").Count,
+                cut.FindAll(".modal-shell__footer").Count,
+                cut.FindComponents<ReleaseNotesView>().Count));
+    }
+
+    [Fact]
+    public void Click_BackButton_ReturnsToSettingsContent()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+        cut.Find(".version-link").Click();
+
+        // Act.
+        cut.Find("[aria-label='ReleaseNotes_Back']").Click();
+
+        // Assert.
+        Assert.Equal("Settings_Title", cut.Find(".modal-shell__title").TextContent.Trim());
+        Assert.Single(cut.FindAll(".modal-shell__footer"));
+    }
+
+    [Fact]
+    public void Render_ShowReleaseNotesOnOpen_OpensOnReleaseNotesAndResetsOnReopen()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = Render<SettingsModal>(parameters => parameters
+            .Add(x => x.IsOpen, true)
+            .Add(x => x.ShowReleaseNotesOnOpen, true));
+        var titleWhenOpened = cut.Find(".modal-shell__title").TextContent.Trim();
+
+        // Act.
+        cut.Render(parameters => parameters.Add(x => x.IsOpen, false).Add(x => x.ShowReleaseNotesOnOpen, false));
+        cut.Render(parameters => parameters.Add(x => x.IsOpen, true).Add(x => x.ShowReleaseNotesOnOpen, false));
+
+        // Assert.
+        Assert.Equal(
+            ("ReleaseNotes_Title", "Settings_Title"),
+            (titleWhenOpened, cut.Find(".modal-shell__title").TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Render_ClosedAndReopenedAfterViewingReleaseNotes_ShowsSettingsContent()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+        cut.Find(".version-link").Click();
+
+        // Act.
+        cut.Render(parameters => parameters.Add(x => x.IsOpen, false));
+        cut.Render(parameters => parameters.Add(x => x.IsOpen, true));
+
+        // Assert.
+        Assert.Equal(
+            ("Settings_Title", 0),
+            (cut.Find(".modal-shell__title").TextContent.Trim(), cut.FindAll(".release-notes").Count));
+    }
+
+    [Fact]
+    public void Click_VersionLink_HidesLogoutButton()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+
+        // Act.
+        cut.Find(".version-link").Click();
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".modal-btn--danger"));
+    }
+
+    [Fact]
+    public void Click_VersionLink_KeepsOneDialogOnly()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+
+        // Act.
+        cut.Find(".version-link").Click();
+
+        // Assert.
+        Assert.Single(cut.FindAll("[role='dialog']"));
+    }
+
+    [Fact]
+    public void Render_Open_VersionLinkAndBackButtonHaveAccessibleNames()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+        var versionLinkName = cut.Find(".version-link").GetAttribute("aria-label");
+
+        // Act.
+        cut.Find(".version-link").Click();
+
+        // Assert.
+        Assert.Equal(
+            ("VersionLink_AriaLabel", "ReleaseNotes_Back"),
+            (versionLinkName, cut.Find(".settings-modal__back-btn").GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void Render_Open_VersionLinkLooksLikeLinkAndNotLikeButton()
+    {
+        // Arrange & Act.
+        var cut = RenderModal(isOpen: true);
+
+        // Assert.
+        var versionLink = cut.Find(".settings-modal__version button");
+        Assert.Equal(
+            ("version-link", 0),
+            (versionLink.GetAttribute("class"), cut.FindAll(".settings-modal__version [class*='btn']").Count));
+    }
+
     private IRenderedComponent<SettingsModal> RenderModal(bool isOpen, Action? onClose = null)
     {
         return Render<SettingsModal>(parameters => parameters
             .Add(x => x.IsOpen, isOpen)
             .Add(x => x.OnClose, EventCallback.Factory.Create(this, onClose ?? (() => { }))));
+    }
+
+    private void SetupReleaseNotesService()
+    {
+        this.RegisterReleaseNotesService();
     }
 }

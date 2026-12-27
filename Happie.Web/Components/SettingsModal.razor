@@ -1,12 +1,18 @@
 @inject IStringLocalizer<AppStrings> Localizer
 @inject SessionService SessionService
-@inject IConfiguration Configuration
 
 @* The parent controls the open state. *@
 <ModalShell IsOpen="IsOpen"
-            Title="@Localizer["Settings_Title"]"
+            Title="@(_showReleaseNotes ? Localizer["ReleaseNotes_Title"] : Localizer["Settings_Title"])"
+            TitlePrefix="@(_showReleaseNotes ? BackButton : null)"
+            Footer="@(_showReleaseNotes ? null : LogoutFooter)"
             OnClose="OnClose">
-    <ChildContent>
+    @if (_showReleaseNotes)
+    {
+        <ReleaseNotesView />
+    }
+    else
+    {
         <div class="settings-modal__body">
             <section class="settings-modal__section">
                 <h3 class="settings-modal__label">@Localizer["Settings_Language"]</h3>
@@ -16,14 +22,9 @@
                 <h3 class="settings-modal__label">@Localizer["Settings_Appearance"]</h3>
                 <ThemeSwitcher />
             </section>
-            <p class="settings-modal__version">@Localizer["Settings_Version"]: v@(Configuration["AppVersion"])</p>
+            <p class="settings-modal__version">@Localizer["Settings_Version"]: <VersionLink OnClick="ShowReleaseNotes" /></p>
         </div>
-    </ChildContent>
-    <Footer>
-        <div class="modal-actions">
-            <button class="modal-btn modal-btn--danger" @onclick="LogoutAsync">@Localizer["Logout"]</button>
-        </div>
-    </Footer>
+    }
 </ModalShell>
 
 @code {
@@ -31,9 +32,55 @@
     [Parameter]
     public bool IsOpen { get; set; }
 
+    /// <summary>Opens the dialog directly on the release notes view. Applied each time the dialog opens.</summary>
+    [Parameter]
+    public bool ShowReleaseNotesOnOpen { get; set; }
+
     /// <summary>Callback invoked when the user closes the dialog.</summary>
     [Parameter]
     public EventCallback OnClose { get; set; }
+
+    private bool _showReleaseNotes;
+
+    private bool _wasOpen;
+
+    private RenderFragment BackButton => __builder =>
+    {
+        <button type="button"
+                class="settings-modal__back-btn"
+                aria-label="@Localizer["ReleaseNotes_Back"]"
+                @onclick="ShowSettings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+    };
+
+    private RenderFragment LogoutFooter => __builder =>
+    {
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn--danger" @onclick="LogoutAsync">@Localizer["Logout"]</button>
+        </div>
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_wasOpen)
+            _showReleaseNotes = ShowReleaseNotesOnOpen;
+
+        _wasOpen = IsOpen;
+    }
+
+    private void ShowReleaseNotes()
+    {
+        _showReleaseNotes = true;
+    }
+
+    private void ShowSettings()
+    {
+        _showReleaseNotes = false;
+    }
 
     private async Task LogoutAsync()
     {

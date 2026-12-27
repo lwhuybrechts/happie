@@ -1,0 +1,13 @@
+@inject IStringLocalizer<AppStrings> Localizer
+@inject IConfiguration Configuration
+
+<button type="button"
+        class="version-link"
+        aria-label="@Localizer["VersionLink_AriaLabel"]"
+        @onclick="OnClick">v@(Configuration["AppVersion"])</button>
+
+@code {
+    /// <summary>Callback invoked when the user activates the link.</summary>
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+}

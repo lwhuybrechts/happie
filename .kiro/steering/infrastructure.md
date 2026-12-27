@@ -87,6 +87,23 @@ az keyvault secret set --vault-name happie-kv --name SecretName --value "secret-
 | `AZURE_STATIC_WEB_APPS_API_TOKEN` | SWA deployment token (see command above) |
 | `AZURE_FUNCTIONAPP_PUBLISH_PROFILE` | Functions publish profile XML (see command above) |
 
+## Release Notes Commit-Back (`commit-release-notes` job)
+
+The `Build and Deploy` workflow (`.github/workflows/deploy.yml`) stamps the unreleased release notes into an entry for the new version during `build-and-test` and uploads it as the `release-notes-entry` artifact. The `commit-release-notes` job then commits that entry back to `main`.
+
+- **When it runs**: after `build-and-test`, `deploy-swa` and `deploy-functions` all succeeded, and only when the build produced an entry (`has_entry == 'true'`). A failed deployment never commits.
+- **What it does**: checks out `main`, runs the `apply` command of `tools/ReleaseNotes/Happie.ReleaseNotesTool`, stages only `Happie.Web/wwwroot/release-notes.json`, and commits as `github-actions[bot]` with the message `Update release notes for <version> [skip ci]`, then pushes to `main`.
+- **Nothing to commit**: when the entry is already applied, the job exits 0. Any other failure (`apply`, `git add`, `git commit`) fails the job.
+- **Rejected push**: the job fetches, resets to `origin/main`, applies again and pushes once more. A second rejection fails the job.
+- **Permission**: `permissions: contents: write` is set on this job only. All other jobs keep the default read-only token permissions. Do not widen it to the workflow level.
+
+### Branch protection on `main`
+
+Whether `main` is protected was not confirmed when this was written. Check it under repository Settings, Branches (or Rules, Rulesets).
+
+- **If `main` is not protected**: no further setup is needed. The `GITHUB_TOKEN` with `contents: write` can push.
+- **If `main` is protected** (required pull requests, required status checks or a push restriction): the push from `github-actions[bot]` is rejected, and the job fails after its retry. Add `github-actions[bot]` to the bypass list of the rule or ruleset (rulesets: Bypass list, GitHub Actions app; classic rules: allow the actor to bypass or push). The commit message contains `[skip ci]`, so the push does not start another deployment.
+
 ## Custom Domain
 
 - **Domain**: `happie.dev` (registered via Cloudflare Registrar)

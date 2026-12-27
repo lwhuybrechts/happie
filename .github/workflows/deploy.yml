@@ -15,6 +15,9 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+      has_entry: ${{ steps.stamp-notes.outputs.has_entry }}
 
     steps:
       - name: Checkout repository
@@ -50,12 +53,35 @@ jobs:
       - name: Run Integration tests
         run: dotnet test Happie.Api.IntegrationTests --configuration Release --no-build --verbosity normal
 
-      - name: Stamp version in appsettings.json
+      - name: Compute version
+        id: version
         run: |
           BASE_VERSION=$(cat version.txt | tr -d '\n\r')
           VERSION="${BASE_VERSION}.${{ github.run_number }}"
-          sed -i "s/\"AppVersion\": \"1.0.0\"/\"AppVersion\": \"$VERSION\"/" Happie.Web/wwwroot/appsettings.json
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
           echo "App version: $VERSION"
+
+      - name: Stamp version in appsettings.json
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          sed -i "s/\"AppVersion\": \"1.0.0\"/\"AppVersion\": \"$VERSION\"/" Happie.Web/wwwroot/appsettings.json
+
+      # Moves the unreleased notes into an entry for this version. Writes no entry file when nothing is unreleased.
+      - name: Stamp release notes
+        id: stamp-notes
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-notes-entry"
+          ENTRY_FILE="$RUNNER_TEMP/release-notes-entry/entry.json"
+          BUILD_DATE=$(date -u +%Y-%m-%d)
+          dotnet run --project tools/ReleaseNotes/Happie.ReleaseNotesTool -- stamp --file Happie.Web/wwwroot/release-notes.json --version "$VERSION" --date "$BUILD_DATE" --entry-out "$ENTRY_FILE"
+          if [ -f "$ENTRY_FILE" ]; then
+            echo "has_entry=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_entry=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish Happie.Web
         run: dotnet publish Happie.Web --configuration Release --output ./publish/web
@@ -75,6 +101,14 @@ jobs:
           name: happie-api
           path: ./publish/api
           include-hidden-files: true
+
+      - name: Upload release notes entry
+        if: steps.stamp-notes.outputs.has_entry == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes-entry
+          path: ${{ runner.temp }}/release-notes-entry/entry.json
+          if-no-files-found: error
 
   # Runs the Playwright end-to-end tests against the full local stack, in parallel with build-and-test.
   # The test fixture starts Azurite, the Functions API and the Blazor dev server itself.
@@ -166,3 +200,77 @@ jobs:
           app-name: happie-func
           package: ./api
           publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
+
+  # Commits the stamped release notes entry back to main after both deployments succeeded.
+  # Skipped when the build produced no entry. The only job with write access to the repository.
+  commit-release-notes:
+    runs-on: ubuntu-latest
+    needs: [build-and-test, deploy-swa, deploy-functions]
+    if: needs.build-and-test.outputs.has_entry == 'true'
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Download release notes entry
+        uses: actions/download-artifact@v8
+        with:
+          name: release-notes-entry
+          path: ${{ runner.temp }}/release-notes-entry
+
+      - name: Apply and push release notes
+        shell: bash
+        env:
+          VERSION: ${{ needs.build-and-test.outputs.version }}
+        run: |
+          set -euo pipefail
+          ENTRY_FILE="$RUNNER_TEMP/release-notes-entry/entry.json"
+          NOTES_FILE="Happie.Web/wwwroot/release-notes.json"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Returns 0 after committing, 10 when there is nothing to commit, and any other code on a real failure.
+          # Every command is chained with "|| return" because set -e does not apply inside a function called from a condition.
+          apply_and_commit() {
+            dotnet run --project tools/ReleaseNotes/Happie.ReleaseNotesTool -- apply --file "$NOTES_FILE" --entry "$ENTRY_FILE" || return 1
+            git add -- "$NOTES_FILE" || return 1
+            if git diff --cached --quiet; then
+              echo "Release notes for $VERSION are already applied."
+              return 10
+            fi
+            git commit -m "Update release notes for $VERSION [skip ci]" || return 1
+          }
+
+          status=0
+          apply_and_commit || status=$?
+          if [ "$status" -eq 10 ]; then
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+
+          if git push origin HEAD:main; then
+            exit 0
+          fi
+
+          echo "Push rejected. Retrying on the latest main."
+          git fetch origin main
+          git reset --hard origin/main
+          status=0
+          apply_and_commit || status=$?
+          if [ "$status" -eq 10 ]; then
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          git push origin HEAD:main

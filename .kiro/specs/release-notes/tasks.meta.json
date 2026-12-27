@@ -1,0 +1,717 @@
+{
+  "pbtResults": {
+    "1.7 Write property test for language selection with fallback (Property 3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798400840570
+    },
+    "1.8 Write property test for unique versions (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798400850779
+    },
+    "1.9 Write property test for complete entries and notes (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798400959466
+    },
+    "1.11 Write property test for stamping with nothing unreleased (Property 7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798401026409
+    },
+    "1.10 Write property test for stamping with unreleased notes (Property 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798401064018
+    },
+    "1.12 Write property test for stamping an existing version (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798401068931
+    },
+    "1.13 Write property test for applying a stamped entry (Property 9)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798401071633
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the model types in `Happie.Shared/ReleaseNotes/`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701205
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400709003
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400745051
+      }
+    ],
+    "1.2 Create `ReleaseNotesSerializer`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701356
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400747401
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400785198
+      }
+    ],
+    "1.3 Implement `ReleaseNotesFile.GetOrderedReleases()` and `Validate()`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701474
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400747851
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400785766
+      }
+    ],
+    "1.4 Create `ReleaseNotesStamper` with `Stamp` and `Apply`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701567
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400788608
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400908425
+      }
+    ],
+    "1.5 Write property test for serialization round trip (Property 1)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701673
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400789172
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400909197
+      }
+    ],
+    "1.6 Write property test for release ordering (Property 2)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701739
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400789956
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400909657
+      }
+    ],
+    "1.7 Write property test for language selection with fallback (Property 3)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701852
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400790468
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400910194
+      }
+    ],
+    "1.8 Write property test for unique versions (Property 4)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400701946
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400790996
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400910714
+      }
+    ],
+    "1.9 Write property test for complete entries and notes (Property 5)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702033
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400914763
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400967769
+      }
+    ],
+    "1.10 Write property test for stamping with unreleased notes (Property 6)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702117
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400970055
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401078573
+      }
+    ],
+    "1.11 Write property test for stamping with nothing unreleased (Property 7)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702214
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400970857
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401079379
+      }
+    ],
+    "1.12 Write property test for stamping an existing version (Property 8)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702304
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400971366
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401079890
+      }
+    ],
+    "1.13 Write property test for applying a stamped entry (Property 9)": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702388
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400971933
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401080414
+      }
+    ],
+    "2. Checkpoint: shared logic": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702482
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401082937
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401147224
+      }
+    ],
+    "3.1 Create the console project `tools/ReleaseNotes/Happie.ReleaseNotesTool`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702595
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401149531
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401201115
+      }
+    ],
+    "3.2 Write example tests for the tool commands": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702688
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401205339
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401286728
+      }
+    ],
+    "3.3 Update `.github/workflows/deploy.yml`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702793
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401206047
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401288083
+      }
+    ],
+    "3.4 Document the commit-back requirements in `infrastructure.md`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400702893
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401290554
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401379938
+      }
+    ],
+    "4.1 Create `Happie.Web/wwwroot/release-notes.json`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703006
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401150332
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401199200
+      }
+    ],
+    "4.2 Create `ReleaseNotesService` and register it": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703087
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401206735
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401287367
+      }
+    ],
+    "4.3 Write tests for `ReleaseNotesService`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703157
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401291336
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401379592
+      }
+    ],
+    "5.1 Add the `VersionLink` component and the new resource strings": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703254
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401150900
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401199824
+      }
+    ],
+    "5.2 Create `ReleaseNotesView`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703358
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401291989
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401378842
+      }
+    ],
+    "5.3 Update `SettingsModal`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703441
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401382188
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401474745
+      }
+    ],
+    "5.4 Update `SettingsButton`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703524
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401475452
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401495004
+      }
+    ],
+    "5.5 Update `Sidebar` and its CSS": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703622
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401495820
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401579764
+      }
+    ],
+    "5.6 Write bUnit tests for the UI components": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703732
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401580492
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402423611
+      }
+    ],
+    "5.7 Add Playwright placement checks and screenshot manifest entries": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400703878
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401581133
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402423975
+      }
+    ],
+    "6. Checkpoint: code complete": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704091
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402426094
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402565159
+      }
+    ],
+    "7.1 Write `.kiro/steering/release-notes.md`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704331
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401151558
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401200487
+      }
+    ],
+    "7.2 Update `project-context.md`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704472
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401207156
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401285865
+      }
+    ],
+    "8.1 Collect the deployed versions and their changes": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704617
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402565956
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402666171
+      }
+    ],
+    "8.2 Draft the notes and the review document": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704739
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402666584
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402794699
+      }
+    ],
+    "8.3 Process the user's feedback on the review document": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704881
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402795555
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403553930
+      }
+    ],
+    "8.4 Merge the approved entries into `release-notes.json`": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400704995
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403554628
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403600345
+      }
+    ],
+    "9.1 Check that the prompt file is in the Git history": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400705127
+      },
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403601128
+      },
+      {
+        "executionId": "360d25ab-fd3f-452d-8111-cc416e000282",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403649369
+      },
+      {
+        "executionId": "360d25ab-fd3f-452d-8111-cc416e000282",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403669418
+      }
+    ],
+    "9.2 Delete the prompt file": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798400705242
+      },
+      {
+        "executionId": "360d25ab-fd3f-452d-8111-cc416e000282",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403670160
+      },
+      {
+        "executionId": "360d25ab-fd3f-452d-8111-cc416e000282",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403686411
+      }
+    ],
+    "1. Shared release notes models, serializer, validation and stamper": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401080553
+      }
+    ],
+    "7. Steering and project documentation": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401286063
+      }
+    ],
+    "4. Data file and web service": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401379693
+      }
+    ],
+    "3. Stamping tool and pipeline": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798401380055
+      }
+    ],
+    "5. User interface": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798402424091
+      }
+    ],
+    "8. Backfill of earlier versions": [
+      {
+        "executionId": "89599ff6-5b25-4f8b-a3c9-37e16e8e16f4",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403600408
+      }
+    ],
+    "9. Remove the feature prompt file": [
+      {
+        "executionId": "360d25ab-fd3f-452d-8111-cc416e000282",
+        "chatSessionId": "sess_7fae0706-61b5-4ab8-a81c-c2bd617f2c91",
+        "timestamp": 1798403686498
+      }
+    ]
+  }
+}

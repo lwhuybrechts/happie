@@ -62,18 +62,31 @@
         </div>
 
         <div class="sidebar__bottom-row">
-            <HousemateAvatar Name="@(ActiveHousemateService.Name ?? "")"
-                             Color="@(ActiveHousemateService.Color ?? "#888888")"
-                             ShowHoverEffect="true"
-                             OnClick="NavigateToHousemates" />
+            <div class="sidebar__bottom-start">
+                <HousemateAvatar Name="@(ActiveHousemateService.Name ?? "")"
+                                 Color="@(ActiveHousemateService.Color ?? "#888888")"
+                                 ShowHoverEffect="true"
+                                 OnClick="NavigateToHousemates" />
+            </div>
 
-            <SettingsButton />
+            <VersionLink OnClick="OpenReleaseNotes" />
+
+            <div class="sidebar__bottom-end">
+                <SettingsButton @ref="_settingsButton" />
+            </div>
         </div>
     </div>
 </aside>
 
 @code {
     private string _currentUri = string.Empty;
+
+    private SettingsButton? _settingsButton;
+
+    private Task OpenReleaseNotes()
+    {
+        return _settingsButton is null ? Task.CompletedTask : _settingsButton.OpenReleaseNotes();
+    }
 
     protected override void OnInitialized()
     {

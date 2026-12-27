@@ -14,6 +14,7 @@ public class SettingsButtonTests : BunitContext
     public SettingsButtonTests()
     {
         this.RegisterSettingsServicesWithRealLocalization();
+        this.RegisterReleaseNotesService();
     }
 
     [Theory]
@@ -97,6 +98,40 @@ public class SettingsButtonTests : BunitContext
 
         // Assert.
         Assert.Single(cut.FindAll("[role='dialog']"));
+    }
+
+    [Fact]
+    public async Task OpenReleaseNotes_Always_OpensDialogOnReleaseNotesView()
+    {
+        // Arrange.
+        var cut = Render<SettingsButton>();
+
+        // Act.
+        await cut.InvokeAsync(() => cut.Instance.OpenReleaseNotes());
+
+        // Assert.
+        Assert.Equal(
+            (1, 1, 0),
+            (cut.FindAll("[role='dialog']").Count,
+                cut.FindAll(".release-notes").Count,
+                cut.FindAll(".settings-modal__body").Count));
+    }
+
+    [Fact]
+    public async Task Click_SettingsButtonAfterReleaseNotes_OpensSettingsContent()
+    {
+        // Arrange.
+        var cut = Render<SettingsButton>();
+        await cut.InvokeAsync(() => cut.Instance.OpenReleaseNotes());
+        cut.Find(".modal-shell__close-btn").Click();
+
+        // Act.
+        cut.Find("button.settings-btn").Click();
+
+        // Assert.
+        Assert.Equal(
+            (1, 0),
+            (cut.FindAll(".settings-modal__body").Count, cut.FindAll(".release-notes").Count));
     }
 
     private static void SetupCulture(string culture)

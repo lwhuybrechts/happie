@@ -12,6 +12,7 @@ public class SidebarTests : BunitContext
     public SidebarTests()
     {
         this.RegisterSettingsServices();
+        this.RegisterReleaseNotesService();
     }
 
     [Fact]
@@ -27,13 +28,45 @@ public class SidebarTests : BunitContext
     }
 
     [Fact]
-    public void Render_Always_DoesNotShowAppVersion()
+    public void Render_Always_ShowsAppVersionAsLink()
     {
         // Arrange & Act.
         var cut = Render<Sidebar>();
 
         // Assert.
-        Assert.DoesNotContain(SettingsServicesExtensions.AppVersion, cut.Markup);
+        Assert.Contains(SettingsServicesExtensions.AppVersion, cut.Find("button.version-link").TextContent);
+    }
+
+    [Fact]
+    public void Render_Always_BottomRowHoldsAvatarVersionLinkAndSettingsButtonInOrder()
+    {
+        // Arrange & Act.
+        var cut = Render<Sidebar>();
+
+        // Assert.
+        var children = cut.Find(".sidebar__bottom-row").Children;
+        Assert.Equal(
+            ("sidebar__bottom-start version-link sidebar__bottom-end", 1, 1),
+            (string.Join(" ", children.Select(x => x.GetAttribute("class"))),
+                children[0].QuerySelectorAll(".avatar").Length,
+                children[2].QuerySelectorAll("button.settings-btn").Length));
+    }
+
+    [Fact]
+    public void Click_VersionLink_OpensSettingsModalOnReleaseNotesView()
+    {
+        // Arrange.
+        var cut = Render<Sidebar>();
+
+        // Act.
+        cut.Find("button.version-link").Click();
+
+        // Assert.
+        Assert.Equal(
+            (1, 1, 0),
+            (cut.FindAll("[role='dialog']").Count,
+                cut.FindAll(".release-notes").Count,
+                cut.FindAll(".settings-modal__body").Count));
     }
 
     [Fact]

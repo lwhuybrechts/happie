@@ -7,4 +7,5 @@
   <Project Path="Happie.Shared.Tests/Happie.Shared.Tests.csproj" />
   <Project Path="Happie.Web/Happie.Web.csproj" />
   <Project Path="Happie.Web.Tests/Happie.Web.Tests.csproj" />
+  <Project Path="tools/ReleaseNotes/Happie.ReleaseNotesTool/Happie.ReleaseNotesTool.csproj" />
 </Solution>

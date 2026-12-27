@@ -49,6 +49,11 @@ public class AppStringsThemeKeysTests
             "Settings_Language",
             "Settings_Appearance",
             "Settings_Version",
+            "ReleaseNotes_Title",
+            "ReleaseNotes_Back",
+            "ReleaseNotes_Empty",
+            "ReleaseNotes_LoadFailed",
+            "VersionLink_AriaLabel",
         };
 
     private static Dictionary<string, string> LoadValues(string resxFileName)
