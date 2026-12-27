@@ -171,3 +171,9 @@
 .sidebar__logout-btn:hover .sidebar__logout-icon {
     stroke: var(--color-text-soft);
 }
+/* The version looks like it did before it became a link: small, grey and monospace. */
+.sidebar__bottom-row ::deep .version-link {
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--color-text-dim);
+}

@@ -1,5 +1,7 @@
 {
-  "unreleased": [],
+  "unreleased": [
+    { "nl": "Versiegeschiedenis toegevoegd", "en": "Added release notes" }
+  ],
   "releases": [
     {
       "version": "1.0.132",
