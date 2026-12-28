@@ -97,7 +97,7 @@
       "version": "1.0.84",
       "date": "2026-07-03",
       "notes": [
-        { "nl": "Zwiepen tussen maanden in de kalender toegevoegd", "en": "Swiping between months in the calendar added" },
+        { "nl": "Swipen tussen maanden in de kalender toegevoegd", "en": "Swiping between months in the calendar added" },
         { "nl": "Diverse bugs opgelost", "en": "Various bugs fixed" }
       ]
     },
@@ -105,7 +105,7 @@
       "version": "1.0.80",
       "date": "2026-07-01",
       "notes": [
-        { "nl": "Zwiepen tussen dagen met een voorbeeld van de naastgelegen dagen", "en": "Swiping between days with a preview of the adjacent days", "nlDetails": "Als je in het dagplan swiped naar een andere dag, schuift die dag al in beeld terwijl je swiped. Zo zie je waar je naartoe gaat.", "enDetails": "When you swipe to another day in the day plan, that day slides into view while you swipe. This way you can see where you are going." }
+        { "nl": "Swipen tussen dagen met een voorbeeld van de naastgelegen dagen", "en": "Swiping between days with a preview of the adjacent days", "nlDetails": "Als je in het dagplan swipet naar een andere dag, schuift die dag al in beeld terwijl je swipet. Zo zie je waar je naartoe gaat.", "enDetails": "When you swipe to another day in the day plan, that day slides into view while you swipe. This way you can see where you are going." }
       ]
     },
     {
