@@ -187,8 +187,13 @@ else
     private const int HeaderHeight = 50;
 
     // Scroll position preservation on data prepend.
-    private int _previousDateCount;
     private bool _needsScrollAdjust;
+
+    // Whether the scroll compensation is running.
+    private bool _isAdjustingScroll;
+
+    // The start date of the previous parameter set.
+    private DateOnly _previousStartDate;
 
     protected override void OnParametersSet()
     {
@@ -203,12 +208,12 @@ else
         // Show the expand button only when constrained and there are more rows than the limit.
         _showExpandButton = MaxVisibleRows.HasValue && Rows.Count > MaxVisibleRows.Value;
 
-        // If dates were prepended (count increased while loading more), flag for scroll adjustment.
-        if (oldCount > 0 && _visibleDates.Count > oldCount && _isLoadingMore)
-        {
-            _previousDateCount = oldCount;
+        // If dates were prepended (start date moved earlier), flag for scroll adjustment. This does not
+        // depend on the loading guard, because the parent may update the start date after the callback returned.
+        if (oldCount > 0 && StartDate < _previousStartDate)
             _needsScrollAdjust = true;
-        }
+
+        _previousStartDate = StartDate;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -224,9 +229,18 @@ else
         if (_needsScrollAdjust)
         {
             _needsScrollAdjust = false;
-            var addedDays = _visibleDates.Count - _previousDateCount;
-            var scrollAdjust = addedDays * CellWidth;
-            await JS.InvokeVoidAsync("happie.timelineChart.adjustScroll", _scrollRef, scrollAdjust);
+            _isAdjustingScroll = true;
+            _isLoadingMore = true;
+            try
+            {
+                await JS.InvokeVoidAsync("happie.timelineChart.adjustScroll", _scrollRef);
+            }
+            finally
+            {
+                // Allow the next load only after the compensation is done.
+                _isAdjustingScroll = false;
+                _isLoadingMore = false;
+            }
         }
     }
 
@@ -238,8 +252,19 @@ else
             return;
 
         _isLoadingMore = true;
-        await OnLoadMore.InvokeAsync();
-        _isLoadingMore = false;
+        try
+        {
+            await OnLoadMore.InvokeAsync();
+        }
+        catch
+        {
+            _isLoadingMore = false;
+            throw;
+        }
+
+        // When days were added, OnAfterRenderAsync resets the flag after the scroll compensation.
+        if (!_needsScrollAdjust && !_isAdjustingScroll)
+            _isLoadingMore = false;
     }
 
     private async Task ToggleExpanded()

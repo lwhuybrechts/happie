@@ -1,0 +1,172 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write the bug condition exploration test": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458042028
+      },
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458046737
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459320590
+      }
+    ],
+    "2.1 Add bUnit tests for `TimelineChart` in `Happie.Web.Tests`": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458042952
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459322602
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459386909
+      }
+    ],
+    "2.2 Add an end-to-end preservation check for `DishStatsPage`": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043087
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459389693
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459658938
+      }
+    ],
+    "3.1 Update `happie.timelineChart` in `Happie.Web/wwwroot/index.html`": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043216
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459661908
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459760199
+      }
+    ],
+    "3.2 Update `Happie.Web/Components/TimelineChart.razor`": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043309
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459763150
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459857044
+      }
+    ],
+    "3.3 Add a bUnit test for the fix": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043381
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459859706
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459951832
+      }
+    ],
+    "3.4 Verify the bug condition exploration test now passes": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043449
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459954423
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460009875
+      }
+    ],
+    "3.5 Verify the preservation tests still pass": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043551
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460012562
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460106708
+      }
+    ],
+    "4. Checkpoint": [
+      {
+        "executionId": "94629dd6-0129-43e3-bf8d-b1462fbd8611",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798458043626
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460109326
+      },
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460443743
+      }
+    ],
+    "2. Write preservation tests (before the fix)": [
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798459659056
+      }
+    ],
+    "3. Fix the scroll jump when months are loaded": [
+      {
+        "executionId": "7a8ad414-3263-43e5-8919-2eb659039b2e",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798460106826
+      }
+    ]
+  }
+}
