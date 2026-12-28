@@ -15,7 +15,7 @@
     {
         <p class="release-notes__message" role="alert">@Localizer["ReleaseNotes_LoadFailed"]</p>
     }
-    else if (_releases.Count == 0)
+    else if (_releases.Count == 0 && _previousReleases.Count == 0)
     {
         <p class="release-notes__message">@Localizer["ReleaseNotes_Empty"]</p>
     }
@@ -25,15 +25,19 @@
 
         @foreach (var entry in _releases)
         {
-            <section class="release-notes__entry">
-                <h3 class="release-notes__version">v@(entry.Version) <span class="release-notes__date">@FormatDate(entry.Date)</span></h3>
-                <ul class="release-notes__list">
-                    @foreach (var note in entry.Notes)
-                    {
-                        <li>@note.GetText(locale)</li>
-                    }
-                </ul>
-            </section>
+            @RenderEntry(entry, locale)
+        }
+
+        @if (_showPrevious)
+        {
+            @foreach (var entry in _previousReleases)
+            {
+                @RenderEntry(entry, locale)
+            }
+        }
+        else if (_previousReleases.Count > 0)
+        {
+            <button type="button" class="release-notes__previous" @onclick="ShowPrevious">@Localizer["WhatsNew_ShowPrevious"]</button>
         }
     }
 </div>
@@ -43,14 +47,48 @@
 
     private bool _hasFailed;
 
+    private bool _showPrevious;
+
+    // The entries that render at first.
     private IReadOnlyList<ReleaseNoteEntry> _releases = [];
+
+    // The entries behind the previous versions button. Empty without NewSinceVersion.
+    private IReadOnlyList<ReleaseNoteEntry> _previousReleases = [];
+
+    private readonly HashSet<(string Version, int Index)> _expanded = [];
+
+    /// <summary>
+    /// When set, only the releases newer than this version render, with their details expanded.
+    /// Older releases stay behind a button.
+    /// </summary>
+    [Parameter]
+    public string? NewSinceVersion { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             var releaseNotes = await ReleaseNotesService.LoadAsync();
-            _releases = releaseNotes.GetOrderedReleases();
+
+            if (NewSinceVersion is null)
+            {
+                _releases = releaseNotes.GetOrderedReleases();
+            }
+            else
+            {
+                var partition = releaseNotes.Partition(NewSinceVersion);
+                _releases = partition.NewEntries;
+                _previousReleases = partition.PreviousEntries;
+
+                foreach (var entry in _releases)
+                {
+                    for (var index = 0; index < entry.Notes.Count; index++)
+                    {
+                        if (HasDetails(entry.Notes[index]))
+                            _expanded.Add((entry.Version, index));
+                    }
+                }
+            }
         }
         catch (Exception)
         {
@@ -61,6 +99,56 @@
             _isLoading = false;
         }
     }
+
+    private RenderFragment RenderEntry(ReleaseNoteEntry entry, Locale locale) => __builder =>
+    {
+        <section class="release-notes__entry">
+            <h3 class="release-notes__version">v@(entry.Version) <span class="release-notes__date">@FormatDate(entry.Date)</span></h3>
+            <ul class="release-notes__list">
+                @for (var index = 0; index < entry.Notes.Count; index++)
+                {
+                    var noteIndex = index;
+                    var note = entry.Notes[noteIndex];
+                    var text = note.GetText(locale);
+                    var details = note.GetDetails(locale);
+
+                    <li>
+                        @if (details is null)
+                        {
+                            @text
+                        }
+                        else
+                        {
+                            var isExpanded = _expanded.Contains((entry.Version, noteIndex));
+
+                            <button type="button" class="release-notes__toggle" aria-expanded="@(isExpanded ? "true" : "false")" @onclick="() => Toggle(entry.Version, noteIndex)">
+                                <span>@text</span>
+                                <svg class="release-notes__chevron @(isExpanded ? "release-notes__chevron--expanded" : "")" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9" />
+                                </svg>
+                            </button>
+
+                            @if (isExpanded)
+                            {
+                                <p class="release-notes__details">@details</p>
+                            }
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    };
+
+    private static bool HasDetails(LocalizedNote note) =>
+        note.GetDetails(Locale.Nl) is not null || note.GetDetails(Locale.En) is not null;
+
+    private void Toggle(string version, int index)
+    {
+        if (!_expanded.Remove((version, index)))
+            _expanded.Add((version, index));
+    }
+
+    private void ShowPrevious() => _showPrevious = true;
 
     private static string FormatDate(string date)
     {

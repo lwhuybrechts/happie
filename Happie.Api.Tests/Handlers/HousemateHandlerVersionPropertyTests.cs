@@ -43,7 +43,7 @@ public class HousemateHandlerVersionPropertyTests
                 var housemateId = Guid.NewGuid();
 
                 // Act.
-                var outcome = await _handler.ReportVersionAsync(householdId, housemateId, version);
+                var outcome = (await _handler.ReportVersionAsync(householdId, housemateId, version)).Outcome;
 
                 // Assert outcome is ValidationError.
                 var correctOutcome = (outcome == ReportVersionOutcome.ValidationError)
@@ -60,6 +60,73 @@ public class HousemateHandlerVersionPropertyTests
                 return correctOutcome;
             });
     }
+
+    // Feature: whats-new, Property 7: The report returns the stored version and stores the reported one.
+    /// <summary>
+    /// For any stored version (or none) and any reported version other than 1.0.0, the handler returns the
+    /// stored version as previous version and stores the trimmed reported version.
+    /// Validates: Requirements 6.1, 6.2, 6.3
+    /// </summary>
+    [Property(MaxTest = 100)]
+    public Property ReportVersionAsync_AnyStoredAndReportedVersion_ReturnsStoredAndStoresReported()
+    {
+        return Prop.ForAll(
+            StoredVersionArb(),
+            ReportedVersionArb(),
+            async (storedVersion, reportedVersion) =>
+            {
+                var householdId = Guid.NewGuid();
+                var housemateId = Guid.NewGuid();
+                Housemate? upserted = null;
+
+                _housemateRepositoryMock
+                    .Setup(x => x.GetAsync(householdId, housemateId, It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(new Housemate(housemateId, householdId, "Alice", "#E91E63", false, AppVersion: storedVersion));
+                _housemateRepositoryMock
+                    .Setup(x => x.UpsertAsync(It.IsAny<Housemate>(), It.IsAny<CancellationToken>()))
+                    .Callback<Housemate, CancellationToken>((housemate, _) => upserted = housemate)
+                    .Returns(Task.CompletedTask);
+
+                // Act.
+                var result = await _handler.ReportVersionAsync(householdId, housemateId, reportedVersion);
+
+                // Assert.
+                var expectedStored = reportedVersion.Trim();
+
+                return (result.Outcome == ReportVersionOutcome.Success
+                        && result.PreviousVersion == storedVersion
+                        && upserted?.AppVersion == expectedStored)
+                    .Label($"Stored '{storedVersion}', reported '{reportedVersion}': got {result.Outcome}, previous '{result.PreviousVersion}', upserted '{upserted?.AppVersion}'");
+            });
+    }
+
+    /// <summary>Generates a stored version that is either absent or a dotted version of 3 to 4 numeric parts.</summary>
+    private static Arbitrary<string?> StoredVersionArb()
+    {
+        var generator = Gen.Choose(0, 4)
+            .SelectMany(choice => choice == 0
+                ? Gen.Constant<string?>(null)
+                : VersionGen().Select(version => (string?)version));
+
+        return Arb.From(generator);
+    }
+
+    /// <summary>Generates a reported version that is not 1.0.0 once trimmed, optionally padded with whitespace.</summary>
+    private static Arbitrary<string> ReportedVersionArb()
+    {
+        var generator = VersionGen()
+            .Where(version => version != "1.0.0")
+            .SelectMany(version => Gen.Elements("", " ", "\t")
+                .Select(padding => padding + version + padding));
+
+        return Arb.From(generator);
+    }
+
+    private static Gen<string> VersionGen() =>
+        Gen.Choose(3, 4)
+            .SelectMany(partCount => Gen.Choose(0, 200)
+                .ArrayOf(partCount)
+                .Select(parts => string.Join('.', parts)));
 
     /// <summary>
     /// Generates whitespace-only strings of 1–10 characters using spaces, tabs, and newlines.

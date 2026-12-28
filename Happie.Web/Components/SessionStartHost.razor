@@ -1,0 +1,36 @@
+@inject ActiveHousemateService ActiveHousemateService
+@inject VersionTracker VersionTracker
+@inject WhatsNewService WhatsNewService
+
+@* Starts the session work once per app lifecycle: the version report and the What's new check. *@
+@if (_sinceVersion is not null)
+{
+    <SettingsModal IsOpen="true" WhatsNewSinceVersion="@_sinceVersion" OnClose="CloseModal" />
+}
+
+@code {
+    private string? _sinceVersion;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !ActiveHousemateService.Id.HasValue)
+            return;
+
+        // The report runs in the background and never blocks rendering.
+        VersionTracker.ReportVersionAsync();
+
+        // Guest sessions never get the What's new modal.
+        if (ActiveHousemateService.IsGuest)
+            return;
+
+        _sinceVersion = await WhatsNewService.CheckAsync();
+
+        if (_sinceVersion is not null)
+            StateHasChanged();
+    }
+
+    private void CloseModal()
+    {
+        _sinceVersion = null;
+    }
+}

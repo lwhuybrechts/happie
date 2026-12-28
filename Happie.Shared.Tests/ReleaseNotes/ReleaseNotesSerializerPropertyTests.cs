@@ -28,6 +28,27 @@ public class ReleaseNotesSerializerPropertyTests
             });
     }
 
+    // Feature: whats-new, Property 1: Serialization round trip with and without details.
+    // Validates: Requirements 2.1, 2.5
+    [Property(MaxTest = 100)]
+    public Property Deserialize_SerializedFileWithDetails_ReturnsEqualFile()
+    {
+        return Prop.ForAll(
+            ReleaseNotesGenerators.FileWithDetails().ToArbitrary(),
+            file =>
+            {
+                // Arrange.
+                var json = ReleaseNotesSerializer.Serialize(file);
+
+                // Act.
+                var result = ReleaseNotesSerializer.Deserialize(json);
+
+                // Assert.
+                return AreEqual(file, result)
+                    .Label($"Round trip changed the file. JSON: {json}");
+            });
+    }
+
     private static bool AreEqual(ReleaseNotesFile expected, ReleaseNotesFile actual) =>
         expected.Unreleased.SequenceEqual(actual.Unreleased)
         && expected.Releases.Count == actual.Releases.Count

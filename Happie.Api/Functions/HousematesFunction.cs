@@ -143,15 +143,15 @@ public class HousematesFunction
         if (!readResult.IsSuccess)
             return readResult.Error;
 
-        var outcome = await _housemateHandler.ReportVersionAsync(householdId, housemateId, readResult.Body.Version!, cancellationToken);
+        var reportResult = await _housemateHandler.ReportVersionAsync(householdId, housemateId, readResult.Body.Version!, cancellationToken);
 
-        return outcome switch
+        return reportResult.Outcome switch
         {
-            ReportVersionOutcome.Success => new NoContentResult(),
+            ReportVersionOutcome.Success => new OkObjectResult(new ReportVersionResponse(reportResult.PreviousVersion)),
             ReportVersionOutcome.Skipped => new NoContentResult(),
             ReportVersionOutcome.NotFound => new NotFoundObjectResult(new ApiErrorResponse("Housemate not found.", ApiErrorCodes.NotFound)),
             ReportVersionOutcome.ValidationError => new UnprocessableEntityObjectResult(new ApiErrorResponse("Version is invalid.", ApiErrorCodes.ValidationError)),
-            _ => throw new InvalidOperationException($"Unhandled {nameof(ReportVersionOutcome)}: {outcome}"),
+            _ => throw new InvalidOperationException($"Unhandled {nameof(ReportVersionOutcome)}: {reportResult.Outcome}"),
         };
     }
 }

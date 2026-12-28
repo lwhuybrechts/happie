@@ -38,6 +38,7 @@ public interface IHousemateHandler
     /// <summary>
     /// Reports the app version for a housemate. Trims the version string, rejects whitespace-only
     /// values, skips the local development version "1.0.0", and persists all other valid versions.
+    /// On success the result carries the version that was stored before it was overwritten.
     /// </summary>
-    Task<ReportVersionOutcome> ReportVersionAsync(Guid householdId, Guid housemateId, string version, CancellationToken cancellationToken = default);
+    Task<ReportVersionResult> ReportVersionAsync(Guid householdId, Guid housemateId, string version, CancellationToken cancellationToken = default);
 }

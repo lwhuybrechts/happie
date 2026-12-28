@@ -54,6 +54,11 @@ public class AppStringsThemeKeysTests
             "ReleaseNotes_Empty",
             "ReleaseNotes_LoadFailed",
             "VersionLink_AriaLabel",
+            "WhatsNew_Title",
+            "WhatsNew_ShowPrevious",
+            "WhatsNew_HintDesktop",
+            "WhatsNew_HintMobile",
+            "WhatsNew_Close",
         };
 
     private static Dictionary<string, string> LoadValues(string resxFileName)

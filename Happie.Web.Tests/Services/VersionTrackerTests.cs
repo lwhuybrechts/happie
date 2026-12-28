@@ -1,4 +1,5 @@
 using System.Net;
+using Happie.Shared.Contracts;
 using Happie.Web.Services;
 using Happie.Web.Tests.Helpers;
 using Microsoft.Extensions.Configuration;
@@ -8,23 +9,6 @@ namespace Happie.Web.Tests.Services;
 
 public class VersionTrackerTests
 {
-    private static VersionTracker CreateTracker(
-        HttpMessageHandler handler,
-        bool isOnline = true,
-        string appVersion = "2.0.0.42")
-    {
-        var httpClient = new HttpClient(handler)
-        {
-            BaseAddress = new Uri("http://localhost/api/")
-        };
-        var connectivityMock = new Mock<IConnectivityService>();
-        connectivityMock.Setup(x => x.IsOnline).Returns(isOnline);
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["AppVersion"] = appVersion })
-            .Build();
-        return new VersionTracker(httpClient, connectivityMock.Object, configuration);
-    }
-
     [Fact]
     public async Task ReportVersionAsync_FreshLogin_FiresExactlyOneHttpRequest()
     {
@@ -170,6 +154,161 @@ public class VersionTrackerTests
         // Assert — the token should be cancellable (from CancellationTokenSource with timeout).
         Assert.True(capturedToken.CanBeCanceled);
     }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_OkWithValue_ReturnsPreviousVersion()
+    {
+        // Arrange.
+        var handler = CreateJsonHandler(HttpStatusCode.OK, new ReportVersionResponse("1.0.5"));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Equal("1.0.5", result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_OkWithNullValue_ReturnsNull()
+    {
+        // Arrange.
+        var handler = CreateJsonHandler(HttpStatusCode.OK, new ReportVersionResponse(null));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_NoContent_ReturnsNull()
+    {
+        // Arrange.
+        var tracker = CreateTracker(new CountingHttpMessageHandler());
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_NotFound_ReturnsNull()
+    {
+        // Arrange.
+        var handler = CreateJsonHandler(HttpStatusCode.NotFound, new ReportVersionResponse("1.0.5"));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_HttpException_ReturnsNull()
+    {
+        // Arrange.
+        var handler = new DelayableHttpMessageHandler(_ =>
+            throw new HttpRequestException("Simulated network failure."));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_Timeout_ReturnsNull()
+    {
+        // Arrange — the handler reports the cancellation the timeout would cause.
+        var handler = new DelayableHttpMessageHandler(_ =>
+            throw new TaskCanceledException("Simulated timeout."));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_Offline_ReturnsNull()
+    {
+        // Arrange.
+        var handler = CreateJsonHandler(HttpStatusCode.OK, new ReportVersionResponse("1.0.5"));
+        var tracker = CreateTracker(handler, isOnline: false);
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_SecondReportCall_KeepsFirstResult()
+    {
+        // Arrange.
+        var handler = CreateJsonHandler(HttpStatusCode.OK, new ReportVersionResponse("1.0.5"));
+        var tracker = CreateTracker(handler);
+        tracker.ReportVersionAsync();
+        tracker.ReportVersionAsync();
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Equal("1.0.5", result);
+    }
+
+    [Fact]
+    public async Task GetPreviousVersionAsync_NoReportStarted_ReturnsNull()
+    {
+        // Arrange.
+        var tracker = CreateTracker(new CountingHttpMessageHandler());
+
+        // Act.
+        var result = await tracker.GetPreviousVersionAsync();
+
+        // Assert.
+        Assert.Null(result);
+    }
+
+    private static VersionTracker CreateTracker(
+        HttpMessageHandler handler,
+        bool isOnline = true,
+        string appVersion = "2.0.0.42")
+    {
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("http://localhost/api/")
+        };
+        var connectivityMock = new Mock<IConnectivityService>();
+        connectivityMock.Setup(x => x.IsOnline).Returns(isOnline);
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AppVersion"] = appVersion })
+            .Build();
+        return new VersionTracker(httpClient, connectivityMock.Object, configuration);
+    }
+
+    private static MockHttpMessageHandler CreateJsonHandler(HttpStatusCode statusCode, ReportVersionResponse body) =>
+        new(statusCode, body);
 
     /// <summary>HttpMessageHandler that captures the CancellationToken passed to SendAsync.</summary>
     private sealed class TokenCapturingHttpMessageHandler : HttpMessageHandler

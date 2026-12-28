@@ -53,7 +53,9 @@ Selection criteria of the `design` manifest (the user compares the design, not t
 
 ### Always ask for the mode (MUST follow)
 
-Before taking screenshots for the user to review, ask which mode to use (`user_input`) and list all modes with the "Pick it to" text and capture time from the table: `full`, `design`, `focused`, plus the option `skip`: "No screenshots for this change; pick it for small changes that aren't worth the wait". Mention that the index page can hide unchanged states with a toggle, so the user does not need to choose a mode for that. Never pick a mode yourself, never assume a default, and do not reuse an earlier answer for a new capture. Report the chosen mode with the result. Read the capture modes from `ScreenshotModes.All`, so a new mode shows up in the question, and always add `skip` to that list: it is an answer to the question, not a capture mode, and is not in `ScreenshotModes.cs`.
+Before taking screenshots for the user to review, ask which mode to use (`user_input`) and list all modes with the "Pick it to" text and capture time from the table: `full`, `design`, `focused`, plus the option `skip`: "No screenshots for this change; pick it for small changes that aren't worth the wait". Mention that the index page can hide unchanged states with a toggle, so the user does not need to choose a mode for that. Never pick a mode yourself, never assume a default, and do not reuse an earlier answer for a new capture. Report the chosen mode with the result.
+
+In the same question, also ask whether `before` screenshots are needed ("Compare with the unchanged app (before and after), or only show the result (after only)?"), because sometimes they are and sometimes they are not. Never assume either answer. Ask both things **at the start of the work, before the first code change**, not at the end: a `before` set can only be captured on the unchanged app. For a spec that is executed task by task (orchestrator and sub-agents), the orchestrator asks before it dispatches the first task, and passes the answers (mode, before needed or not, feature name) to every sub-agent that touches UI. If the answer is "before needed", capture the `before` set first (see "Data identity" for the baseline worktree) and only then start changing code. Report the answers with the result. Read the capture modes from `ScreenshotModes.All`, so a new mode shows up in the question, and always add `skip` to that list: it is an answer to the question, not a capture mode, and is not in `ScreenshotModes.cs`.
 
 When the user picks `skip`, make no review capture (no `before`/`after` sets, no index) and say in the report that screenshots were skipped at the user's request. The approval step of the workflow then does not apply. Exception: for your own verification during implementation you may use `focused` without asking; when you do that after `skip`, say so in the report and do not hand the pictures over as a review set.
 
@@ -70,13 +72,16 @@ Use it for every change that alters how the UI looks: new or restyled pages, mod
 
 ## Workflow
 
-1. **Before starting any UI change**, capture the `before` set on the unchanged app.
+0. Ask the user for the mode and whether `before` screenshots are needed (see "Always ask for the mode").
+1. **Before starting any UI change**, when the user wants a comparison, capture the `before` set on the unchanged app. Do not change code first.
 2. Implement the change.
-3. Capture the `after` set with the same feature name.
-4. Generate the index.
-5. Give the user the link to the index file, list the visible differences, and ask for approval. Do not report the task as done before the user approves.
+3. Capture the `after` set with the same feature name and mode. Capturing only the states you added or changed is not enough unless the user chose `focused`.
+4. Generate the index (`index.html`). This is the deliverable: a run that ends without it is not finished. With "after only", pass a single label.
+5. **At the end of the whole job, hand the user the full path of the index HTML file**, even when the work ran as many tasks through sub-agents (the orchestrator does this in its final report). List the visible differences and ask for approval. Do not report the task as done before the user approves.
 
 When the user chose `skip` (see "Always ask for the mode"), steps 1 to 5 do not apply.
+
+Your own verification captures (`focused`, see above) are not the review set: they do not replace this hand-over unless the user chose `focused` for the review.
 
 Capture times per mode are in the table. Start long captures early and do other work meanwhile where possible. For a fix to one state, use `focused`.
 

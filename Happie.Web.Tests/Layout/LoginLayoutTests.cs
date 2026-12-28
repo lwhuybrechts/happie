@@ -1,4 +1,5 @@
 using Bunit;
+using Happie.Web.Components;
 using Happie.Web.Layout;
 using Microsoft.AspNetCore.Components;
 
@@ -34,6 +35,20 @@ public class LoginLayoutTests : BunitContext
         // Assert.
         Assert.Empty(cut.FindAll(".top-bar"));
         Assert.Empty(cut.FindAll(".navbar"));
+    }
+
+    [Fact]
+    public void Render_WithBody_DoesNotRenderSessionStartHost()
+    {
+        // Arrange.
+        var body = (RenderFragment)(builder => builder.AddMarkupContent(0, "<p>Test content</p>"));
+
+        // Act.
+        var cut = Render<LoginLayout>(parameters =>
+            parameters.Add(p => p.Body, body));
+
+        // Assert.
+        Assert.Empty(cut.FindComponents<SessionStartHost>());
     }
 
     [Fact]

@@ -88,14 +88,24 @@ public static class ReleaseNotesSerializer
             var note = notes[index];
             builder
                 .Append(indent).Append("  { \"nl\": ").Append(Quote(note.Nl))
-                .Append(", \"en\": ").Append(Quote(note.En)).Append(" }")
+                .Append(", \"en\": ").Append(Quote(note.En));
+
+            if (note.HasDetails)
+            {
+                builder
+                    .Append(", \"nlDetails\": ").Append(Quote(note.NlDetails))
+                    .Append(", \"enDetails\": ").Append(Quote(note.EnDetails));
+            }
+
+            builder
+                .Append(" }")
                 .Append(index < notes.Count - 1 ? ",\n" : "\n");
         }
 
         builder.Append(indent).Append(']');
     }
 
-    private static string Quote(string value)
+    private static string Quote(string? value)
     {
         return JsonSerializer.Serialize(value, StringOptions);
     }

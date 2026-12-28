@@ -103,6 +103,80 @@ public class ReleaseNotesCommandsTests : IDisposable
         Assert.Equal((0, afterFirstApply), (exitCode, File.ReadAllText(filePath)));
     }
 
+    [Fact]
+    public void Run_StampWithDetails_KeepsDetailsInFileAndEntry()
+    {
+        // Arrange.
+        var note = CreateNoteWithDetails("Nieuw", "New");
+        var filePath = WriteFile(CreateFile(unreleased: [note]));
+        var entryPath = Path.Combine(_directory, "entry.json");
+        var expectedEntry = new ReleaseNoteEntry("1.0.5", "2026-01-05", [note]);
+        var expectedFile = ReleaseNotesSerializer.Serialize(CreateFile(releases: [expectedEntry]));
+        var expectedEntryNotes = ReleaseNotesSerializer.Serialize(CreateFile(unreleased: [note]));
+
+        // Act.
+        var exitCode = Run("stamp", "--file", filePath, "--version", "1.0.5", "--date", "2026-01-05", "--entry-out", entryPath);
+
+        // Assert.
+        Assert.Equal(
+            (0, expectedFile, expectedEntryNotes),
+            (exitCode, File.ReadAllText(filePath), ReleaseNotesSerializer.Serialize(CreateFile(unreleased: ReadEntry(entryPath).Notes))));
+    }
+
+    [Fact]
+    public void Run_StampThenApplyWithNoteAddedAfterBuild_KeepsDetailsAndLaterNote()
+    {
+        // Arrange.
+        var stampedNote = CreateNoteWithDetails("Nieuw", "New");
+        var laterNote = CreateNoteWithDetails("Later", "Later");
+        var buildFilePath = WriteFile(CreateFile(unreleased: [stampedNote]));
+        var entryPath = Path.Combine(_directory, "entry.json");
+        Run("stamp", "--file", buildFilePath, "--version", "1.0.5", "--date", "2026-01-05", "--entry-out", entryPath);
+        var filePath = WriteFile(CreateFile(unreleased: [stampedNote, laterNote]));
+        var expectedFile = ReleaseNotesSerializer.Serialize(CreateFile(
+            unreleased: [laterNote],
+            releases: [new ReleaseNoteEntry("1.0.5", "2026-01-05", [stampedNote])]));
+
+        // Act.
+        var exitCode = Run("apply", "--file", filePath, "--entry", entryPath);
+
+        // Assert.
+        Assert.Equal((0, expectedFile), (exitCode, File.ReadAllText(filePath)));
+    }
+
+    [Fact]
+    public void Run_StampInvalidDetails_ReturnsFailureAndWritesNothing()
+    {
+        // Arrange.
+        var filePath = WriteFile(CreateFile(unreleased: [new LocalizedNote("Nieuw", "New", "Alleen Nederlands.")]));
+        var original = File.ReadAllText(filePath);
+        var entryPath = Path.Combine(_directory, "entry.json");
+
+        // Act.
+        var exitCode = Run("stamp", "--file", filePath, "--version", "1.0.5", "--date", "2026-01-05", "--entry-out", entryPath);
+
+        // Assert.
+        Assert.Equal(
+            (1, original, false),
+            (exitCode, File.ReadAllText(filePath), File.Exists(entryPath)));
+    }
+
+    [Fact]
+    public void Run_ApplyInvalidDetails_ReturnsFailureAndLeavesFileUnchanged()
+    {
+        // Arrange.
+        var filePath = WriteFile(CreateFile(unreleased: [new LocalizedNote("Nieuw", "New", "Alleen Nederlands.")]));
+        var original = File.ReadAllText(filePath);
+        var entryPath = Path.Combine(_directory, "entry.json");
+        File.WriteAllText(entryPath, """{ "version": "1.0.5", "date": "2026-01-05", "notes": [ { "nl": "Nieuw", "en": "New" } ] }""");
+
+        // Act.
+        var exitCode = Run("apply", "--file", filePath, "--entry", entryPath);
+
+        // Assert.
+        Assert.Equal((1, original), (exitCode, File.ReadAllText(filePath)));
+    }
+
     private int Run(params string[] arguments) =>
         ReleaseNotesCommands.Run(arguments, _error);
 
@@ -120,6 +194,9 @@ public class ReleaseNotesCommandsTests : IDisposable
 
     private static LocalizedNote CreateNote(string nl, string en) =>
         new(nl, en);
+
+    private static LocalizedNote CreateNoteWithDetails(string nl, string en) =>
+        new(nl, en, nl + " uitleg.", en + " details.");
 
     private static ReleaseNotesFile CreateFile(
         IReadOnlyList<LocalizedNote>? unreleased = null,

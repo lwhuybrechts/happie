@@ -6,7 +6,6 @@ using Happie.Web.Resources;
 using Happie.Web.Services;
 using Happie.Web.Services.Caching;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Moq;
@@ -38,8 +37,6 @@ public class LoginPageGuestTests : BunitContext
         Services.AddSingleton(new Mock<ICacheStore>().Object);
         Services.AddSingleton(_connectivityServiceMock.Object);
         Services.AddScoped<SessionService>();
-        Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        Services.AddScoped<VersionTracker>();
     }
 
     [Fact]

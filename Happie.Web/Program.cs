@@ -112,6 +112,9 @@ builder.Services.AddScoped(serviceProvider =>
     return new ReleaseNotesService(httpClient);
 });
 
+// Register the What's new service as scoped so the check runs once per app lifecycle.
+builder.Services.AddScoped<WhatsNewService>();
+
 var host = builder.Build();
 
 // Initialize the LocaleService and set the thread culture before rendering so the correct locale is active from the first frame.

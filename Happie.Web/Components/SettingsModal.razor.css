@@ -43,3 +43,27 @@
     color: inherit;
     cursor: pointer;
 }
+
+.whats-new__hint {
+    margin-bottom: 12px;
+}
+
+.whats-new__hint-text {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.whats-new__hint-text--desktop {
+    display: none;
+}
+
+@media (min-width: 641px) {
+    .whats-new__hint-text--desktop {
+        display: block;
+    }
+
+    .whats-new__hint-text--mobile {
+        display: none;
+    }
+}

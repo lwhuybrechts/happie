@@ -134,6 +134,9 @@
   { "id": "settings-modal-version-link", "page": "SettingsModal", "description": "The Settings dialog on the phone with the version link in the About line. Not captured on the desktop, where the dialog hides the line.", "optional": true },
   { "id": "sidebar-version-link", "page": "Sidebar", "description": "The day plan on the desktop with the version link centered between the avatar and the settings button in the sidebar. Not captured on the phone.", "optional": true },
   { "id": "release-notes-view", "page": "SettingsModal", "description": "The Settings dialog on the release notes view with the back arrow and two fixed versions, opened with the sidebar link on the desktop and the dialog link on the phone." },
+  { "id": "release-notes-view-details", "page": "SettingsModal", "description": "The release notes view with notes that have details: the first note is expanded and the other notes are collapsed." },
+  { "id": "whats-new-modal-default", "page": "SettingsModal", "description": "The Settings dialog on the What's new view after an update (no back arrow, hint and close button in the footer): the new releases with their details expanded, the previous versions button and the hint for the layout." },
+  { "id": "whats-new-modal-previous-shown", "page": "SettingsModal", "description": "The What's new view of the Settings dialog after the previous versions button: the older releases show collapsed below the new ones." },
 
   { "id": "push-enable-banner", "page": "PushBanner", "description": "The banner that asks to enable push notifications, with the permission not yet asked." },
   { "id": "push-denied-banner", "page": "PushBanner", "description": "The banner that says push notifications are blocked, with the link to the help page." },

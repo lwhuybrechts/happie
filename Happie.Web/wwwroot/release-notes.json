@@ -1,32 +1,27 @@
 {
-  "unreleased": [],
+  "unreleased": [
+    { "nl": "Release notes toegevoegd", "en": "Added release notes", "nlDetails": "In het instellingenscherm kun je nu zien welke functies er in elke versie van de app zijn toegevoegd. Als je de app na een update opent, zie je wat er is veranderd sinds je vorige bezoek.", "enDetails": "In the settings popup it's now possible to see what features were added in each app version. When you open the app after an update, it shows what changed since your last visit." }
+  ],
   "releases": [
-    {
-      "version": "1.0.133",
-      "date": "2026-12-27",
-      "notes": [
-        { "nl": "Versiegeschiedenis toegevoegd", "en": "Added release notes" }
-      ]
-    },
     {
       "version": "1.0.132",
       "date": "2026-12-27",
       "notes": [
-        { "nl": "Gerechten delen met andere huishoudens", "en": "Share dishes with other households" }
+        { "nl": "Gerechten delen met andere huishoudens", "en": "Share dishes with other households", "nlDetails": "Gerechten kunnen nu worden gedeeld, zodat andere huishoudens ze kunnen vinden en naar hun eigen huishouden kunnen kopiëren. Je kunt ook verschillende versies van hetzelfde gerecht vergelijken en onderdelen van een recept overnemen, of het hele recept vervangen.", "enDetails": "Dishes can now be shared, so other households can find them and copy them to their household. It's also possible to compare different versions of the same dish, and copy over some parts of a recipe, or replace the entire recipe." }
       ]
     },
     {
       "version": "1.0.131",
       "date": "2026-12-26",
       "notes": [
-        { "nl": "Donkere modus en instellingen toegevoegd", "en": "Dark mode and settings added" }
+        { "nl": "Donkere modus en instellingen toegevoegd", "en": "Dark mode and settings added", "nlDetails": "Je kunt de app nu in een donkere uitvoering gebruiken. Kies in de instellingen tussen licht, donker of de instelling van je apparaat. Ook de taal en het uitloggen vind je nu in de instellingen.", "enDetails": "You can now use the app in a dark version. In the settings, choose between light, dark or your device's setting. The language and logging out can now be found in the settings as well." }
       ]
     },
     {
       "version": "1.0.125",
       "date": "2026-12-06",
       "notes": [
-        { "nl": "Ondersteuning voor gasten toegevoegd", "en": "Guest support added" }
+        { "nl": "Ondersteuning voor gasten toegevoegd", "en": "Guest support added", "nlDetails": "Je kunt gasten toevoegen aan een dag, zodat iedereen kan zien wie er mee-eet. Gasten staan in het dagplan, de kalender, de huisgenotenpagina en de statistieken. Een gast kan ook zelf inloggen met een eigen wachtwoord om de eigen aanwezigheid te beheren.", "enDetails": "You can add guests to a day, so everyone can see who is eating along. Guests show up in the day plan, the calendar, the housemates page and the statistics. A guest can also log in with their own password to manage their own attendance." }
       ]
     },
     {
@@ -54,43 +49,43 @@
       "version": "1.0.117",
       "date": "2026-08-23",
       "notes": [
-        { "nl": "Pagina van een gerecht verbeterd", "en": "Dish page improved" }
+        { "nl": "Pagina van een gerecht verbeterd", "en": "Dish page improved", "nlDetails": "Op de pagina van een gerecht kun je recept en ingrediënten makkelijker invullen. De opslaanknop is alleen actief als er iets is veranderd, en de app waarschuwt als je weggaat terwijl er nog niet-opgeslagen wijzigingen zijn.", "enDetails": "On the dish page it's easier to fill in the recipe and ingredients. The save button is only active when something has changed, and the app warns you if you leave while there are unsaved changes." }
       ]
     },
     {
       "version": "1.0.111",
       "date": "2026-08-03",
       "notes": [
-        { "nl": "Recepten met ingrediënten en bereiding toegevoegd aan gerechten", "en": "Recipes with ingredients and instructions added to dishes" }
+        { "nl": "Recepten met ingrediënten en bereiding toegevoegd aan gerechten", "en": "Recipes with ingredients and instructions added to dishes", "nlDetails": "Bij een opgeslagen gerecht kun je een recept bijhouden: een korte omschrijving, bereidingstijd, aantal personen, ingrediënten en bereidingsstappen. Je kunt de hoeveelheden aanpassen aan het aantal personen en ingrediënten afvinken tijdens het boodschappen doen of koken.", "enDetails": "For a saved dish you can keep a recipe: a short summary, cooking time, number of servings, ingredients and cooking steps. You can scale the amounts to the number of servings and tick off ingredients while shopping or cooking." }
       ]
     },
     {
       "version": "1.0.109",
       "date": "2026-08-02",
       "notes": [
-        { "nl": "Gerechten worden automatisch aangevuld tijdens het typen", "en": "Dishes are suggested automatically while typing" }
+        { "nl": "Gerechten worden automatisch aangevuld tijdens het typen", "en": "Dishes are suggested automatically while typing", "nlDetails": "Terwijl je een gerecht intypt, stelt de app een passend opgeslagen gerecht voor. Je neemt de suggestie over met Tab of de pijl naar rechts, of op een telefoon door op de suggestie te tikken.", "enDetails": "While you type a dish, the app suggests a matching saved dish. Accept the suggestion with Tab or the right arrow key, or on a phone by tapping the suggestion." }
       ]
     },
     {
       "version": "1.0.102",
       "date": "2026-07-28",
       "notes": [
-        { "nl": "Pagina's van gerechten en huisgenoten verbeterd", "en": "Dish and housemate pages improved" }
+        { "nl": "Pagina's van gerechten en huisgenoten verbeterd", "en": "Dish and housemate pages improved", "nlDetails": "De pagina's van gerechten en huisgenoten hebben nu een terugknop en een duidelijkere titel. Bij huisgenoten staan pictogrammen bij de statistieken, en de uitleg is overal verbeterd.", "enDetails": "The dish and housemate pages now have a back button and a clearer title. Housemates have icons next to their statistics, and the explanations have been improved throughout." }
       ]
     },
     {
       "version": "1.0.100",
       "date": "2026-07-26",
       "notes": [
-        { "nl": "Statistieken over gerechten en huisgenoten toegevoegd", "en": "Statistics about dishes and housemates added" }
+        { "nl": "Statistieken over gerechten en huisgenoten toegevoegd", "en": "Statistics about dishes and housemates added", "nlDetails": "Per gerecht en per huisgenoot zie je hoe vaak het gerecht is gegeten of hoe vaak er is gekookt, wie er kookte, en hoe lang iemand achter elkaar kookte. Je kunt kiezen over welke periode je de cijfers ziet, van 30 dagen tot alles.", "enDetails": "For each dish and each housemate you can see how often the dish was eaten or how often they cooked, who did the cooking, and the longest streak of cooking days. You can choose the period the numbers cover, from 30 days up to all time." }
       ]
     },
     {
       "version": "1.0.89",
       "date": "2026-07-22",
       "notes": [
-        { "nl": "Opgeslagen gerechten toegevoegd", "en": "Saved dishes added" },
-        { "nl": "Meerdere gerechten per dag kiezen", "en": "Multiple dishes can be chosen per day" }
+        { "nl": "Opgeslagen gerechten toegevoegd", "en": "Saved dishes added", "nlDetails": "Op de pagina Opgeslagen gerechten bewaar je gerechten die je vaker maakt. In het dagplan kies je zo'n gerecht met één tik in plaats van het steeds opnieuw te typen. Gerechten die je al eens hebt ingetypt, worden voorgesteld om op te slaan.", "enDetails": "On the Saved dishes page you keep dishes you make more often. In the day plan you pick such a dish with one tap instead of typing it again each time. Dishes you have typed before are suggested for saving." },
+        { "nl": "Meerdere gerechten per dag kiezen", "en": "Multiple dishes can be chosen per day", "nlDetails": "Voor één dag kun je nu maximaal 10 opgeslagen gerechten kiezen, bijvoorbeeld een hoofdgerecht en een toetje.", "enDetails": "For a single day you can now choose up to 10 saved dishes, for example a main course and a dessert." }
       ]
     },
     {
@@ -105,7 +100,7 @@
       "version": "1.0.80",
       "date": "2026-07-01",
       "notes": [
-        { "nl": "Zwiepen tussen dagen met een voorbeeld van de naastgelegen dagen", "en": "Swiping between days with a preview of the adjacent days" }
+        { "nl": "Zwiepen tussen dagen met een voorbeeld van de naastgelegen dagen", "en": "Swiping between days with a preview of the adjacent days", "nlDetails": "Als je in het dagplan swiped naar een andere dag, schuift die dag al in beeld terwijl je swiped. Zo zie je waar je naartoe gaat.", "enDetails": "When you swipe to another day in the day plan, that day slides into view while you swipe. This way you can see where you are going." }
       ]
     },
     {
@@ -119,21 +114,21 @@
       "version": "1.0.73",
       "date": "2026-06-06",
       "notes": [
-        { "nl": "Offline gebruik verbeterd", "en": "Offline use improved" }
+        { "nl": "Offline gebruik verbeterd", "en": "Offline use improved", "nlDetails": "Zonder internet toont de app de laatst bekende gegevens meteen, en ververst ze op de achtergrond zodra er weer verbinding is. Wijzigingen die je offline maakt, worden bewaard en verstuurd zodra je weer online bent.", "enDetails": "Without internet the app shows the last known data right away, and refreshes it in the background once you are back online. Changes you make while offline are kept and sent as soon as you are online again." }
       ]
     },
     {
       "version": "1.0.64",
       "date": "2026-06-04",
       "notes": [
-        { "nl": "Optionele etenstijd toegevoegd", "en": "Optional dinner time added" }
+        { "nl": "Optionele etenstijd toegevoegd", "en": "Optional dinner time added", "nlDetails": "Je kunt bij het gerecht van een dag aangeven hoe laat er wordt gegeten. Verandert de tijd terwijl het eten binnen 6 uur is, dan krijgen de andere huisgenoten een pushmelding.", "enDetails": "You can set the time dinner is served next to the dish of a day. If the time changes while dinner is less than 6 hours away, the other housemates get a push notification." }
       ]
     },
     {
       "version": "1.0.62",
       "date": "2026-06-03",
       "notes": [
-        { "nl": "Opmerkingen bewerken verbeterd", "en": "Editing comments improved" }
+        { "nl": "Opmerkingen bewerken verbeterd", "en": "Editing comments improved", "nlDetails": "Je kunt een bestaande opmerking nu direct op zijn plek aanpassen. Met knoppen bewaar je de wijziging of gooi je hem weg, en de opslaanknop is alleen actief als de tekst is veranderd.", "enDetails": "You can now edit an existing comment right where it is. Buttons let you save or discard the change, and the save button is only active when the text has changed." }
       ]
     },
     {
@@ -154,14 +149,14 @@
       "version": "1.0.50",
       "date": "2026-06-01",
       "notes": [
-        { "nl": "Scrollen in de kalender toegevoegd", "en": "Scrolling in the calendar added" }
+        { "nl": "Scrollen in de kalender toegevoegd", "en": "Scrolling in the calendar added", "nlDetails": "Op de kalender ga je door te scrollen van dag naar dag. Bij de overgang naar een andere maand schuift de kalender mee.", "enDetails": "On the calendar you move from day to day by scrolling. The calendar follows when you cross into another month." }
       ]
     },
     {
       "version": "1.0.49",
       "date": "2026-06-01",
       "notes": [
-        { "nl": "Kok-knop toegevoegd aan het dagplan", "en": "Chef button added to the day plan" }
+        { "nl": "Kok-knop toegevoegd aan het dagplan", "en": "Chef button added to the day plan", "nlDetails": "Naast de aanwezigheidsknoppen staat een knop met een koksmuts waarmee je aangeeft wie er kookt. Vul je als eerste een gerecht in op een dag zonder kok, dan word je automatisch als kok ingevuld.", "enDetails": "Next to the attendance buttons is a chef's hat button to show who is cooking. If you are the first to fill in a dish on a day without a chef, you are marked as chef automatically." }
       ]
     },
     {
@@ -182,7 +177,7 @@
       "version": "1.0.36",
       "date": "2026-05-19",
       "notes": [
-        { "nl": "Offline gebruik toegevoegd", "en": "Offline use added" }
+        { "nl": "Offline gebruik toegevoegd", "en": "Offline use added", "nlDetails": "Zonder internet kun je de app blijven openen en bekijken wat je eerder hebt gezien. Een melding laat zien dat je offline bent, en wijzigingen worden verstuurd zodra je weer verbinding hebt.", "enDetails": "Without internet you can still open the app and view what you saw before. A banner shows that you are offline, and changes are sent as soon as you have a connection again." }
       ]
     },
     {

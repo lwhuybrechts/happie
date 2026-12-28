@@ -15,7 +15,6 @@
 @inject ActiveHousemateService ActiveHousemateService
 @inject ICacheStore CacheStore
 @inject SessionService SessionService
-@inject VersionTracker VersionTracker
 
 <PageTitle>Happie</PageTitle>
 
@@ -137,8 +136,6 @@
 
             var returnUrl = await JsRuntime.InvokeAsync<string?>("localStorage.getItem", "returnUrl");
             await JsRuntime.InvokeVoidAsync("localStorage.removeItem", "returnUrl");
-
-            VersionTracker.ReportVersionAsync();
 
             if (!string.IsNullOrWhiteSpace(returnUrl))
             {
@@ -262,8 +259,6 @@
 
     private async Task NavigateAfterLoginAsync()
     {
-        VersionTracker.ReportVersionAsync();
-
         var returnUrl = await JsRuntime.InvokeAsync<string?>("localStorage.getItem", "returnUrl");
         await JsRuntime.InvokeVoidAsync("localStorage.removeItem", "returnUrl");
 

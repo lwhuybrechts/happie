@@ -1197,7 +1197,7 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <comment>Label of the app version in the settings dialog.</comment>
   </data>
   <data name="ReleaseNotes_Title" xml:space="preserve">
-    <value>What's new</value>
+    <value>Release notes</value>
     <comment>Title of the release notes view.</comment>
   </data>
   <data name="ReleaseNotes_Back" xml:space="preserve">
@@ -1567,5 +1567,25 @@ This may differ from the total times cooked, since you can be chef on days you'r
   <data name="PublicDishes_NoticeTitle" xml:space="preserve">
     <value>Public dishes</value>
     <comment>Title of the message dialog shown by the public dish copy flow.</comment>
+  </data>
+  <data name="WhatsNew_Title" xml:space="preserve">
+    <value>What's new</value>
+    <comment>Title of the dialog that shows the changes since the last version the user used.</comment>
+  </data>
+  <data name="WhatsNew_ShowPrevious" xml:space="preserve">
+    <value>Show previous versions</value>
+    <comment>Button in the What's new dialog that adds the earlier release notes to the list.</comment>
+  </data>
+  <data name="WhatsNew_HintDesktop" xml:space="preserve">
+    <value>You can open the release notes again by clicking the version number in the sidebar.</value>
+    <comment>Hint in the What's new dialog on wide screens about where to find the release notes later.</comment>
+  </data>
+  <data name="WhatsNew_HintMobile" xml:space="preserve">
+    <value>You can open the release notes again in settings, by clicking the version number.</value>
+    <comment>Hint in the What's new dialog on narrow screens about where to find the release notes later.</comment>
+  </data>
+  <data name="WhatsNew_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>Close button of the What's new dialog.</comment>
   </data>
 </root>

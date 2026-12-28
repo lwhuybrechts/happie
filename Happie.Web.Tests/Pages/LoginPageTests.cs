@@ -3,7 +3,6 @@ using Happie.Web.Pages;
 using Happie.Web.Resources;
 using Happie.Web.Services;
 using Happie.Web.Services.Caching;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Moq;
@@ -37,10 +36,22 @@ public class LoginPageTests : BunitContext
 
         // Register SessionService so LoginPage can clear stale sessions.
         Services.AddScoped<SessionService>();
+    }
 
-        // Register IConfiguration and VersionTracker so LoginPage can report the app version.
-        Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-        Services.AddScoped<VersionTracker>();
+    [Fact]
+    public void Render_PasswordFormState_DoesNotUseVersionTracker()
+    {
+        // Arrange.
+        // VersionTracker is not registered, so a dependency on it would make the render fail.
+        var injectedTypes = typeof(LoginPage)
+            .GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+            .Select(x => x.PropertyType);
+
+        // Act.
+        var cut = Render<LoginPage>();
+
+        // Assert.
+        Assert.Equal((false, 1), (injectedTypes.Contains(typeof(VersionTracker)), cut.FindAll("form").Count));
     }
 
     [Fact]

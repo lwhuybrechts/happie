@@ -1197,7 +1197,7 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <comment>Label of the app version in the settings dialog.</comment>
   </data>
   <data name="ReleaseNotes_Title" xml:space="preserve">
-    <value>Wat is er nieuw</value>
+    <value>Release notes</value>
     <comment>Title of the release notes view.</comment>
   </data>
   <data name="ReleaseNotes_Back" xml:space="preserve">
@@ -1567,5 +1567,25 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
   <data name="PublicDishes_NoticeTitle" xml:space="preserve">
     <value>Openbare gerechten</value>
     <comment>Title of the message dialog shown by the public dish copy flow.</comment>
+  </data>
+  <data name="WhatsNew_Title" xml:space="preserve">
+    <value>Wat is er nieuw</value>
+    <comment>Title of the dialog that shows the changes since the last version the user used.</comment>
+  </data>
+  <data name="WhatsNew_ShowPrevious" xml:space="preserve">
+    <value>Eerdere versies tonen</value>
+    <comment>Button in the What's new dialog that adds the earlier release notes to the list.</comment>
+  </data>
+  <data name="WhatsNew_HintDesktop" xml:space="preserve">
+    <value>Je kunt de release notes opnieuw openen door op het versienummer in de zijbalk te klikken.</value>
+    <comment>Hint in the What's new dialog on wide screens about where to find the release notes later.</comment>
+  </data>
+  <data name="WhatsNew_HintMobile" xml:space="preserve">
+    <value>Je kunt de release notes opnieuw openen in de instellingen, door op het versienummer te klikken.</value>
+    <comment>Hint in the What's new dialog on narrow screens about where to find the release notes later.</comment>
+  </data>
+  <data name="WhatsNew_Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>Close button of the What's new dialog.</comment>
   </data>
 </root>

@@ -2,6 +2,8 @@
 
 ## Introduction
 
+> **Note:** The `whats-new` spec replaces the Session_Start definition below and the 204 response for a Production_Version (criteria 1.2 and 3.2). Session_Start is now the first render of `MainLayout` in an app lifecycle with a signed-in housemate, and a report with a Production_Version returns status 200 with the previous version. See `.kiro/specs/whats-new/requirements.md`.
+
 The version-tracking feature records which Happie app version each housemate is running. Because the app is a PWA with a service worker that may remain on an older version between releases, knowing each housemate's active version lets the household admin understand whether users have already seen new features. The version is persisted once per session start on the housemates table in Azure Table Storage.
 
 ## Glossary

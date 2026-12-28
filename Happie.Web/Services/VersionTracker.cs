@@ -11,6 +11,7 @@ public class VersionTracker
     private readonly IConnectivityService _connectivityService;
     private readonly IConfiguration _configuration;
     private bool _hasReported;
+    private Task<string?>? _reportTask;
 
     public VersionTracker(
         HttpClient httpClient,
@@ -39,21 +40,32 @@ public class VersionTracker
         // Set the flag immediately to guarantee at-most-once semantics.
         _hasReported = true;
 
-        // Fire-and-forget the HTTP call.
-        _ = SendVersionAsync(version);
+        // Start the HTTP call without awaiting it and keep the task for GetPreviousVersionAsync.
+        _reportTask = SendVersionAsync(version);
     }
 
-    private async Task SendVersionAsync(string version)
+    /// <summary>Returns the previous version from the report, or null when none was started or the report failed.</summary>
+    public virtual Task<string?> GetPreviousVersionAsync() =>
+        _reportTask ?? Task.FromResult<string?>(null);
+
+    private async Task<string?> SendVersionAsync(string version)
     {
         try
         {
             using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var request = new ReportVersionRequest(version);
-            await _httpClient.PutAsJsonAsync("housemates/version", request, cancellationTokenSource.Token);
+            var response = await _httpClient.PutAsJsonAsync("housemates/version", request, cancellationTokenSource.Token);
+
+            if (response.StatusCode != System.Net.HttpStatusCode.OK)
+                return null;
+
+            var body = await response.Content.ReadFromJsonAsync<ReportVersionResponse>(cancellationTokenSource.Token);
+            return body?.PreviousVersion;
         }
         catch
         {
-            // Silently discard all exceptions — version reporting is best-effort.
+            // Silently discard all exceptions, version reporting is best-effort.
+            return null;
         }
     }
 }

@@ -1,9 +1,14 @@
+using System.Globalization;
 using Bunit;
 using Bunit.TestDoubles;
 using Happie.Web.Components;
+using Happie.Web.Resources;
 using Happie.Web.Tests.Helpers;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace Happie.Web.Tests.Components;
 
@@ -243,11 +248,142 @@ public class SettingsModalTests : BunitContext
             (versionLink.GetAttribute("class"), cut.FindAll(".settings-modal__version [class*='btn']").Count));
     }
 
+    [Fact]
+    public void Render_WhatsNewSinceVersion_OpensOnWhatsNewViewWithoutBackArrowAndLogout()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+
+        // Act.
+        var cut = RenderWhatsNewModal("1.0.5");
+
+        // Assert.
+        Assert.Equal(
+            ("WhatsNew_Title", 0, 0, 0, 1),
+            (cut.Find(".modal-shell__title").TextContent.Trim(),
+                cut.FindAll("[aria-label='ReleaseNotes_Back']").Count,
+                cut.FindAll(".modal-btn--danger").Count,
+                cut.FindAll(".settings-modal__body").Count,
+                cut.FindAll("[role='dialog']").Count));
+    }
+
+    [Theory]
+    [InlineData("nl", "Wat is er nieuw")]
+    [InlineData("en", "What's new")]
+    public void Render_WhatsNewSinceVersion_ShowsTitleInActiveLanguage(string culture, string expectedTitle)
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        SetupRealLocalizer(culture);
+
+        // Act.
+        var cut = RenderWhatsNewModal("1.0.5");
+
+        // Assert.
+        Assert.Equal(expectedTitle, cut.Find(".modal-shell__title").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_WhatsNewSinceVersion_ShowsBothHintsAboveCloseButton()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+
+        // Act.
+        var cut = RenderWhatsNewModal("1.0.5");
+
+        // Assert.
+        var footer = cut.Find(".modal-shell__footer");
+        Assert.Equal(
+            ("whats-new__hint", "WhatsNew_HintDesktop", "WhatsNew_HintMobile", "modal-actions", "WhatsNew_Close"),
+            (footer.Children[0].ClassName,
+                footer.Children[0].QuerySelector(".whats-new__hint-text--desktop")!.TextContent.Trim(),
+                footer.Children[0].QuerySelector(".whats-new__hint-text--mobile")!.TextContent.Trim(),
+                footer.Children[1].ClassName,
+                footer.Children[1].QuerySelector("button")!.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Click_WhatsNewCloseButton_InvokesOnClose()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var closeCount = 0;
+        var cut = RenderWhatsNewModal("1.0.5", onClose: () => closeCount++);
+
+        // Act.
+        cut.Find(".modal-shell__footer .modal-actions button").Click();
+
+        // Assert.
+        Assert.Equal(1, closeCount);
+    }
+
+    [Fact]
+    public void Render_WhatsNewSinceVersion_PassesVersionToReleaseNotesView()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+
+        // Act.
+        var cut = RenderWhatsNewModal("1.0.5");
+
+        // Assert.
+        Assert.Equal("1.0.5", cut.FindComponent<ReleaseNotesView>().Instance.NewSinceVersion);
+    }
+
+    [Fact]
+    public void Render_WhatsNewSinceVersionAndShowReleaseNotesOnOpen_OpensOnWhatsNewView()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+
+        // Act.
+        var cut = Render<SettingsModal>(parameters => parameters
+            .Add(x => x.IsOpen, true)
+            .Add(x => x.ShowReleaseNotesOnOpen, true)
+            .Add(x => x.WhatsNewSinceVersion, "1.0.5"));
+
+        // Assert.
+        Assert.Equal("WhatsNew_Title", cut.Find(".modal-shell__title").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_WithoutWhatsNewSinceVersion_ReleaseNotesViewHasNoVersion()
+    {
+        // Arrange.
+        SetupReleaseNotesService();
+        var cut = RenderModal(isOpen: true);
+
+        // Act.
+        cut.Find(".version-link").Click();
+
+        // Assert.
+        Assert.Null(cut.FindComponent<ReleaseNotesView>().Instance.NewSinceVersion);
+    }
+
     private IRenderedComponent<SettingsModal> RenderModal(bool isOpen, Action? onClose = null)
     {
         return Render<SettingsModal>(parameters => parameters
             .Add(x => x.IsOpen, isOpen)
             .Add(x => x.OnClose, EventCallback.Factory.Create(this, onClose ?? (() => { }))));
+    }
+
+    private IRenderedComponent<SettingsModal> RenderWhatsNewModal(string sinceVersion, Action? onClose = null)
+    {
+        return Render<SettingsModal>(parameters => parameters
+            .Add(x => x.IsOpen, true)
+            .Add(x => x.WhatsNewSinceVersion, sinceVersion)
+            .Add(x => x.OnClose, EventCallback.Factory.Create(this, onClose ?? (() => { }))));
+    }
+
+    private void SetupRealLocalizer(string culture)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+        CultureInfo.CurrentCulture = new CultureInfo(culture);
+        var factory = new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions()),
+            NullLoggerFactory.Instance);
+        Services.AddSingleton<IStringLocalizer<AppStrings>>(new StringLocalizer<AppStrings>(factory));
     }
 
     private void SetupReleaseNotesService()

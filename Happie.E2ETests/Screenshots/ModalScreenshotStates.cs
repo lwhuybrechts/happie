@@ -56,6 +56,9 @@ public static class ModalScreenshotStates
         ["settings-modal-version-link"] = ReachSettingsVersionLinkAsync,
         ["sidebar-version-link"] = ReachSidebarVersionLinkAsync,
         ["release-notes-view"] = ReachReleaseNotesViewAsync,
+        ["release-notes-view-details"] = ReachReleaseNotesViewDetailsAsync,
+        ["whats-new-modal-default"] = ReachWhatsNewDefaultAsync,
+        ["whats-new-modal-previous-shown"] = ReachWhatsNewPreviousShownAsync,
     };
 
     private static async Task ReachNudgeDefaultAsync(ScreenshotSession session)
@@ -250,6 +253,51 @@ public static class ModalScreenshotStates
         }));
         await session.GotoDayPlanAsync();
 
+        if (session.Device == DeviceType.Desktop)
+            await session.Page.Locator(".sidebar__bottom-row .version-link").ClickAsync();
+        else
+        {
+            await OpenSettingsDialogAsync(session);
+            await session.Page.Locator(".settings-modal__version .version-link").ClickAsync();
+        }
+
+        await session.WaitForDialogAsync();
+        await session.Page.Locator(".release-notes__entry").First.WaitForAsync();
+    }
+
+    // The view lists releases whose notes have details. All toggles start collapsed, so one click expands a single note.
+    private static async Task ReachReleaseNotesViewDetailsAsync(ScreenshotSession session)
+    {
+        await WhatsNewSetup.RouteReleaseNotesAsync(session.Page);
+        await session.GotoDayPlanAsync();
+        await OpenReleaseNotesAsync(session);
+
+        var firstToggle = session.Page.Locator(".release-notes__toggle").First;
+        await firstToggle.ClickAsync();
+        await session.Page.Locator(".release-notes__toggle[aria-expanded='true']").WaitForAsync();
+    }
+
+    // The app reports a Production_Version and the stored version is older, so the modal opens after the day plan has rendered.
+    // The report is answered here, so the capture never changes the stored version of the seeded housemate.
+    private static async Task ReachWhatsNewDefaultAsync(ScreenshotSession session)
+    {
+        await WhatsNewSetup.RouteAsync(session.Page);
+        await ScreenshotRoutes.RespondAsync(session.Page, "PUT", "housemates/version", 200, $$"""{"previousVersion":"{{WhatsNewSetup.StoredVersion}}"}""");
+        await session.GotoDayPlanAsync();
+        await session.WaitForDialogAsync();
+        await session.Page.Locator(".release-notes__entry").First.WaitForAsync();
+    }
+
+    private static async Task ReachWhatsNewPreviousShownAsync(ScreenshotSession session)
+    {
+        await ReachWhatsNewDefaultAsync(session);
+        await session.Page.Locator(".release-notes__previous").ClickAsync();
+        await session.Page.GetByText(WhatsNewSetup.PreviousNoteText).WaitForAsync();
+    }
+
+    // The desktop opens the notes with the sidebar link, the phone with the link in the Settings dialog.
+    private static async Task OpenReleaseNotesAsync(ScreenshotSession session)
+    {
         if (session.Device == DeviceType.Desktop)
             await session.Page.Locator(".sidebar__bottom-row .version-link").ClickAsync();
         else

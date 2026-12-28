@@ -3,11 +3,15 @@
 
 @* The parent controls the open state. *@
 <ModalShell IsOpen="IsOpen"
-            Title="@(_showReleaseNotes ? Localizer["ReleaseNotes_Title"] : Localizer["Settings_Title"])"
-            TitlePrefix="@(_showReleaseNotes ? BackButton : null)"
-            Footer="@(_showReleaseNotes ? null : LogoutFooter)"
+            Title="@Title"
+            TitlePrefix="@(_view == SettingsModalView.ReleaseNotes ? BackButton : null)"
+            Footer="@Footer"
             OnClose="OnClose">
-    @if (_showReleaseNotes)
+    @if (_view == SettingsModalView.WhatsNew)
+    {
+        <ReleaseNotesView NewSinceVersion="@WhatsNewSinceVersion" />
+    }
+    else if (_view == SettingsModalView.ReleaseNotes)
     {
         <ReleaseNotesView />
     }
@@ -36,13 +40,36 @@
     [Parameter]
     public bool ShowReleaseNotesOnOpen { get; set; }
 
+    /// <summary>
+    /// The last version the housemate used. When set as the dialog opens, the dialog opens on the What's new view,
+    /// which takes precedence over <see cref="ShowReleaseNotesOnOpen"/>.
+    /// </summary>
+    [Parameter]
+    public string? WhatsNewSinceVersion { get; set; }
+
     /// <summary>Callback invoked when the user closes the dialog.</summary>
     [Parameter]
     public EventCallback OnClose { get; set; }
 
-    private bool _showReleaseNotes;
+    private SettingsModalView _view;
 
     private bool _wasOpen;
+
+    private string Title => _view switch
+    {
+        SettingsModalView.Settings => Localizer["Settings_Title"],
+        SettingsModalView.ReleaseNotes => Localizer["ReleaseNotes_Title"],
+        SettingsModalView.WhatsNew => Localizer["WhatsNew_Title"],
+        _ => throw new InvalidOperationException($"Unhandled view '{_view}'.")
+    };
+
+    private RenderFragment? Footer => _view switch
+    {
+        SettingsModalView.Settings => LogoutFooter,
+        SettingsModalView.ReleaseNotes => null,
+        SettingsModalView.WhatsNew => WhatsNewFooter,
+        _ => throw new InvalidOperationException($"Unhandled view '{_view}'.")
+    };
 
     private RenderFragment BackButton => __builder =>
     {
@@ -64,22 +91,38 @@
         </div>
     };
 
+    private RenderFragment WhatsNewFooter => __builder =>
+    {
+        <div class="whats-new__hint">
+            <p class="whats-new__hint-text whats-new__hint-text--desktop">@Localizer["WhatsNew_HintDesktop"]</p>
+            <p class="whats-new__hint-text whats-new__hint-text--mobile">@Localizer["WhatsNew_HintMobile"]</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="modal-btn modal-btn--primary" @onclick="OnClose">@Localizer["WhatsNew_Close"]</button>
+        </div>
+    };
+
     protected override void OnParametersSet()
     {
         if (IsOpen && !_wasOpen)
-            _showReleaseNotes = ShowReleaseNotesOnOpen;
+        {
+            if (WhatsNewSinceVersion is not null)
+                _view = SettingsModalView.WhatsNew;
+            else
+                _view = ShowReleaseNotesOnOpen ? SettingsModalView.ReleaseNotes : SettingsModalView.Settings;
+        }
 
         _wasOpen = IsOpen;
     }
 
     private void ShowReleaseNotes()
     {
-        _showReleaseNotes = true;
+        _view = SettingsModalView.ReleaseNotes;
     }
 
     private void ShowSettings()
     {
-        _showReleaseNotes = false;
+        _view = SettingsModalView.Settings;
     }
 
     private async Task LogoutAsync()

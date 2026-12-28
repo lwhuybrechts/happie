@@ -33,6 +33,39 @@ public static class ReleaseNotesGenerators
     public static Gen<LocalizedNote> Note() =>
         Text().SelectMany(nl => Text().Select(en => new LocalizedNote(nl, en)));
 
+    /// <summary>Generates valid details text: not blank and at most 1000 characters, with some near the limit.</summary>
+    public static Gen<string> DetailsText() =>
+        Gen.Frequency(
+            (4, Text().Select(x => "D" + x)),
+            (1, Gen.Choose(990, 1000).Select(x => new string('d', x))));
+
+    /// <summary>Generates a note with valid details in both languages.</summary>
+    public static Gen<LocalizedNote> NoteWithDetails() =>
+        Text().SelectMany(nl =>
+            Text().SelectMany(en =>
+                DetailsText().SelectMany(nlDetails =>
+                    DetailsText().Select(enDetails => new LocalizedNote(nl, en, nlDetails, enDetails)))));
+
+    /// <summary>Generates a note that has details or has none.</summary>
+    public static Gen<LocalizedNote> NoteWithOrWithoutDetails() =>
+        Gen.OneOf(Note(), NoteWithDetails());
+
+    /// <summary>Generates a release notes file whose notes have details or have none.</summary>
+    public static Gen<ReleaseNotesFile> FileWithDetails() =>
+        Gen.Choose(0, 4)
+            .SelectMany(count => NoteWithOrWithoutDetails().ArrayOf(count))
+            .SelectMany(unreleased =>
+                Gen.Choose(0, 5)
+                    .SelectMany(count => EntryWithDetails().ArrayOf(count))
+                    .Select(releases => new ReleaseNotesFile(unreleased, releases)));
+
+    private static Gen<ReleaseNoteEntry> EntryWithDetails() =>
+        Version().SelectMany(version =>
+            Date().SelectMany(date =>
+                Gen.Choose(0, 4)
+                    .SelectMany(count => NoteWithOrWithoutDetails().ArrayOf(count))
+                    .Select(notes => new ReleaseNoteEntry(version, date, notes))));
+
     /// <summary>Generates a release entry with zero to four notes.</summary>
     public static Gen<ReleaseNoteEntry> Entry() =>
         Version().SelectMany(version =>
