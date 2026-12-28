@@ -3,7 +3,7 @@
   "releases": [
     {
       "version": "1.0.134",
-      "date": "2026-12-28",
+      "date": "2026-12-27",
       "notes": [
         { "nl": "Release notes toegevoegd", "en": "Added release notes", "nlDetails": "In het instellingenscherm kun je nu zien welke functies er in elke versie van de app zijn toegevoegd. Als je de app na een update opent, zie je wat er is veranderd sinds je vorige bezoek.", "enDetails": "In the settings popup it's now possible to see what features were added in each app version. When you open the app after an update, it shows what changed since your last visit." }
       ]
