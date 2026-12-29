@@ -23,7 +23,8 @@ public class HousemateHandlerVersionPropertyTests
         _handler = new HousemateHandler(
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
-            _commentRepositoryMock.Object);
+            _commentRepositoryMock.Object,
+            new Mock<IPushSubscriptionRepository>().Object);
     }
 
     // Feature: version-tracking, Property 3: Invalid version strings are rejected.

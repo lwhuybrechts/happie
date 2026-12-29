@@ -45,7 +45,8 @@ public class GuestDeletePropertyTests
             _housemateRepository,
             new HouseholdRepository(storageClient, new HouseholdMapper()),
             _attendanceRepository,
-            _commentRepository);
+            _commentRepository,
+            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()));
     }
 
     // Feature: happie, Property 8 (guest-attendance): Delete branching

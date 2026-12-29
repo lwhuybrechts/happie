@@ -136,6 +136,8 @@ fileMatchPattern: "**/Handlers/**,**/Functions/**,**/Domain/**,**/*.razor,**/Con
 - Each housemate has at most one subscription record (upsert semantics)
 - The subscription record stores the housemate's locale for server-side message rendering
 - When the browser issues a new subscription (key rotation), the client MUST re-register it
+- When a session ends (logout, switching household, expired token), the client MUST unsubscribe the browser, clear the Service Worker's stored push credentials, and call `POST /api/push/unsubscribe` with the endpoint. The server deletes the record only when the endpoint matches, so another device of the same housemate keeps its subscription. `SessionService.ClearSessionTokensAsync` does this through `PushNotificationService.UnsubscribeAsync`
+- Deleting a housemate or a guest (hard and soft delete) MUST also delete that person's push subscription record
 
 ## Offline Behavior
 

@@ -23,7 +23,8 @@ public class HousemateHandlerVersionTests
         _sut = new HousemateHandler(
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
-            _commentRepositoryMock.Object);
+            _commentRepositoryMock.Object,
+            new Mock<IPushSubscriptionRepository>().Object);
     }
 
     /// <summary>When the housemate does not exist, ReportVersionAsync returns NotFound.</summary>
