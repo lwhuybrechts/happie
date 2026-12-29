@@ -34,12 +34,12 @@
     }
     else if (_preferences is not null)
     {
-        <section class="push-settings__types @(_isSaving ? "push-settings__types--saving" : "")">
+        <section class="push-settings__types">
             @foreach (var preference in _preferences.Types.OrderBy(x => Array.IndexOf(DisplayOrder, x.Type)))
             {
                 <NotificationTypeRow @key="preference.Type"
                                      Preference="preference"
-                                     IsDisabled="@AreControlsDisabled"
+                                     IsDisabled="@(!_isOnline)"
                                      OnChanged="SaveSingleAsync" />
             }
         </section>
@@ -80,7 +80,9 @@
 
     private string? _errorMessage;
 
-    // Preferences belong to the person, not the device, so only being offline or a running save disables the controls.
+    // Preferences belong to the person, not the device, so only being offline disables the controls.
+    // A running save does not, because dimming or disabling the list makes it flash and drops keyboard focus.
+    // Changes made while a save runs are ignored in SaveAsync.
     private bool AreControlsDisabled => !_isOnline || _isSaving;
 
     protected override async Task OnInitializedAsync()

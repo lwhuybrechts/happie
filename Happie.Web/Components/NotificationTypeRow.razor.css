@@ -77,9 +77,36 @@
     transform: translateX(20px);
 }
 
+/* The scope collapses by animating its grid row from 0fr to 1fr. The row gap is removed while collapsed. */
 .notification-type-row__scope {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.notification-type-row__scope--open {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-rows 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease, visibility 0s;
+}
+
+.notification-type-row__scope-content {
     display: flex;
     justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification-type-row__scope,
+    .notification-type-row__scope--open {
+        transition: none;
+    }
 }
 
 /* The segments are centered under the description. */

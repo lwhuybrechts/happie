@@ -53,39 +53,42 @@ public class SettingsButtonTests : BunitContext
     }
 
     [Fact]
-    public void Click_SettingsButton_OpensModal()
+    public void Click_SettingsButton_OpensDialogServiceWithoutRenderingDialog()
     {
         // Arrange.
+        var service = Services.GetRequiredService<SettingsDialogService>();
         var cut = Render<SettingsButton>();
 
         // Act.
         cut.Find("button.settings-btn").Click();
 
         // Assert.
-        Assert.Single(cut.FindAll("[role='dialog']"));
+        Assert.Equal((true, false, 0), (service.IsOpen, service.ShowReleaseNotesOnOpen, cut.FindAll("[role='dialog']").Count));
     }
 
     [Fact]
-    public void Click_CloseButton_ClosesModalAndKeepsPage()
+    public void Click_SettingsButtonWithHost_OpensDialogAndCloseKeepsPage()
     {
         // Arrange.
         var navigationManager = Services.GetRequiredService<NavigationManager>();
         navigationManager.NavigateTo("/calendar");
         var historyCount = ((BunitNavigationManager)navigationManager).History.Count;
+        var host = Render<SettingsHost>();
         var cut = Render<SettingsButton>();
         cut.Find("button.settings-btn").Click();
+        var openCount = host.FindAll("[role='dialog']").Count;
 
         // Act.
-        cut.Find(".modal-shell__close-btn").Click();
+        host.Find(".modal-shell__close-btn").Click();
 
         // Assert.
         Assert.Equal(
-            (0, historyCount, "http://localhost/calendar"),
-            (cut.FindAll("[role='dialog']").Count, ((BunitNavigationManager)navigationManager).History.Count, navigationManager.Uri));
+            (1, 0, historyCount, "http://localhost/calendar"),
+            (openCount, host.FindAll("[role='dialog']").Count, ((BunitNavigationManager)navigationManager).History.Count, navigationManager.Uri));
     }
 
     [Fact]
-    public async Task Render_GuestSession_ShowsButtonAndOpensModal()
+    public async Task Render_GuestSession_ShowsButtonAndOpensDialogService()
     {
         // Arrange.
         JSInterop.Setup<string?>("localStorage.getItem", ActiveHousemateService.RoleStorageKey)
@@ -97,41 +100,7 @@ public class SettingsButtonTests : BunitContext
         cut.Find("button.settings-btn").Click();
 
         // Assert.
-        Assert.Single(cut.FindAll("[role='dialog']"));
-    }
-
-    [Fact]
-    public async Task OpenReleaseNotes_Always_OpensDialogOnReleaseNotesView()
-    {
-        // Arrange.
-        var cut = Render<SettingsButton>();
-
-        // Act.
-        await cut.InvokeAsync(() => cut.Instance.OpenReleaseNotes());
-
-        // Assert.
-        Assert.Equal(
-            (1, 1, 0),
-            (cut.FindAll("[role='dialog']").Count,
-                cut.FindAll(".release-notes").Count,
-                cut.FindAll(".settings-modal__body").Count));
-    }
-
-    [Fact]
-    public async Task Click_SettingsButtonAfterReleaseNotes_OpensSettingsContent()
-    {
-        // Arrange.
-        var cut = Render<SettingsButton>();
-        await cut.InvokeAsync(() => cut.Instance.OpenReleaseNotes());
-        cut.Find(".modal-shell__close-btn").Click();
-
-        // Act.
-        cut.Find("button.settings-btn").Click();
-
-        // Assert.
-        Assert.Equal(
-            (1, 0),
-            (cut.FindAll(".settings-modal__body").Count, cut.FindAll(".release-notes").Count));
+        Assert.True(Services.GetRequiredService<SettingsDialogService>().IsOpen);
     }
 
     private static void SetupCulture(string culture)

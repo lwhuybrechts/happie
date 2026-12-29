@@ -192,6 +192,18 @@ When modal content exceeds the available vertical space, the modal body MUST be 
 
 
 
+## Layout switch safety (MUST follow)
+
+`MainLayout` renders `Sidebar`, `MobileHeader` and `MobileBottomNav` at the same time and hides some of them with a media query (breakpoint 641px). Resizing the window across the breakpoint swaps the visible layout.
+
+- **A component hidden by a media query still runs.** Its code executes and its state is kept, but the user cannot see it. A dialog rendered inside it is hidden together with its container (`display: none`, even when the overlay is `position: fixed`). State that only that component holds (an open flag, the current view, loaded data, an error banner) is lost to the user on a layout switch.
+- **Never render a dialog inside a layout-specific component** (`Sidebar`, `MobileHeader`, `MobileBottomNav`, or any component they contain). This includes `ModalShell` and every component built on it.
+- **A dialog that several layouts can open keeps its open flag and its current view in a service or in a host rendered once.** The host sits in `MainLayout` outside every container that a media query hides. The layout components only call the service. Example: `SettingsButton` and `Sidebar` call `SettingsDialogService`, and `SettingsHost` renders the only layout-owned `SettingsModal`.
+- A dialog hosted by a page is fine, because a page is rendered once inside `<main>`. Do not render separate mobile and desktop copies of a page.
+- **A new dialog needs a layout switch test.** Open the dialog, switch the layout across the 641px breakpoint (bUnit for the state wiring, Playwright for the viewport resize), and assert the dialog is still open on the same view.
+
+---
+
 ## Screenshot manifests (MUST follow)
 
 Every change that adds or changes UI (new page, new modal, new component, new visual state, changed look) MUST add or update entries in both screenshot manifests (`full`, and `design` when the state looks different) in the same change. Before taking screenshots for review, always ask the user which mode to use (`full`, `design` or `focused`); for your own verification you may use `focused` without asking. The index page hides unchanged states with a toggle, so no separate mode is needed. See `screenshot-comparison.md` for the details.

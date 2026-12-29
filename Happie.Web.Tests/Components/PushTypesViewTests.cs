@@ -324,7 +324,7 @@ public class PushTypesViewTests : BunitContext
     }
 
     [Fact]
-    public void Render_AutomaticTypeTurnedOff_HidesItsScopeControl()
+    public void Render_AutomaticTypeTurnedOff_CollapsesItsScopeControlAndMakesItInert()
     {
         // Arrange.
         SetupEnabledDevice(PushSettingsTestServices.CreatePreferences(NotificationType.Attendance));
@@ -333,7 +333,13 @@ public class PushTypesViewTests : BunitContext
         var cut = RenderView();
 
         // Assert.
-        Assert.Equal(5, cut.FindAll("[role='radiogroup']").Count);
+        var scopes = cut.FindAll(".notification-type-row__scope");
+        new List<bool> { false, true, true, true, true, true }
+            .ToExpectedObject()
+            .ShouldEqual(scopes.Select(x => x.ClassList.Contains("notification-type-row__scope--open")).ToList());
+        new List<bool> { true, false, false, false, false, false }
+            .ToExpectedObject()
+            .ShouldEqual(scopes.Select(x => x.HasAttribute("inert")).ToList());
     }
 
     [Fact]

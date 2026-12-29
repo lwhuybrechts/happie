@@ -55,7 +55,18 @@ Selection criteria of the `design` manifest (the user compares the design, not t
 
 Before taking screenshots for the user to review, ask which mode to use (`user_input`) and list all modes with the "Pick it to" text and capture time from the table: `full`, `design`, `focused`, plus the option `skip`: "No screenshots for this change; pick it for small changes that aren't worth the wait". Mention that the index page can hide unchanged states with a toggle, so the user does not need to choose a mode for that. Never pick a mode yourself, never assume a default, and do not reuse an earlier answer for a new capture. Report the chosen mode with the result.
 
-In the same question, also ask whether `before` screenshots are needed ("Compare with the unchanged app (before and after), or only show the result (after only)?"), because sometimes they are and sometimes they are not. Never assume either answer. Ask both things **at the start of the work, before the first code change**, not at the end: a `before` set can only be captured on the unchanged app. For a spec that is executed task by task (orchestrator and sub-agents), the orchestrator asks before it dispatches the first task, and passes the answers (mode, before needed or not, feature name) to every sub-agent that touches UI. If the answer is "before needed", capture the `before` set first (see "Data identity" for the baseline worktree) and only then start changing code. Report the answers with the result. Read the capture modes from `ScreenshotModes.All`, so a new mode shows up in the question, and always add `skip` to that list: it is an answer to the question, not a capture mode, and is not in `ScreenshotModes.cs`.
+In the same question, also ask whether `before` screenshots are needed ("Compare with the unchanged app (before and after), or only show the result (after only)?"), because sometimes they are and sometimes they are not. Never assume either answer. Ask both things **at the start of the work, before the first code change**, not at the end: a `before` set can only be captured on the unchanged app. If the answer is "before needed", capture the `before` set first (see "Data identity" for the baseline worktree) and only then start changing code. Report the answers with the result.
+
+### Screenshots in specs and tasks (MUST follow)
+
+The user reviews screenshots once, at the end of the whole job, never per task.
+
+- **Creating a spec** (requirements, design or tasks of a feature or refactor that touches the frontend): ask the mode and the before question while writing the spec, using the same question as above. When the answer is not `skip`, put the screenshot work in `tasks.md` as dedicated tasks: a first task "Capture the `before` screenshots" (only when before is wanted, placed ahead of every code task, so it runs on the unchanged app) and a last task "Capture the `after` screenshots, generate the index and hand over its path" (after the final checkpoint). Write the chosen mode, the feature name and the state ids (for `focused`) in those tasks. Every other task states that it makes no review screenshots.
+- **Executing a spec**: the orchestrator does not ask again, and does not dispatch the first task before the before task exists in the list when the spec says so. It passes this instruction to every sub-agent: "Do not capture review screenshots in this task. Only the dedicated screenshot tasks do that." Sub-agents may use `focused` for their own verification only when the task asks for it or a visual defect needs checking, and never hand those pictures over.
+- **Separate changes or tasks outside a spec** (a single task, a quick fix, one task run from a list): ask the user whether they want screenshots (the mode and before question above) before the first code change. Do not assume yes or no.
+- **Running all tasks of a spec that has no screenshot tasks and touches the frontend**: ask once before the first dispatch whether the user wants screenshots. If yes, capture `before` first, and capture `after` plus the index after the last task. Sub-agents make none.
+
+The earlier rule that `focused` may be used unasked for the agent's own verification still holds for direct work, but it is not a review set and is not handed over. Read the capture modes from `ScreenshotModes.All`, so a new mode shows up in the question, and always add `skip` to that list: it is an answer to the question, not a capture mode, and is not in `ScreenshotModes.cs`.
 
 When the user picks `skip`, make no review capture (no `before`/`after` sets, no index) and say in the report that screenshots were skipped at the user's request. The approval step of the workflow then does not apply. Exception: for your own verification during implementation you may use `focused` without asking; when you do that after `skip`, say so in the report and do not hand the pictures over as a review set.
 
@@ -68,11 +79,11 @@ When the user picks `skip`, make no review capture (no `before`/`after` sets, no
 
 ## When to use it
 
-Use it for every change that alters how the UI looks: new or restyled pages, modals, components, themes, colors, spacing, layout. Skip it for changes that do not touch the UI.
+Use it for every change that alters how the UI looks: new or restyled pages, modals, components, themes, colors, spacing, layout. Also use it for a frontend refactor that should change nothing visible (moved state, split or merged components, changed layout structure, service extraction): the before and after sets confirm that the look is identical, and the index reports 0 changed states. A refactor is not a reason to skip screenshots, and the agent does not decide on its own that "the look does not change". Skip it only for changes that do not touch the frontend at all (API, shared contracts, tests, documentation).
 
 ## Workflow
 
-0. Ask the user for the mode and whether `before` screenshots are needed (see "Always ask for the mode").
+0. Ask the user for the mode and whether `before` screenshots are needed (see "Always ask for the mode"). In a spec this happens while writing the spec, and steps 1 to 4 become dedicated tasks (see "Screenshots in specs and tasks").
 1. **Before starting any UI change**, when the user wants a comparison, capture the `before` set on the unchanged app. Do not change code first.
 2. Implement the change.
 3. Capture the `after` set with the same feature name and mode. Capturing only the states you added or changed is not enough unless the user chose `focused`.

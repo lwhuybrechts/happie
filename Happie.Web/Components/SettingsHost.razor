@@ -1,0 +1,22 @@
+@implements IDisposable
+@inject SettingsDialogService SettingsDialogService
+@* Renders the only layout-owned SettingsModal, outside every container that a media query hides. *@
+<SettingsModal IsOpen="SettingsDialogService.IsOpen"
+               ShowReleaseNotesOnOpen="SettingsDialogService.ShowReleaseNotesOnOpen"
+               OnClose="SettingsDialogService.Close" />
+@code {
+    protected override void OnInitialized()
+    {
+        SettingsDialogService.OnChanged += HandleChanged;
+    }
+
+    private void HandleChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        SettingsDialogService.OnChanged -= HandleChanged;
+    }
+}

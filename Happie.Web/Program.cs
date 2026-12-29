@@ -65,6 +65,9 @@ builder.Services.AddScoped<SessionService>();
 // Register the active housemate service as scoped so it is shared within a single render session.
 builder.Services.AddScoped<ActiveHousemateService>();
 
+// Register the settings dialog service as scoped so every layout shares one Settings dialog state.
+builder.Services.AddScoped<SettingsDialogService>();
+
 // Register the push notification service as scoped so it is shared within a single render session.
 builder.Services.AddScoped<PushNotificationService>();
 

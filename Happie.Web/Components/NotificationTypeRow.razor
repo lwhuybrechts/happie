@@ -18,26 +18,30 @@
             <span class="notification-type-row__thumb"></span>
         </button>
     </div>
-    @if (IsAutomatic && Preference.Enabled)
+    @if (IsAutomatic)
     {
-        <div class="notification-type-row__scope">
-            <div class="notification-type-row__segments" role="radiogroup" aria-label="@string.Format(Localizer["PushSettings_ScopeAriaLabel"].Value, Name)">
-                @foreach (var scope in Enum.GetValues<DateScope>())
-                {
-                    <label class="notification-type-row__segment @(scope == Preference.DateScope ? "notification-type-row__segment--selected" : "") @(IsDisabled ? "notification-type-row__segment--disabled" : "")">
-                        <input type="radio"
-                               class="notification-type-row__radio"
-                               name="@ScopeGroupName"
-                               value="@scope"
-                               checked="@(scope == Preference.DateScope)"
-                               disabled="@IsDisabled"
-                               @onchange="@(() => ChangeScopeAsync(scope))" />
-                        <span>@Localizer[$"PushSettings_Scope_{scope}"]</span>
-                    </label>
-                }
+        @* The scope stays rendered so it can animate. While the type is off it is collapsed and inert. *@
+        <div class="notification-type-row__scope @(Preference.Enabled ? "notification-type-row__scope--open" : "")" inert="@(!Preference.Enabled)">
+            <div class="notification-type-row__scope-content">
+                <div class="notification-type-row__segments" role="radiogroup" aria-label="@string.Format(Localizer["PushSettings_ScopeAriaLabel"].Value, Name)">
+                    @foreach (var scope in Enum.GetValues<DateScope>())
+                    {
+                        <label class="notification-type-row__segment @(scope == Preference.DateScope ? "notification-type-row__segment--selected" : "") @(IsDisabled ? "notification-type-row__segment--disabled" : "")">
+                            <input type="radio"
+                                   class="notification-type-row__radio"
+                                   name="@ScopeGroupName"
+                                   value="@scope"
+                                   checked="@(scope == Preference.DateScope)"
+                                   disabled="@IsDisabled"
+                                   @onchange="@(() => ChangeScopeAsync(scope))" />
+                            <span>@Localizer[$"PushSettings_Scope_{scope}"]</span>
+                        </label>
+                    }
+                </div>
             </div>
         </div>
-    }</div>
+    }
+</div>
 
 @code {
     /// <summary>The current preference of this notification type.</summary>
