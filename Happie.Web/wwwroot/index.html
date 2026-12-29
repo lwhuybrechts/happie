@@ -688,39 +688,50 @@
         // Timeline chart scroll management.
         happie.timelineChart = {};
 
-        // Initializes the timeline chart: scrolls to the right edge and registers a scroll listener
-        // that invokes OnScrolledToLeftEdge on the .NET reference when the user scrolls near the left edge.
-        // While a load runs, further left-edge events are ignored until adjustScroll has settled.
+        // Initializes the timeline chart and registers a scroll listener that invokes OnScrolledToLeftEdge
+        // on the .NET reference when the user scrolls near the left edge of the loaded data. A fixed
+        // width placeholder reserves the room of the months that are not loaded yet, so the loaded
+        // columns keep their x position when a month is prepended. The trigger is
+        // scrollLeft <= placeholder width + threshold. While a load runs, further events are ignored.
         happie.timelineChart.init = function (scrollElement, dotNetRef) {
             if (!scrollElement) return;
-            // Scroll to the right edge so the most recent dates are visible.
-            scrollElement.scrollLeft = scrollElement.scrollWidth - scrollElement.clientWidth;
-            scrollElement._timelineScrollWidth = scrollElement.scrollWidth;
             scrollElement._timelineLoading = false;
 
             var threshold = 540;
-            var handler = function () {
-                if (scrollElement._timelineLoading) return;
 
-                // Keep the stored width equal to the width before the next prepend.
-                scrollElement._timelineScrollWidth = scrollElement.scrollWidth;
-
-                if (scrollElement.scrollLeft <= threshold) {
-                    scrollElement._timelineLoading = true;
-                    scrollElement._timelineAdjusted = false;
-                    var release = function () {
-                        // When no days were added, adjustScroll never runs, so release after a grace period.
-                        setTimeout(function () {
-                            if (!scrollElement._timelineAdjusted)
-                                scrollElement._timelineLoading = false;
-                        }, 1000);
-                    };
-                    dotNetRef.invokeMethodAsync('OnScrolledToLeftEdge').then(release, release);
-                }
+            // Reads the width of the placeholder in the header, or 0 when there is none.
+            var placeholderWidth = function () {
+                var placeholder = scrollElement.querySelector('.timeline-chart__placeholder');
+                return placeholder ? placeholder.offsetWidth : 0;
             };
-            scrollElement.addEventListener('scroll', handler, { passive: true });
-            scrollElement._timelineHandler = handler;
+
+            var check = function () {
+                if (scrollElement._timelineLoading) return;
+                if (scrollElement.scrollLeft > placeholderWidth() + threshold) return;
+
+                scrollElement._timelineLoading = true;
+                var widthBeforeLoad = placeholderWidth();
+                var release = function () {
+                    // Wait two frames so the render of the new columns has been applied.
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            scrollElement._timelineLoading = false;
+                            // A load that shrank the placeholder may leave the view inside the trigger
+                            // zone without a new scroll event, so check once more. No change means
+                            // nothing was loaded, which prevents a loop.
+                            if (scrollElement._timelineDotNetRef && placeholderWidth() !== widthBeforeLoad)
+                                check();
+                        });
+                    });
+                };
+                dotNetRef.invokeMethodAsync('OnScrolledToLeftEdge').then(release, release);
+            };
+            scrollElement.addEventListener('scroll', check, { passive: true });
+            scrollElement._timelineHandler = check;
             scrollElement._timelineDotNetRef = dotNetRef;
+
+            // Start at the most recent dates, on the right edge.
+            scrollElement.scrollLeft = scrollElement.scrollWidth;
         };
 
         // Cleans up the timeline chart scroll listener.
@@ -731,55 +742,9 @@
                 scrollElement._timelineHandler = null;
             }
             scrollElement._timelineDotNetRef = null;
-            scrollElement._timelineScrollWidth = null;
             scrollElement._timelineLoading = false;
         };
 
-        // Adjusts scroll position after new data is prepended to the left.
-        // Adds the measured scrollWidth growth to scrollLeft. The second parameter is obsolete and ignored.
-        // Interrupts iOS momentum scrolling while applying and verifies the result in animation frames.
-        happie.timelineChart.adjustScroll = function (scrollElement) {
-            if (!scrollElement) return;
-
-            var previousWidth = scrollElement._timelineScrollWidth;
-            var delta = previousWidth ? scrollElement.scrollWidth - previousWidth : 0;
-            scrollElement._timelineScrollWidth = scrollElement.scrollWidth;
-            scrollElement._timelineAdjusted = true;
-
-            var settle = function () {
-                // Wait for the position to settle before accepting new left-edge events.
-                scrollElement._timelineScrollWidth = scrollElement.scrollWidth;
-                scrollElement._timelineLoading = false;
-            };
-
-            if (delta <= 0) {
-                settle();
-                return;
-            }
-
-            var target = scrollElement.scrollLeft + delta;
-            var apply = function () {
-                // Setting overflow hidden cancels iOS momentum, which would otherwise override scrollLeft.
-                var previousOverflow = scrollElement.style.overflowX;
-                scrollElement.style.overflowX = 'hidden';
-                scrollElement.scrollLeft = target;
-                scrollElement.style.overflowX = previousOverflow;
-            };
-            apply();
-
-            var attempts = 0;
-            var verify = function () {
-                if (!scrollElement.isConnected) return;
-                if (Math.abs(scrollElement.scrollLeft - target) > 1 && attempts < 5) {
-                    attempts++;
-                    apply();
-                    requestAnimationFrame(verify);
-                    return;
-                }
-                settle();
-            };
-            requestAnimationFrame(function () { requestAnimationFrame(verify); });
-        };
         // Resets vertical scroll position to the top with smooth animation.
         happie.timelineChart.resetVerticalScroll = function (scrollElement) {
             if (!scrollElement) return;

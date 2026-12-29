@@ -82,7 +82,7 @@ public class TimelineChartTests : BunitContext
     }
 
     [Fact]
-    public async Task OnScrolledToLeftEdge_StartDateGrowsDuringCallback_CallsAdjustScrollOnceWithElementOnly()
+    public async Task OnScrolledToLeftEdge_StartDateGrows_CallsNoScrollFunction()
     {
         // Arrange.
         IRenderedComponent<TimelineChart>? cut = null;
@@ -91,64 +91,130 @@ public class TimelineChartTests : BunitContext
 
         // Act.
         await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+        RenderWithStartDate(cut, StartDate.AddDays(-14));
 
         // Assert.
-        var adjustInvocations = GetAdjustScrollInvocations();
-        Assert.Equal(1, adjustInvocations.Count(x => x.Arguments.Count == 1));
-        Assert.Single(adjustInvocations);
+        var identifiers = JSInterop.Invocations.Select(x => x.Identifier).ToList();
+        Assert.Equal(new List<string> { "happie.timelineChart.init" }, identifiers);
     }
 
     [Fact]
-    public async Task OnScrolledToLeftEdge_StartDateGrowsAfterCallback_CallsAdjustScrollOnceWithElementOnly()
+    public void Render_FloorDateBeforeStartDate_RendersPlaceholderWithDaysTimesCellWidth()
     {
         // Arrange.
-        var cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, EventCallback.Empty);
+        var floorDate = StartDate.AddDays(-14);
+        var expectedStyleWidth = 14 * 18;
 
         // Act.
-        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+        var cut = RenderTimelineChartWithFloor(CreateRows(), StartDate, floorDate);
+
+        // Assert.
+        var placeholderWidths = cut.FindAll(".timeline-chart__placeholder")
+            .Select(x => GetInlineWidth(x))
+            .ToList();
+        var expectedWidths = Enumerable.Repeat(expectedStyleWidth, 2 + CreateRows().Count).ToList();
+        Assert.Equal(expectedWidths, placeholderWidths);
+    }
+
+    [Fact]
+    public void Render_FloorDateNull_RendersNoPlaceholder()
+    {
+        // Arrange.
+        var rows = CreateRows();
+
+        // Act.
+        var cut = RenderTimelineChartWithFloor(rows, StartDate, null);
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".timeline-chart__placeholder"));
+    }
+
+    [Fact]
+    public void Render_FloorDateEqualToStartDate_RendersNoPlaceholder()
+    {
+        // Arrange.
+        var rows = CreateRows();
+
+        // Act.
+        var cut = RenderTimelineChartWithFloor(rows, StartDate, StartDate);
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".timeline-chart__placeholder"));
+    }
+
+    [Fact]
+    public void Render_StartDateMovesEarlier_KeepsTotalContentWidthConstant()
+    {
+        // Arrange.
+        var floorDate = StartDate.AddDays(-28);
+        var cut = RenderTimelineChartWithFloor(CreateRows(), StartDate, floorDate);
+        var widthBefore = GetDayRowContentWidth(cut);
+
+        // Act.
         RenderWithStartDate(cut, StartDate.AddDays(-7));
 
         // Assert.
-        var adjustInvocations = GetAdjustScrollInvocations();
-        Assert.Equal(1, adjustInvocations.Count(x => x.Arguments.Count == 1));
-        Assert.Single(adjustInvocations);
+        Assert.Equal(widthBefore, GetDayRowContentWidth(cut));
     }
 
     [Fact]
-    public async Task OnScrolledToLeftEdge_NoDaysAdded_DoesNotCallAdjustScroll()
-    {
-        // Arrange.
-        var cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, EventCallback.Empty);
-
-        // Act.
-        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
-        RenderWithStartDate(cut, StartDate);
-
-        // Assert.
-        Assert.Empty(GetAdjustScrollInvocations());
-    }
-
-    [Fact]
-    public async Task OnScrolledToLeftEdge_DuringScrollCompensation_IgnoresEdgeNotification()
+    public async Task OnScrolledToLeftEdge_LoadCompleted_AllowsNextLoad()
     {
         // Arrange.
         var loadMoreCount = 0;
-        IRenderedComponent<TimelineChart>? cut = null;
+        var onLoadMore = EventCallback.Factory.Create(this, () => loadMoreCount++);
+        var cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, onLoadMore);
+
+        // Act.
+        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+
+        // Assert.
+        Assert.Equal(2, loadMoreCount);
+    }
+
+    [Fact]
+    public async Task OnScrolledToLeftEdge_LoadThrows_AllowsNextLoad()
+    {
+        // Arrange.
+        var loadMoreCount = 0;
         var onLoadMore = EventCallback.Factory.Create(this, () =>
         {
             loadMoreCount++;
-            RenderWithStartDate(cut!, StartDate.AddDays(-loadMoreCount * 7));
+            if (loadMoreCount == 1)
+                throw new InvalidOperationException("Load failed.");
         });
-        var adjustScrollHandler = JSInterop.SetupVoid("happie.timelineChart.adjustScroll", _ => true);
-        cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, onLoadMore);
-        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+        var cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, onLoadMore);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge()));
 
         // Act.
         await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
 
         // Assert.
+        Assert.Equal(2, loadMoreCount);
+    }
+
+    [Fact]
+    public async Task OnScrolledToLeftEdge_LoadStillRunning_IgnoresSecondNotification()
+    {
+        // Arrange.
+        var loadMoreCount = 0;
+        var loadCompletion = new TaskCompletionSource();
+        var onLoadMore = EventCallback.Factory.Create(this, () =>
+        {
+            loadMoreCount++;
+            return loadCompletion.Task;
+        });
+        var cut = RenderTimelineChart(CreateRows(), StartDate, EndDate, true, onLoadMore);
+        var firstNotification = cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+
+        // Act.
+        await cut.InvokeAsync(() => cut.Instance.OnScrolledToLeftEdge());
+        loadCompletion.SetResult();
+        await firstNotification;
+
+        // Assert.
         Assert.Equal(1, loadMoreCount);
-        adjustScrollHandler.SetVoidResult();
     }
 
     private IRenderedComponent<TimelineChart> RenderTimelineChart(
@@ -164,13 +230,33 @@ public class TimelineChartTests : BunitContext
             .Add(x => x.CanLoadMore, canLoadMore)
             .Add(x => x.OnLoadMore, onLoadMore));
 
+    private IRenderedComponent<TimelineChart> RenderTimelineChartWithFloor(
+        IReadOnlyList<TimelineChart.TimelineChartRow> rows,
+        DateOnly startDate,
+        DateOnly? floorDate) =>
+        Render<TimelineChart>(parameters => parameters
+            .Add(x => x.Rows, rows)
+            .Add(x => x.StartDate, startDate)
+            .Add(x => x.EndDate, EndDate)
+            .Add(x => x.FloorDate, floorDate));
+
+    private static int GetInlineWidth(AngleSharp.Dom.IElement placeholder)
+    {
+        var style = placeholder.GetAttribute("style") ?? "";
+        var match = System.Text.RegularExpressions.Regex.Match(style, @"width:\s*(\d+)px");
+        return int.Parse(match.Groups[1].Value);
+    }
+
+    private static int GetDayRowContentWidth(IRenderedComponent<TimelineChart> cut)
+    {
+        var placeholders = cut.FindAll(".timeline-chart__day-row .timeline-chart__placeholder");
+        var placeholderWidth = placeholders.Sum(x => GetInlineWidth(x));
+        var dayCount = cut.FindAll(".timeline-chart__day-row .timeline-chart__header-cell").Count;
+        return placeholderWidth + dayCount * 18;
+    }
+
     private static void RenderWithStartDate(IRenderedComponent<TimelineChart> cut, DateOnly startDate) =>
         cut.Render(parameters => parameters.Add(x => x.StartDate, startDate));
-
-    private List<JSRuntimeInvocation> GetAdjustScrollInvocations() =>
-        JSInterop.Invocations
-            .Where(x => x.Identifier == "happie.timelineChart.adjustScroll")
-            .ToList();
 
     private static List<TimelineChart.TimelineChartRow> CreateRows() =>
         new()

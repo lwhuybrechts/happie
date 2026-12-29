@@ -37,7 +37,7 @@ public class TimelineScrollJumpTests : E2ETestBase
         // Act.
         var positionBeforeLoad = await ScrollToLeftEdgeAndMarkAnchorAsync(page);
         await page.WaitForFunctionAsync($"count => document.querySelectorAll('{HeaderCellSelector}').length > count", cellCountBefore);
-        await WaitForStableScrollWidthAsync(page);
+        await WaitForStableCellCountAsync(page);
         var positionAfterLoad = await GetAnchorPositionAsync(page);
 
         // Assert.
@@ -71,18 +71,21 @@ public class TimelineScrollJumpTests : E2ETestBase
         await page.GotoAsync($"/housemates/{guestId}/stats");
         await page.Locator(".timeline-chart__dot").First.WaitForAsync();
 
-        // The chart scrolls to the right edge after its first render.
-        await page.WaitForFunctionAsync($"() => document.querySelector('{ScrollSelector}').scrollLeft > 0");
-        await WaitForStableScrollWidthAsync(page);
+        // The chart scrolls once to the right edge on init, so scrollLeft is above 0 when the chart is ready.
+        await page.WaitForFunctionAsync($"() => {{ const element = document.querySelector('{ScrollSelector}'); return element.scrollWidth > element.clientWidth && element.scrollLeft > 0; }}");
+        await WaitForStableCellCountAsync(page);
     }
 
-    // Scrolls to the left edge and, in the same task, marks the first date column right of the sticky label column.
+    // Scrolls to the end of the placeholder, which triggers the load of the next earlier month, and, in the same task,
+    // marks the first date column right of the sticky label column.
     // The anchor is counted from the end of the list, because the loaded month is prepended and the end stays the same.
     private static async Task<double> ScrollToLeftEdgeAndMarkAnchorAsync(IPage page)
     {
         return await page.EvaluateAsync<double>(
             @"([scrollSelector, cellSelector]) => {
-                document.querySelector(scrollSelector).scrollLeft = 0;
+                const scrollElement = document.querySelector(scrollSelector);
+                const placeholder = scrollElement.querySelector('.timeline-chart__placeholder');
+                scrollElement.scrollLeft = placeholder ? placeholder.offsetWidth : 0;
                 const cells = Array.from(document.querySelectorAll(cellSelector));
                 const dataLeft = document.querySelector('.timeline-chart__corner-cell').getBoundingClientRect().right;
                 const anchorIndex = cells.findIndex(x => x.getBoundingClientRect().left >= dataLeft - 0.5);
@@ -102,20 +105,21 @@ public class TimelineScrollJumpTests : E2ETestBase
             HeaderCellSelector);
     }
 
-    // Waits until the scroll width has not changed for half a second, so every month that the chart loads in a row has been rendered.
-    private static async Task WaitForStableScrollWidthAsync(IPage page)
+    // Waits until the number of loaded day columns has not changed for half a second, so every month that the chart loads in a row has been rendered.
+    // The scroll width stays constant because of the placeholder, so it cannot show that a load has finished.
+    private static async Task WaitForStableCellCountAsync(IPage page)
     {
         await page.WaitForFunctionAsync(
-            @"(scrollSelector) => {
-                const width = document.querySelector(scrollSelector).scrollWidth;
+            @"(cellSelector) => {
+                const count = document.querySelectorAll(cellSelector).length;
                 const now = performance.now();
-                if (window.__timelineStableWidth !== width) {
-                    window.__timelineStableWidth = width;
+                if (window.__timelineStableCount !== count) {
+                    window.__timelineStableCount = count;
                     window.__timelineStableSince = now;
                 }
                 return now - window.__timelineStableSince >= 500;
             }",
-            ScrollSelector,
+            HeaderCellSelector,
             new PageWaitForFunctionOptions { PollingInterval = 50 });
     }
 

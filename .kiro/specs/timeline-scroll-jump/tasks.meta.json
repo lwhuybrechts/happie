@@ -167,6 +167,291 @@
         "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
         "timestamp": 1798460106826
       }
+    ],
+    "5.1 Update `Happie.Web/Components/TimelineChart.razor.css`": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422433
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542428908
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542455129
+      }
+    ],
+    "5.2 Update `happie.timelineChart` in `Happie.Web/wwwroot/index.html`": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422511
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542458179
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542504728
+      }
+    ],
+    "5.3 Clean up `Happie.Web/Components/TimelineChart.razor`": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422564
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542507674
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542554397
+      }
+    ],
+    "5.4 Update `Happie.Web.Tests/Components/TimelineChartTests.cs`": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422626
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542557565
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542670271
+      }
+    ],
+    "6.1 Adapt the end-to-end tests to RTL scroll coordinates": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422737
+      },
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542673410
+      },
+      {
+        "executionId": "72fe8b05-bee7-4258-a231-910f32fc7685",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798544819403
+      }
+    ],
+    "6.2 Run the tests": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422807
+      }
+    ],
+    "7. Checkpoint: iPhone test": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542422863
+      }
+    ],
+    "5. Replace the scroll compensation with an RTL scroll container": [
+      {
+        "executionId": "772b2fdd-17d9-4a4a-b294-197bff240e74",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798542670377
+      },
+      {
+        "executionId": "72fe8b05-bee7-4258-a231-910f32fc7685",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545008328
+      }
+    ],
+    "5.5 Show the label column on first load in iOS Safari": [
+      {
+        "executionId": "72fe8b05-bee7-4258-a231-910f32fc7685",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798544827092
+      },
+      {
+        "executionId": "72fe8b05-bee7-4258-a231-910f32fc7685",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545008243
+      }
+    ],
+    "8.1 Update `Happie.Web/Components/TimelineChart.razor.css`": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545325673
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545333251
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545358956
+      }
+    ],
+    "8.2 Update `Happie.Web/Components/TimelineChart.razor`": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545325807
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545362176
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545415131
+      }
+    ],
+    "8.3 Update `happie.timelineChart` in `Happie.Web/wwwroot/index.html`": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326019
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545418556
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545467851
+      }
+    ],
+    "8.4 Pass `FloorDate` from both stats pages": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326124
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545471050
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545598247
+      }
+    ],
+    "8.5 Update `Happie.Web.Tests/Components/TimelineChartTests.cs`": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326244
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545601513
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545863304
+      }
+    ],
+    "9.1 Adapt the end-to-end tests back to LTR coordinates": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326337
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545866784
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545997960
+      }
+    ],
+    "9.2 Run the unit tests and the diff check": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326439
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798546001373
+      },
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798546121676
+      }
+    ],
+    "10. Checkpoint: iPhone test": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326539
+      },
+      {
+        "executionId": "f4c04746-2103-463e-a028-67825c3a42b2",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798547122839
+      }
+    ],
+    "11. Run the end-to-end tests and prepare the commit": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545326656
+      },
+      {
+        "executionId": "f4c04746-2103-463e-a028-67825c3a42b2",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798547126284
+      },
+      {
+        "executionId": "f4c04746-2103-463e-a028-67825c3a42b2",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798547651991
+      }
+    ],
+    "8. Replace the RTL container with a fixed-width placeholder": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798545863439
+      }
+    ],
+    "9. Verify the placeholder fix": [
+      {
+        "executionId": "72a532a6-70d2-498e-b01f-f056c5ed4940",
+        "chatSessionId": "sess_c17561fc-66c3-4d8f-807a-048641075b36",
+        "timestamp": 1798546121812
+      }
     ]
   }
 }

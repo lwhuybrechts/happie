@@ -20,7 +20,7 @@ On the housemate statistics page (`HousemateStatsPage`), the history chart (`Tim
 
 2.2 WHEN a loaded earlier month contains no cooking days THEN the system SHALL keep the same days visible at the same horizontal position on screen, exactly as for a month with cooking days.
 
-2.3 WHEN a month has been loaded THEN the system SHALL finish restoring the scroll position before it reacts to another scroll event near the left edge, so that months are loaded one at a time and the visible days never move.
+2.3 WHEN a month has been loaded THEN the system SHALL not start another load until the loaded month has been rendered, so that months are loaded one at a time and the visible days never move.
 
 ### Unchanged Behavior (Regression Prevention)
 
@@ -33,3 +33,5 @@ On the housemate statistics page (`HousemateStatsPage`), the history chart (`Tim
 3.4 WHEN the user scrolls vertically, expands or collapses the chart, or long-presses a label THEN the system SHALL CONTINUE TO behave as before.
 
 3.5 WHEN the chart is shown on `DishStatsPage` THEN the system SHALL CONTINUE TO load earlier months and keep the visible days in place.
+
+3.6 WHEN a stats page with a timeline chart has loaded, before the user scrolls THEN the system SHALL CONTINUE TO show the row labels and month labels in the sticky label column.
