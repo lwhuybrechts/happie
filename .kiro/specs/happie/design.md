@@ -218,6 +218,7 @@ Request body:
 
 | Method | Path | Description |
 |---|---|---|
+| POST | `/api/push/unsubscribe` | Remove the push subscription of the active housemate when the session ends |
 | POST | `/api/push/subscribe` | Register or renew a push subscription for the active housemate |
 
 ---

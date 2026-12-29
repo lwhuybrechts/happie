@@ -13,6 +13,7 @@ public class HousemateHandlerTests
     private readonly Mock<IHousemateRepository> _housemateRepositoryMock = new();
     private readonly Mock<IAttendanceRepository> _attendanceRepositoryMock = new();
     private readonly Mock<ICommentRepository> _commentRepositoryMock = new();
+    private readonly Mock<IPushSubscriptionRepository> _pushSubscriptionRepositoryMock = new();
     private readonly HousemateHandler _sut;
 
     /// <summary>Initializes a new instance of <see cref="HousemateHandlerTests"/> with mocked dependencies.</summary>
@@ -21,7 +22,68 @@ public class HousemateHandlerTests
         _sut = new HousemateHandler(
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
-            _commentRepositoryMock.Object);
+            _commentRepositoryMock.Object,
+            _pushSubscriptionRepositoryMock.Object);
+    }
+
+    /// <summary>A hard delete also removes the push subscription of the housemate.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_NoLinkedRecords_DeletesPushSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupGetAllAttendanceByHousehold(householdId, new List<AttendanceRecord>());
+        SetupGetAllCommentsByHousehold(householdId, new List<Comment>());
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>A soft delete also removes the push subscription of the housemate.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_HasAttendanceRecords_DeletesPushSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupGetAllAttendanceByHousehold(householdId, new List<AttendanceRecord>
+        {
+            new(householdId, housemateId, DateOnly.FromDateTime(DateTime.Today), AttendanceStatus.EatingIn, false, null),
+        });
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>An unknown housemate leaves the push subscriptions untouched.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_HousemateNotFound_KeepsPushSubscriptions()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, null);
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     /// <summary>When no attendance records and no comments exist, the housemate is hard-deleted.</summary>

@@ -42,6 +42,27 @@ public class PushFunction
         return new NoContentResult();
     }
 
+    /// <summary>Removes the push subscription of the active housemate when the session ends.</summary>
+    // Guest-accessible: removes the guest's own subscription.
+    [Function("PushUnsubscribe")]
+    [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
+    public async Task<IActionResult> UnsubscribeAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "push/unsubscribe")] HttpRequest request,
+        FunctionContext context,
+        CancellationToken cancellationToken)
+    {
+        var householdId = (Guid)context.Items[FunctionContextKeys.HouseholdId];
+        var housemateId = (Guid)context.Items[FunctionContextKeys.HousemateId];
+
+        var readResult = await RequestValidator.ReadAndValidateAsync<PushUnsubscribeRequest>(request, cancellationToken);
+        if (!readResult.IsSuccess)
+            return readResult.Error;
+
+        await _pushHandler.UnsubscribeAsync(householdId, housemateId, readResult.Body.Endpoint, cancellationToken);
+
+        return new NoContentResult();
+    }
+
     /// <summary>Sends a nudge push notification to selected housemates for the given date.</summary>
     // Guest-accessible: guests can send nudges.
     [Function("PostNudge")]

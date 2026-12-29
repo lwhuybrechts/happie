@@ -13,6 +13,10 @@ internal class NoOpPushHandler : IPushHandler
         => Task.CompletedTask;
 
     /// <inheritdoc/>
+    public Task UnsubscribeAsync(Guid householdId, Guid housemateId, string endpoint, CancellationToken ct = default)
+        => Task.CompletedTask;
+
+    /// <inheritdoc/>
     public Task<NudgeResult?> NudgeAsync(Guid householdId, Guid senderHousemateId, DateOnly date, IReadOnlyList<Guid> recipientIds, NudgeMessageKey? predefinedMessageKey, string? message, CancellationToken ct = default)
         => Task.FromResult<NudgeResult?>(new NudgeResult(new List<NudgeFailureDto>()));
 

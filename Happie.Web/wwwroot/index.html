@@ -113,6 +113,46 @@
             }
         };
 
+        // Unsubscribes this browser from push notifications and removes the stored renewal credentials,
+        // so the Service Worker cannot re-register the subscription for the session that ended.
+        // Returns the endpoint of the removed subscription, or null when there was none.
+        happie.unsubscribePush = async function () {
+            let endpoint = null;
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                if (subscription) {
+                    endpoint = subscription.endpoint;
+                    await subscription.unsubscribe();
+                }
+            } catch (error) {
+                console.error('Push unsubscribe failed:', error);
+            }
+            try {
+                const db = await new Promise((resolve, reject) => {
+                    const request = indexedDB.open('happie-push', 1);
+                    request.onupgradeneeded = (e) => {
+                        e.target.result.createObjectStore('credentials');
+                    };
+                    request.onsuccess = (e) => resolve(e.target.result);
+                    request.onerror = (e) => reject(e.target.error);
+                });
+                const tx = db.transaction('credentials', 'readwrite');
+                const store = tx.objectStore('credentials');
+                store.delete('vapidPublicKey');
+                store.delete('jwt');
+                store.delete('housemateId');
+                await new Promise((resolve, reject) => {
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+            } catch (error) {
+                console.error('Failed to clear push credentials:', error);
+            }
+            return endpoint;
+        };
+
         // Minimum horizontal distance (px) to trigger navigation.
         const SWIPE_THRESHOLD = 60;
         // Maximum horizontal drag (px) — adds rubber-band resistance beyond this.

@@ -16,18 +16,21 @@ public class GuestHandler : IGuestHandler
     private readonly IHouseholdRepository _householdRepository;
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly ICommentRepository _commentRepository;
+    private readonly IPushSubscriptionRepository _pushSubscriptionRepository;
 
     /// <summary>Initializes a new instance of <see cref="GuestHandler"/>.</summary>
     public GuestHandler(
         IHousemateRepository housemateRepository,
         IHouseholdRepository householdRepository,
         IAttendanceRepository attendanceRepository,
-        ICommentRepository commentRepository)
+        ICommentRepository commentRepository,
+        IPushSubscriptionRepository pushSubscriptionRepository)
     {
         _housemateRepository = housemateRepository;
         _householdRepository = householdRepository;
         _attendanceRepository = attendanceRepository;
         _commentRepository = commentRepository;
+        _pushSubscriptionRepository = pushSubscriptionRepository;
     }
 
     /// <inheritdoc/>
@@ -157,6 +160,9 @@ public class GuestHandler : IGuestHandler
         var guest = await GetActiveGuestAsync(householdId, guestId, cancellationToken);
         if (guest is null)
             return DeleteGuestOutcome.NotFound;
+
+        // A removed guest must stop receiving push notifications, for hard and soft deletes alike.
+        await _pushSubscriptionRepository.DeleteAsync(householdId, guestId, cancellationToken);
 
         var attendanceRecords = await _attendanceRepository.GetAllByHouseholdAsync(householdId, cancellationToken);
         var hasLinkedRecords = attendanceRecords.Any(x => x.HousemateId == guestId);

@@ -20,7 +20,8 @@ public class HousemateHandlerGuestIsolationTests
         _sut = new HousemateHandler(
             _housemateRepositoryMock.Object,
             new Mock<IAttendanceRepository>().Object,
-            new Mock<ICommentRepository>().Object);
+            new Mock<ICommentRepository>().Object,
+            new Mock<IPushSubscriptionRepository>().Object);
     }
 
     /// <summary>Guests are not listed as housemates.</summary>

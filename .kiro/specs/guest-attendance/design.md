@@ -92,6 +92,7 @@ Enforcement is policy-driven: a route is guest-accessible if and only if its fun
 - `PUT /api/days/{date}/comments/{guestId}` — self only, only when attending
 - `DELETE /api/days/{date}/comments/{guestId}` — self only
 - `POST /api/days/{date}/nudge` — send
+- `POST /api/push/unsubscribe`: remove own subscription when the session ends
 - `POST /api/push/subscribe` — register own subscription
 - `PUT /api/guests/{guestId}` — own color only (name changes blocked in handler)
 

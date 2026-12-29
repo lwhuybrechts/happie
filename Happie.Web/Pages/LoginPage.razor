@@ -228,17 +228,21 @@
 
     private async Task StoreSessionAsync(string token)
     {
-        await JsRuntime.InvokeVoidAsync("localStorage.setItem", "jwt", token);
-
         // Read the previously stored householdId before decoding the new one.
         var previousHouseholdId = await JsRuntime.InvokeAsync<string?>("localStorage.getItem", "householdId");
 
         // Decode the householdId from the JWT and persist it for cross-household push detection.
         var householdId = await JsRuntime.InvokeAsync<string?>("happie.getHouseholdIdFromJwt", token);
 
-        // If the household changed, clear all cache entries and mutation queue for the previous household.
+        // If the household changed, remove the push subscription of the previous household while its JWT is still stored,
+        // and clear all cache entries and mutation queue for that household.
         if (!string.IsNullOrWhiteSpace(previousHouseholdId) && previousHouseholdId != householdId)
+        {
+            await SessionService.ClearSessionTokensAsync();
             await CacheStore.ClearAllAsync(previousHouseholdId);
+        }
+
+        await JsRuntime.InvokeVoidAsync("localStorage.setItem", "jwt", token);
 
         if (!string.IsNullOrWhiteSpace(householdId))
             await JsRuntime.InvokeVoidAsync("localStorage.setItem", "householdId", householdId);

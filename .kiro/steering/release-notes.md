@@ -59,6 +59,7 @@ Run this flow before every merge of a feature branch into `main` and before ever
    - Accept the suggested texts.
    - Supply different Dutch and English texts.
    - Skip the release note.
+   When the `user_input` tool is not available in the session, ask in the chat instead. Put the same full proposal in the chat message, list the three choices as numbered options, mark the recommended choice, and let the user answer with the number. Do not commit or merge until the user has answered.
 4. Act on the answer:
    - Accept: add a note with the suggested short texts and the suggested details to `unreleased` as part of the merge or commit. When no details were suggested, add the note without details.
    - Different texts: add a note with the supplied texts to `unreleased` as part of the merge or commit. Add only the details that the user supplied or confirmed. When the user supplied or confirmed none, add the note without details. Do not fill in suggested details that the user did not accept.

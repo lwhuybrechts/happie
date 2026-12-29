@@ -25,6 +25,7 @@ public class FunctionAuthorizationAttributesTests
         $"{nameof(HousematesFunction)}.{nameof(HousematesFunction.GetAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.NudgeAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.SubscribeAsync)}",
+        $"{nameof(PushFunction)}.{nameof(PushFunction.UnsubscribeAsync)}",
     ];
 
     /// <summary>The guest-accessible functions declare the AllowGuests policy.</summary>

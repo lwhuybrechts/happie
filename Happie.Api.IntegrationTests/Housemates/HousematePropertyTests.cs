@@ -39,7 +39,11 @@ public class HousematePropertyTests
         _attendanceRepository = new AttendanceRepository(storageClient, new AttendanceRecordMapper());
         _commentRepository = new CommentRepository(storageClient, new CommentMapper());
 
-        _sut = new HousemateHandler(_housemateRepository, _attendanceRepository, _commentRepository);
+        _sut = new HousemateHandler(
+            _housemateRepository,
+            _attendanceRepository,
+            _commentRepository,
+            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()));
     }
 
     // Feature: happie, Property 22: Active housemate list contains no deleted housemates

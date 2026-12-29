@@ -380,6 +380,61 @@ public class PushHandlerTests
             Times.Once);
     }
 
+    /// <summary>A subscription with the matching endpoint is deleted.</summary>
+    [Fact]
+    public async Task UnsubscribeAsync_MatchingEndpoint_DeletesSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        var subscription = CreateSubscription(householdId, housemateId);
+        SetupGetSubscription(householdId, housemateId, subscription);
+
+        // Act.
+        await _sut.UnsubscribeAsync(householdId, housemateId, subscription.Endpoint);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>A subscription of another device (different endpoint) is kept.</summary>
+    [Fact]
+    public async Task UnsubscribeAsync_DifferentEndpoint_KeepsSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetSubscription(householdId, housemateId, CreateSubscription(householdId, housemateId));
+
+        // Act.
+        await _sut.UnsubscribeAsync(householdId, housemateId, "https://push.example.com/other-device");
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    /// <summary>Without a stored subscription nothing is deleted and no error occurs.</summary>
+    [Fact]
+    public async Task UnsubscribeAsync_NoSubscription_DeletesNothing()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetSubscription(householdId, housemateId, null);
+
+        // Act.
+        await _sut.UnsubscribeAsync(householdId, housemateId, "https://push.example.com/endpoint");
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     private void SetupGetHousemate(Guid householdId, Guid housemateId, Housemate? returns)
     {
         _housemateRepositoryMock

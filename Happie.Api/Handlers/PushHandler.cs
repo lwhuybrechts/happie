@@ -52,6 +52,18 @@ public class PushHandler : IPushHandler
     }
 
     /// <inheritdoc/>
+    public async Task UnsubscribeAsync(Guid householdId, Guid housemateId, string endpoint, CancellationToken ct = default)
+    {
+        var existing = await _pushSubscriptionRepository.GetAsync(householdId, housemateId, ct);
+
+        // Only remove the subscription of the device that signs out.
+        if (existing is null || existing.Endpoint != endpoint)
+            return;
+
+        await _pushSubscriptionRepository.DeleteAsync(householdId, housemateId, ct);
+    }
+
+    /// <inheritdoc/>
     public async Task<NudgeResult?> NudgeAsync(
         Guid householdId,
         Guid senderHousemateId,

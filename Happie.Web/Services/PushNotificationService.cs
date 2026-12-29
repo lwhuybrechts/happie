@@ -134,6 +134,35 @@ public class PushNotificationService
         }
     }
 
+    /// <summary>
+    /// Removes the push subscription of the session that ends: unsubscribes the browser, clears the
+    /// credentials stored for the Service Worker and asks the backend to delete the subscription record.
+    /// Call this before the session tokens are removed, because the backend call needs the JWT.
+    /// Never throws, so signing out always completes.
+    /// </summary>
+    public async Task UnsubscribeAsync()
+    {
+        try
+        {
+            // Unsubscribing the browser first guarantees that no push reaches this device, even when the backend call fails.
+            var endpoint = await _jsRuntime.InvokeAsync<string?>("happie.unsubscribePush");
+
+            // Allow the next session on this device to subscribe again.
+            _hasCheckedThisSession = false;
+            ShouldShowEnablePrompt = false;
+
+            if (string.IsNullOrWhiteSpace(endpoint))
+                return;
+
+            var response = await _httpClient.PostAsJsonAsync("push/unsubscribe", new PushUnsubscribeRequest(endpoint));
+            response.EnsureSuccessStatusCode();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to remove the push subscription.");
+        }
+    }
+
     private async Task SubscribeAndRegisterAsync()
     {
         var vapidPublicKey = _configuration["VapidPublicKey"];

@@ -12,16 +12,19 @@ public class HousemateHandler : IHousemateHandler
     private readonly IHousemateRepository _housemateRepository;
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly ICommentRepository _commentRepository;
+    private readonly IPushSubscriptionRepository _pushSubscriptionRepository;
 
     /// <summary>Initializes a new instance of <see cref="HousemateHandler"/>.</summary>
     public HousemateHandler(
         IHousemateRepository housemateRepository,
         IAttendanceRepository attendanceRepository,
-        ICommentRepository commentRepository)
+        ICommentRepository commentRepository,
+        IPushSubscriptionRepository pushSubscriptionRepository)
     {
         _housemateRepository = housemateRepository;
         _attendanceRepository = attendanceRepository;
         _commentRepository = commentRepository;
+        _pushSubscriptionRepository = pushSubscriptionRepository;
     }
 
     /// <inheritdoc/>
@@ -121,6 +124,9 @@ public class HousemateHandler : IHousemateHandler
 
         if (housemate is null || housemate.IsDeleted || housemate.Kind != PersonKind.Housemate)
             return DeleteHousemateOutcome.NotFound;
+
+        // A removed housemate must stop receiving push notifications, for hard and soft deletes alike.
+        await _pushSubscriptionRepository.DeleteAsync(householdId, housemateId, ct);
 
         // Check for linked attendance records or comments to decide between hard and soft delete.
         var attendanceRecords = await _attendanceRepository.GetAllByHouseholdAsync(householdId, ct);

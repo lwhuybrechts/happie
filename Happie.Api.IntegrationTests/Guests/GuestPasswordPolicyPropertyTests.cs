@@ -47,7 +47,8 @@ public class GuestPasswordPolicyPropertyTests
             _housemateRepository,
             _householdRepository,
             new AttendanceRepository(storageClient, new AttendanceRecordMapper()),
-            new CommentRepository(storageClient, new CommentMapper()));
+            new CommentRepository(storageClient, new CommentMapper()),
+            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()));
     }
 
     // Feature: happie, Property 6 (guest-attendance): Password policy

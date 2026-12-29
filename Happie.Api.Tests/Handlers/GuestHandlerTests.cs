@@ -14,6 +14,7 @@ public class GuestHandlerTests
     private readonly Mock<IHouseholdRepository> _householdRepositoryMock = new();
     private readonly Mock<IAttendanceRepository> _attendanceRepositoryMock = new();
     private readonly Mock<ICommentRepository> _commentRepositoryMock = new();
+    private readonly Mock<IPushSubscriptionRepository> _pushSubscriptionRepositoryMock = new();
     private readonly GuestHandler _sut;
 
     /// <summary>Initializes a new instance of <see cref="GuestHandlerTests"/> with mocked dependencies.</summary>
@@ -23,7 +24,8 @@ public class GuestHandlerTests
             _housemateRepositoryMock.Object,
             _householdRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
-            _commentRepositoryMock.Object);
+            _commentRepositoryMock.Object,
+            _pushSubscriptionRepositoryMock.Object);
     }
 
     /// <summary>Only active guests are listed, ordered by sort order.</summary>
@@ -313,6 +315,43 @@ public class GuestHandlerTests
         Assert.Equal(DeleteGuestOutcome.Success, outcome);
         _housemateRepositoryMock.Verify(x => x.UpsertAsync(It.Is<Housemate>(h => h.IsDeleted && h.Id == guest.Id), It.IsAny<CancellationToken>()), Times.Once);
         _housemateRepositoryMock.Verify(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>A hard delete also removes the push subscription of the guest.</summary>
+    [Fact]
+    public async Task DeleteGuestAsync_NoLinkedRecords_DeletesPushSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
+        SetupGet(guest);
+        SetupLinkedRecords(householdId, attendance: [], comments: []);
+
+        // Act.
+        await _sut.DeleteGuestAsync(householdId, guest.Id);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(x => x.DeleteAsync(householdId, guest.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>A soft delete also removes the push subscription of the guest.</summary>
+    [Fact]
+    public async Task DeleteGuestAsync_HasAttendance_DeletesPushSubscription()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var guest = CreatePerson(householdId, "Bob", "#F06292", PersonKind.Guest);
+        SetupGet(guest);
+        SetupLinkedRecords(
+            householdId,
+            attendance: [new AttendanceRecord(householdId, guest.Id, new DateOnly(2026, 1, 1), AttendanceStatus.EatingIn, false, null)],
+            comments: []);
+
+        // Act.
+        await _sut.DeleteGuestAsync(householdId, guest.Id);
+
+        // Assert.
+        _pushSubscriptionRepositoryMock.Verify(x => x.DeleteAsync(householdId, guest.Id, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     /// <summary>A housemate ID is not found through the guest delete.</summary>

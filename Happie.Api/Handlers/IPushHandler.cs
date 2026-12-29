@@ -13,6 +13,12 @@ public interface IPushHandler
     Task SubscribeAsync(Guid householdId, Guid housemateId, string endpoint, string p256dhKey, string authKey, Locale locale, CancellationToken ct = default);
 
     /// <summary>
+    /// Removes the push subscription of the given housemate when it matches the given endpoint.
+    /// A subscription with a different endpoint belongs to another device and is kept.
+    /// </summary>
+    Task UnsubscribeAsync(Guid householdId, Guid housemateId, string endpoint, CancellationToken ct = default);
+
+    /// <summary>
     /// Sends a nudge push notification to the specified recipients for the given date.
     /// Returns per-recipient failures; delivery to other recipients continues even when one fails.
     /// Returns null when validation fails (invalid message combination or length).
