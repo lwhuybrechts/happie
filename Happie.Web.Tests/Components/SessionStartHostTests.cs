@@ -143,6 +143,60 @@ public class SessionStartHostTests : BunitContext
             (cut.FindAll("[role='dialog']").Count, cut.FindComponents<SettingsModal>().Count)));
     }
 
+    [Fact]
+    public async Task Render_ReopenMarkSetForGuest_OpensSettingsViewAndClearsMark()
+    {
+        // Arrange.
+        await SetupSignedInHousemateAsync(isGuest: true);
+        SetupReopenMark();
+
+        // Act.
+        var cut = Render<SessionStartHost>();
+
+        // Assert.
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[role='dialog']")));
+        Assert.Equal(
+            (null, 1, 1),
+            (cut.FindComponent<SettingsModal>().Instance.WhatsNewSinceVersion,
+                cut.FindAll(".locale-switcher").Count,
+                JSInterop.Invocations.Count(x => x.Identifier == "sessionStorage.removeItem")));
+    }
+
+    [Fact]
+    public async Task Render_ReopenMarkSetWithNewEntries_OpensWhatsNewView()
+    {
+        // Arrange.
+        await SetupSignedInHousemateAsync();
+        SetupReopenMark();
+
+        // Act.
+        var cut = Render<SessionStartHost>();
+
+        // Assert.
+        cut.WaitForAssertion(() => Assert.Equal(
+            (PreviousVersion, 1),
+            (cut.FindComponent<SettingsModal>().Instance.WhatsNewSinceVersion, cut.FindAll("[role='dialog']").Count)));
+    }
+
+    [Fact]
+    public async Task Render_NoReopenMarkForGuest_DoesNotOpenModal()
+    {
+        // Arrange.
+        await SetupSignedInHousemateAsync(isGuest: true);
+
+        // Act.
+        var cut = Render<SessionStartHost>();
+
+        // Assert.
+        cut.WaitForAssertion(() => Assert.Equal(1, _mockHttp.GetMatchCount(_reportRequest!)));
+        Assert.Empty(cut.FindAll("[role='dialog']"));
+    }
+
+    private void SetupReopenMark()
+    {
+        JSInterop.Setup<string?>("sessionStorage.getItem", "reopenSettingsAfterLocaleSwitch").SetResult("true");
+    }
+
     private async Task SetupSignedInHousemateAsync(bool isGuest = false)
     {
         var activeHousemateService = Services.GetRequiredService<ActiveHousemateService>();
