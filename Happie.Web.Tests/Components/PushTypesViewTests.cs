@@ -135,7 +135,7 @@ public class PushTypesViewTests : BunitContext
         // Arrange.
         SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
         var openCount = 0;
-        var cut = Render<PushTypesView>(parameters => parameters
+        var cut = RenderView(parameters => parameters
             .Add(x => x.OnOpenDevice, Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, () => openCount++)));
         cut.WaitForState(() => cut.FindAll(DeviceLinkSelector).Count > 0);
 
@@ -398,9 +398,11 @@ public class PushTypesViewTests : BunitContext
         _services.SetupLoadPreferences(preferences);
     }
 
-    private IRenderedComponent<PushTypesView> RenderView()
+    private IRenderedComponent<PushTypesView> RenderView(Action<ComponentParameterCollectionBuilder<PushTypesView>>? parameters = null)
     {
-        var cut = Render<PushTypesView>();
+        var cut = parameters is null ? Render<PushTypesView>() : Render<PushTypesView>(parameters);
+
+        // Wait until the preferences are loaded, because the view renders again after the device status arrives.
         cut.WaitForState(() => cut.FindAll(".loading-dots").Count == 0
             && (cut.FindAll(SwitchSelector).Count > 0 || cut.FindAll(".push-settings__notice, .push-settings__error").Count > 0));
         return cut;
