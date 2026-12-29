@@ -1,15 +1,17 @@
 @inject ActiveHousemateService ActiveHousemateService
 @inject VersionTracker VersionTracker
 @inject WhatsNewService WhatsNewService
+@inject LocaleService LocaleService
 
 @* Starts the session work once per app lifecycle: the version report and the What's new check. *@
-@if (_sinceVersion is not null)
+@if (_isModalOpen)
 {
     <SettingsModal IsOpen="true" WhatsNewSinceVersion="@_sinceVersion" OnClose="CloseModal" />
 }
 
 @code {
     private string? _sinceVersion;
+    private bool _isModalOpen;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -19,18 +21,23 @@
         // The report runs in the background and never blocks rendering.
         VersionTracker.ReportVersionAsync();
 
+        // A locale switch reloads the page, so the settings dialog the housemate was in opens again.
+        var reopenSettings = await LocaleService.ConsumeSettingsReopenAsync();
+
         // Guest sessions never get the What's new modal.
-        if (ActiveHousemateService.IsGuest)
-            return;
+        if (!ActiveHousemateService.IsGuest)
+            _sinceVersion = await WhatsNewService.CheckAsync();
 
-        _sinceVersion = await WhatsNewService.CheckAsync();
+        // The What's new view takes precedence over the reopened settings view.
+        _isModalOpen = _sinceVersion is not null || reopenSettings;
 
-        if (_sinceVersion is not null)
+        if (_isModalOpen)
             StateHasChanged();
     }
 
     private void CloseModal()
     {
         _sinceVersion = null;
+        _isModalOpen = false;
     }
 }
