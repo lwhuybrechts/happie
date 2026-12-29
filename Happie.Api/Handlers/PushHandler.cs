@@ -16,7 +16,9 @@ public class PushHandler : IPushHandler
 {
     private readonly IPushSubscriptionRepository _pushSubscriptionRepository;
     private readonly IHousemateRepository _housemateRepository;
+    private readonly INotificationPreferencesRepository _notificationPreferencesRepository;
     private readonly IPushNotificationService _pushNotificationService;
+    private readonly IPushDispatcher _pushDispatcher;
     private readonly SharedStringResolver _sharedStringResolver;
     private readonly ILogger<PushHandler> _logger;
 
@@ -24,13 +26,17 @@ public class PushHandler : IPushHandler
     public PushHandler(
         IPushSubscriptionRepository pushSubscriptionRepository,
         IHousemateRepository housemateRepository,
+        INotificationPreferencesRepository notificationPreferencesRepository,
         IPushNotificationService pushNotificationService,
+        IPushDispatcher pushDispatcher,
         SharedStringResolver sharedStringResolver,
         ILogger<PushHandler> logger)
     {
         _pushSubscriptionRepository = pushSubscriptionRepository;
         _housemateRepository = housemateRepository;
+        _notificationPreferencesRepository = notificationPreferencesRepository;
         _pushNotificationService = pushNotificationService;
+        _pushDispatcher = pushDispatcher;
         _sharedStringResolver = sharedStringResolver;
         _logger = logger;
     }
@@ -38,15 +44,7 @@ public class PushHandler : IPushHandler
     /// <inheritdoc/>
     public async Task SubscribeAsync(Guid householdId, Guid housemateId, string endpoint, string p256dhKey, string authKey, Locale locale, CancellationToken ct = default)
     {
-        // Remove any existing subscription with the same endpoint for a different housemate in this household.
-        // This ensures only the active housemate on a device receives push notifications.
-        var existingSubscriptions = await _pushSubscriptionRepository.GetAllAsync(householdId, ct);
-        foreach (var existing in existingSubscriptions)
-        {
-            if (existing.Endpoint == endpoint && existing.HousemateId != housemateId)
-                await _pushSubscriptionRepository.DeleteAsync(householdId, existing.HousemateId, ct);
-        }
-
+        // The repository replaces another person's row on the same endpoint.
         var subscription = new Domain.PushSubscription(housemateId, householdId, endpoint, p256dhKey, authKey, locale);
         await _pushSubscriptionRepository.UpsertAsync(subscription, ct);
     }
@@ -54,13 +52,8 @@ public class PushHandler : IPushHandler
     /// <inheritdoc/>
     public async Task UnsubscribeAsync(Guid householdId, Guid housemateId, string endpoint, CancellationToken ct = default)
     {
-        var existing = await _pushSubscriptionRepository.GetAsync(householdId, housemateId, ct);
-
-        // Only remove the subscription of the device that signs out.
-        if (existing is null || existing.Endpoint != endpoint)
-            return;
-
-        await _pushSubscriptionRepository.DeleteAsync(householdId, housemateId, ct);
+        // Only the subscription of the device that signs out is removed.
+        await _pushSubscriptionRepository.DeleteByEndpointAsync(householdId, housemateId, endpoint, ct);
     }
 
     /// <inheritdoc/>
@@ -94,75 +87,130 @@ public class PushHandler : IPushHandler
         var sender = await _housemateRepository.GetAsync(householdId, senderHousemateId, ct);
         var senderName = sender?.Name ?? string.Empty;
 
+        // A custom message is a Nudge_Custom, a predefined message is a Nudge_Standard.
+        var notificationType = hasMessage ? NotificationType.NudgeCustom : NotificationType.NudgeStandard;
+
+        // Load the subscriptions and preferences of the household once.
+        var subscriptionsByPerson = (await _pushSubscriptionRepository.GetAllAsync(householdId, ct))
+            .GroupBy(x => x.HousemateId)
+            .ToDictionary(x => x.Key, x => (IReadOnlyList<Domain.PushSubscription>)x.ToList());
+        var preferencesByPerson = (await _notificationPreferencesRepository.GetAllAsync(householdId, ct))
+            .ToDictionary(x => x.PersonId);
+
         // Dispatch push to each recipient.
         var failures = new List<NudgeFailureDto>();
+        var skipped = new List<NudgeSkippedDto>();
 
         foreach (var recipientId in recipientIds)
         {
-            var subscription = await _pushSubscriptionRepository.GetAsync(householdId, recipientId, ct);
-
-            if (subscription is null)
+            // No subscription wins over a disabled type.
+            if (!subscriptionsByPerson.TryGetValue(recipientId, out var subscriptions) || subscriptions.Count == 0)
+            {
+                skipped.Add(new NudgeSkippedDto(recipientId, NudgeSkipReasons.PushNotEnabled));
                 continue;
-
-            // Resolve message text in the recipient's locale.
-            var body = hasMessage
-                ? message!
-                : ResolveNudgeMessage(predefinedMessageKey!.Value, subscription.Locale, date);
-
-            var payload = BuildNudgePayload(senderName, date, body, householdId);
-
-            try
-            {
-                await _pushNotificationService.SendAsync(subscription, payload, ct);
             }
-            catch (Exception ex)
+
+            var isEnabled = !preferencesByPerson.TryGetValue(recipientId, out var preferences) || preferences.IsEnabled(notificationType);
+            if (!isEnabled)
             {
-                _logger.LogWarning(ex, "Failed to deliver nudge to housemate {HousemateId}.", recipientId);
-                failures.Add(new NudgeFailureDto(recipientId, ex.Message));
+                skipped.Add(new NudgeSkippedDto(recipientId, NudgeSkipReasons.TypeDisabled));
+                continue;
+            }
+
+            // Resolve message text in the locale of each device.
+            var dispatchResult = await _pushDispatcher.SendToDevicesAsync(
+                subscriptions,
+                x => BuildNudgePayload(
+                    senderName,
+                    date,
+                    hasMessage ? message! : ResolveNudgeMessage(predefinedMessageKey!.Value, x.Locale, date),
+                    householdId),
+                ct);
+
+            // A recipient only counts as failed when every device failed.
+            if (dispatchResult.AllFailed)
+            {
+                _logger.LogWarning("Failed to deliver nudge to housemate {HousemateId}: {ErrorMessage}", recipientId, dispatchResult.FirstErrorMessage);
+                failures.Add(new NudgeFailureDto(recipientId, dispatchResult.FirstErrorMessage ?? string.Empty));
             }
         }
 
-        return new NudgeResult(failures);
+        return new NudgeResult(failures, skipped);
     }
 
     /// <inheritdoc/>
-    public async Task SendAutoNotificationsAsync(Guid householdId, Guid actorHousemateId, DateOnly date, string translationKey, string parameters, CancellationToken ct = default)
+    public async Task SendAutoNotificationsAsync(Guid householdId, Guid actorHousemateId, DateOnly date, string translationKey, string parameters, CancellationToken cancellationToken = default)
     {
-        var subscriptions = await _pushSubscriptionRepository.GetAllAsync(householdId, ct);
+        try
+        {
+            await SendAutoNotificationsCoreAsync(householdId, actorHousemateId, date, translationKey, parameters, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            // A failing notification must never interrupt or roll back the save.
+            _logger.LogWarning(exception, "Failed to send auto-notifications for household {HouseholdId}.", householdId);
+        }
+    }
 
-        // Exclude the actor from recipients.
-        var recipients = subscriptions.Where(x => x.HousemateId != actorHousemateId).ToList();
+    /// <summary>Selects the recipients of an automatic notification and dispatches it to every device of each recipient.</summary>
+    private async Task SendAutoNotificationsCoreAsync(Guid householdId, Guid actorHousemateId, DateOnly date, string translationKey, string parameters, CancellationToken cancellationToken)
+    {
+        var types = NotificationTypeResolver.Resolve(translationKey);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        // Load the subscriptions and preferences of the household once.
+        var subscriptionsByPerson = (await _pushSubscriptionRepository.GetAllAsync(householdId, cancellationToken))
+            .Where(x => x.HousemateId != actorHousemateId)
+            .GroupBy(x => x.HousemateId)
+            .ToList();
+        var preferencesByPerson = (await _notificationPreferencesRepository.GetAllAsync(householdId, cancellationToken))
+            .ToDictionary(x => x.PersonId);
+
+        // A recipient needs at least one covered type that is enabled with the date inside the scope of that type.
+        var recipientGroups = subscriptionsByPerson
+            .Where(group =>
+            {
+                var preferences = preferencesByPerson.GetValueOrDefault(group.Key) ?? NotificationPreferences.CreateDefault(householdId, group.Key);
+                return types.Any(type => preferences.IsEnabled(type)
+                    && DateScopeEvaluator.IsInScope(preferences.GetDateScope(type), date, today));
+            })
+            .ToList();
+
+        if (recipientGroups.Count == 0)
+            return;
 
         // Fetch actor name and all housemates for resolving IDs in parameters.
-        var housemates = await _housemateRepository.GetAllAsync(householdId, ct);
+        var housemates = await _housemateRepository.GetAllAsync(householdId, cancellationToken);
         var housemateById = housemates.ToDictionary(x => x.Id);
         var actorName = housemateById.TryGetValue(actorHousemateId, out var actor) ? actor.Name : string.Empty;
 
         // Resolve housemate IDs in parameters to current names before rendering notifications.
         var resolvedParameters = ParameterNameResolver.Resolve(parameters, housemateById);
 
-        // Determine date prefix (today/tomorrow) relative to UTC.
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-        foreach (var subscription in recipients)
+        foreach (var group in recipientGroups)
         {
-            var body = _sharedStringResolver.Resolve(translationKey, resolvedParameters, subscription.Locale);
+            // Render the body in the locale of each device.
+            var dispatchResult = await _pushDispatcher.SendToDevicesAsync(
+                group.ToList(),
+                x =>
+                {
+                    var body = _sharedStringResolver.Resolve(translationKey, resolvedParameters, x.Locale);
 
-            // Prepend localized date prefix.
-            var datePrefix = ResolveDatePrefix(date, today, subscription.Locale);
-            if (datePrefix is not null)
-                body = $"{datePrefix}: {body}";
+                    // Prepend localized date prefix.
+                    var datePrefix = ResolveDatePrefix(date, today, x.Locale);
+                    if (datePrefix is not null)
+                        body = $"{datePrefix}: {body}";
 
-            var payload = BuildAutoNotificationPayload(actorName, date, body, householdId);
+                    return BuildAutoNotificationPayload(actorName, date, body, householdId);
+                },
+                cancellationToken);
 
-            try
-            {
-                await _pushNotificationService.SendAsync(subscription, payload, ct);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to deliver auto-notification to housemate {HousemateId}.", subscription.HousemateId);
-            }
+            if (dispatchResult.AllFailed)
+                _logger.LogWarning("Failed to deliver auto-notification to housemate {HousemateId}: {ErrorMessage}", group.Key, dispatchResult.FirstErrorMessage);
         }
     }
 

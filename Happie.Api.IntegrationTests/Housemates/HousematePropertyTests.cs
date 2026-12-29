@@ -43,7 +43,8 @@ public class HousematePropertyTests
             _housemateRepository,
             _attendanceRepository,
             _commentRepository,
-            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()));
+            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()),
+            new NotificationPreferencesRepository(storageClient, new NotificationPreferencesMapper()));
     }
 
     // Feature: happie, Property 22: Active housemate list contains no deleted housemates

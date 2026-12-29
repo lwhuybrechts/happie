@@ -6,7 +6,6 @@ public class ReleaseNotesPlacementTests : E2ETestBase
 {
     private const string SettingsButtonSelector = "button[aria-label='Open settings']:visible";
     private const string SidebarVersionLinkSelector = ".sidebar__bottom-row .version-link";
-    private const string ModalVersionLineSelector = ".settings-modal__version";
     private const string ModalVersionLinkSelector = ".settings-modal__version .version-link";
 
     // The allowed difference in pixels between two measured centers, for sub-pixel rounding.
@@ -43,7 +42,7 @@ public class ReleaseNotesPlacementTests : E2ETestBase
     }
 
     [Fact]
-    public async Task SettingsModal_DesktopViewport_HidesVersionLine()
+    public async Task SettingsModal_DesktopViewport_ShowsVersionLink()
     {
         // Arrange.
         var page = await NewPageAsync(DeviceType.Desktop);
@@ -54,7 +53,7 @@ public class ReleaseNotesPlacementTests : E2ETestBase
         await page.Locator(ModalScenarios.DialogSelector).WaitForAsync();
 
         // Assert.
-        Assert.False(await page.Locator(ModalVersionLineSelector).IsVisibleAsync());
+        Assert.True(await page.Locator(ModalVersionLinkSelector).IsVisibleAsync());
     }
 
     [Fact]

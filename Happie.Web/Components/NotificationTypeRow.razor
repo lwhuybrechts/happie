@@ -1,0 +1,82 @@
+@using Happie.Shared.Contracts
+@using Happie.Shared.Domain
+@inject IStringLocalizer<AppStrings> Localizer
+
+<div class="notification-type-row">
+    <div class="notification-type-row__main">
+        <div class="notification-type-row__text">
+            <span class="notification-type-row__name">@Name</span>
+            <span class="notification-type-row__description">@Localizer[$"PushSettings_Type_{Preference.Type}_Description"]</span>
+        </div>
+        <button type="button"
+                role="switch"
+                class="notification-type-row__switch @(Preference.Enabled ? "notification-type-row__switch--on" : "")"
+                aria-checked="@(Preference.Enabled ? "true" : "false")"
+                aria-label="@string.Format(Localizer["PushSettings_ToggleAriaLabel"].Value, Name)"
+                disabled="@IsDisabled"
+                @onclick="ToggleAsync">
+            <span class="notification-type-row__thumb"></span>
+        </button>
+    </div>
+    @if (IsAutomatic)
+    {
+        @* The scope stays rendered so it can animate. While the type is off it is collapsed and inert. *@
+        <div class="notification-type-row__scope @(Preference.Enabled ? "notification-type-row__scope--open" : "")" inert="@(!Preference.Enabled)">
+            <div class="notification-type-row__scope-content">
+                <div class="notification-type-row__segments" role="radiogroup" aria-label="@string.Format(Localizer["PushSettings_ScopeAriaLabel"].Value, Name)">
+                    @foreach (var scope in Enum.GetValues<DateScope>())
+                    {
+                        <label class="notification-type-row__segment @(scope == Preference.DateScope ? "notification-type-row__segment--selected" : "") @(IsDisabled ? "notification-type-row__segment--disabled" : "")">
+                            <input type="radio"
+                                   class="notification-type-row__radio"
+                                   name="@ScopeGroupName"
+                                   value="@scope"
+                                   checked="@(scope == Preference.DateScope)"
+                                   disabled="@IsDisabled"
+                                   @onchange="@(() => ChangeScopeAsync(scope))" />
+                            <span>@Localizer[$"PushSettings_Scope_{scope}"]</span>
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>The current preference of this notification type.</summary>
+    [Parameter, EditorRequired]
+    public NotificationTypePreferenceDto Preference { get; set; } = default!;
+
+    /// <summary>Disables the toggle and the scope select, for example while the app is offline or a save runs.</summary>
+    [Parameter]
+    public bool IsDisabled { get; set; }
+
+    /// <summary>Callback invoked with the changed preference when the user toggles the type or picks another scope.</summary>
+    [Parameter]
+    public EventCallback<NotificationTypePreferenceDto> OnChanged { get; set; }
+
+    private string Name => Localizer[$"PushSettings_Type_{Preference.Type}_Name"];
+
+    // Nudge types have no date scope. Only automatic types show the scope select.
+    private bool IsAutomatic => Preference.Type is not (NotificationType.NudgeStandard or NotificationType.NudgeCustom);
+
+    private async Task ToggleAsync()
+    {
+        if (IsDisabled)
+            return;
+
+        await OnChanged.InvokeAsync(Preference with { Enabled = !Preference.Enabled });
+    }
+
+
+    private string ScopeGroupName => $"notification-type-scope-{Preference.Type}";
+
+    private async Task ChangeScopeAsync(DateScope scope)
+    {
+        if (IsDisabled || !Preference.Enabled || scope == Preference.DateScope)
+            return;
+
+        await OnChanged.InvokeAsync(Preference with { DateScope = scope });
+    }
+}

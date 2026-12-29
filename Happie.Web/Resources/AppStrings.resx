@@ -1588,4 +1588,232 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Sluiten</value>
     <comment>Close button of the What's new dialog.</comment>
   </data>
+  <data name="Settings_PushNotifications" xml:space="preserve">
+    <value>Pushmeldingen</value>
+    <comment>Entry in the settings dialog that opens the push notification settings.</comment>
+  </data>
+  <data name="Settings_MoreSettings" xml:space="preserve">
+    <value>Meer instellingen</value>
+    <comment>Section label above the push notifications entry in the settings dialog.</comment>
+  </data>
+  <data name="PushSettings_Title" xml:space="preserve">
+    <value>Pushmeldingen</value>
+    <comment>Title of the push notification settings view.</comment>
+  </data>
+  <data name="PushSettings_BackAriaLabel" xml:space="preserve">
+    <value>Terug naar instellingen</value>
+    <comment>Accessible name of the back button in the push notification settings view.</comment>
+  </data>
+  <data name="PushMenu_BackAriaLabel" xml:space="preserve">
+    <value>Terug naar pushmeldingen</value>
+    <comment>Accessible name of the back button in the device and notification types views.</comment>
+  </data>
+  <data name="PushMenu_DeviceEntry" xml:space="preserve">
+    <value>Dit apparaat</value>
+    <comment>Menu entry that opens the push settings of this device.</comment>
+  </data>
+  <data name="PushMenu_DeviceDescription" xml:space="preserve">
+    <value>Zet pushmeldingen aan of uit op dit apparaat</value>
+    <comment>Description under the device entry of the push notifications menu.</comment>
+  </data>
+  <data name="PushMenu_TypesEntry" xml:space="preserve">
+    <value>Soorten meldingen</value>
+    <comment>Menu entry that opens the list of notification types.</comment>
+  </data>
+  <data name="PushMenu_TypesDescription" xml:space="preserve">
+    <value>Kies welke meldingen je ontvangt</value>
+    <comment>Description under the notification types entry of the push notifications menu.</comment>
+  </data>
+  <data name="PushDevice_Title" xml:space="preserve">
+    <value>Dit apparaat</value>
+    <comment>Title of the view with the push settings of this device.</comment>
+  </data>
+  <data name="PushTypes_Title" xml:space="preserve">
+    <value>Soorten meldingen</value>
+    <comment>Title of the view with the notification types.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintBefore" xml:space="preserve">
+    <value>Pushmeldingen staan niet aan op dit apparaat. Zet ze aan onder </value>
+    <comment>Text before the link in the warning of the notification types view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintLink" xml:space="preserve">
+    <value>Dit apparaat</value>
+    <comment>Link text in the warning that opens the This device view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintAfter" xml:space="preserve">
+    <value>.</value>
+    <comment>Text after the link in the warning of the notification types view.</comment>
+  </data>
+  <data name="PushSettings_StatusEnabled" xml:space="preserve">
+    <value>Pushmeldingen staan aan op dit apparaat.</value>
+    <comment>Push status Enabled.</comment>
+  </data>
+  <data name="PushSettings_StatusNotEnabled" xml:space="preserve">
+    <value>Pushmeldingen staan uit op dit apparaat.</value>
+    <comment>Push status Not_Enabled.</comment>
+  </data>
+  <data name="PushSettings_StatusDenied" xml:space="preserve">
+    <value>Pushmeldingen zijn geblokkeerd. Wijzig de toestemming voor meldingen in de instellingen van je browser.</value>
+    <comment>Push status Denied, explains that the permission must be changed in the browser settings.</comment>
+  </data>
+  <data name="PushSettings_StatusUnsupported" xml:space="preserve">
+    <value>Dit apparaat of deze browser ondersteunt geen pushmeldingen.</value>
+    <comment>Push status Unsupported.</comment>
+  </data>
+  <data name="PushSettings_HelpLink" xml:space="preserve">
+    <value>Hoe schakel ik dit in?</value>
+    <comment>Link to the push help page.</comment>
+  </data>
+  <data name="PushSettings_EnableButton" xml:space="preserve">
+    <value>Pushmeldingen inschakelen</value>
+    <comment>Button that enables push notifications on this device.</comment>
+  </data>
+  <data name="PushSettings_DisableButton" xml:space="preserve">
+    <value>Uitschakelen op dit apparaat</value>
+    <comment>Button that turns off push notifications on this device.</comment>
+  </data>
+  <data name="PushSettings_EnableError" xml:space="preserve">
+    <value>Pushmeldingen konden niet worden ingeschakeld. Probeer het opnieuw.</value>
+    <comment>Error shown when registering the device subscription fails.</comment>
+  </data>
+  <data name="PushSettings_DisableError" xml:space="preserve">
+    <value>Pushmeldingen konden niet worden uitgeschakeld. Probeer het opnieuw.</value>
+    <comment>Error shown when turning off push on this device fails.</comment>
+  </data>
+  <data name="PushSettings_OfflineNotice" xml:space="preserve">
+    <value>Je bent offline. Pushinstellingen kun je alleen wijzigen met een internetverbinding.</value>
+    <comment>Notice shown while the app is offline and the controls are disabled.</comment>
+  </data>
+  <data name="PushSettings_OfflineNotLoaded" xml:space="preserve">
+    <value>Je bent offline. De pushinstellingen kunnen nu niet worden geladen.</value>
+    <comment>Notice shown instead of the type list when offline and the preferences were never loaded.</comment>
+  </data>
+  <data name="PushSettings_LoadError" xml:space="preserve">
+    <value>De pushinstellingen konden niet worden geladen. Probeer het opnieuw.</value>
+    <comment>Error shown when loading the notification preferences fails.</comment>
+  </data>
+  <data name="PushSettings_SaveError" xml:space="preserve">
+    <value>De instelling kon niet worden opgeslagen. Probeer het opnieuw.</value>
+    <comment>Error shown when saving the notification preferences fails.</comment>
+  </data>
+  <data name="PushSettings_ToggleAriaLabel" xml:space="preserve">
+    <value>Meldingen voor {0}</value>
+    <comment>Accessible name of a notification type toggle. {0} is the type name.</comment>
+  </data>
+  <data name="PushSettings_ScopeAriaLabel" xml:space="preserve">
+    <value>Voor welke dagen: {0}</value>
+    <comment>Accessible name of the date scope radio group. {0} is the type name.</comment>
+  </data>
+  <data name="PushSettings_Scope_TodayAndTomorrow" xml:space="preserve">
+    <value>Vandaag en morgen</value>
+    <comment>Date scope Today_And_Tomorrow.</comment>
+  </data>
+  <data name="PushSettings_Scope_TodayAndFuture" xml:space="preserve">
+    <value>Vandaag en toekomstige dagen</value>
+    <comment>Date scope Today_And_Future.</comment>
+  </data>
+  <data name="PushSettings_Type_NudgeStandard_Name" xml:space="preserve">
+    <value>Nudges met standaardbericht</value>
+    <comment>Name of the Nudge_Standard notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_NudgeStandard_Description" xml:space="preserve">
+    <value>Iemand stuurt je een nudge met een voorgedefinieerd bericht.</value>
+    <comment>Description of the Nudge_Standard notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_NudgeCustom_Name" xml:space="preserve">
+    <value>Nudges met eigen bericht</value>
+    <comment>Name of the Nudge_Custom notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_NudgeCustom_Description" xml:space="preserve">
+    <value>Iemand stuurt je een nudge met een zelf getypt bericht.</value>
+    <comment>Description of the Nudge_Custom notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Attendance_Name" xml:space="preserve">
+    <value>Aanwezigheid</value>
+    <comment>Name of the Attendance notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Attendance_Description" xml:space="preserve">
+    <value>Iemand wijzigt de aanwezigheid van een huisgenoot of gast.</value>
+    <comment>Description of the Attendance notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Dish_Name" xml:space="preserve">
+    <value>Gerecht</value>
+    <comment>Name of the Dish notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Dish_Description" xml:space="preserve">
+    <value>Iemand wijzigt of verwijdert het gerecht van een dag.</value>
+    <comment>Description of the Dish notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_DinnerTime_Name" xml:space="preserve">
+    <value>Etenstijd</value>
+    <comment>Name of the Dinner_Time notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_DinnerTime_Description" xml:space="preserve">
+    <value>Iemand wijzigt de etenstijd van een dag.</value>
+    <comment>Description of the Dinner_Time notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Comment_Name" xml:space="preserve">
+    <value>Opmerkingen</value>
+    <comment>Name of the Comment notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Comment_Description" xml:space="preserve">
+    <value>Iemand plaatst of verwijdert een opmerking.</value>
+    <comment>Description of the Comment notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Chef_Name" xml:space="preserve">
+    <value>Kok</value>
+    <comment>Name of the Chef notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Chef_Description" xml:space="preserve">
+    <value>Iemand wordt kok of is geen kok meer.</value>
+    <comment>Description of the Chef notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Guests_Name" xml:space="preserve">
+    <value>Gasten</value>
+    <comment>Name of the Guests notification type.</comment>
+  </data>
+  <data name="PushSettings_Type_Guests_Description" xml:space="preserve">
+    <value>Er wordt een gast toegevoegd aan of verwijderd van een dag.</value>
+    <comment>Description of the Guests notification type.</comment>
+  </data>
+  <data name="NudgeResult_HeadingNoneSent" xml:space="preserve">
+    <value>Nudge niet verstuurd</value>
+    <comment>Heading of the nudge result view when every recipient was skipped.</comment>
+  </data>
+  <data name="NudgeResult_HeadingPartial" xml:space="preserve">
+    <value>Niet iedereen heeft je nudge ontvangen</value>
+    <comment>Heading of the nudge result view when some recipients were skipped.</comment>
+  </data>
+  <data name="NudgeResult_SkippedHeading" xml:space="preserve">
+    <value>Niet ontvangen</value>
+    <comment>Heading above the list of skipped recipients.</comment>
+  </data>
+  <data name="NudgeResult_ReceivedHeading" xml:space="preserve">
+    <value>Ontvangen door</value>
+    <comment>Heading above the list of recipients that received the nudge.</comment>
+  </data>
+  <data name="NudgeResult_Reason_PushNotEnabled" xml:space="preserve">
+    <value>heeft pushmeldingen niet ingeschakeld.</value>
+    <comment>Skip reason PUSH_NOT_ENABLED, shown after the recipient name.</comment>
+  </data>
+  <data name="NudgeResult_Reason_TypeDisabled" xml:space="preserve">
+    <value>heeft dit type nudge uitgezet.</value>
+    <comment>Skip reason TYPE_DISABLED, shown after the recipient name.</comment>
+  </data>
+  <data name="NudgeResult_Reason_Unknown" xml:space="preserve">
+    <value>heeft de nudge niet ontvangen.</value>
+    <comment>Fallback for an unknown skip reason, shown after the recipient name.</comment>
+  </data>
+  <data name="NudgeResult_Suggestion" xml:space="preserve">
+    <value>Vraag deze huisgenoten om nudges in te schakelen onder Instellingen &gt; Pushmeldingen.</value>
+    <comment>Suggestion to ask skipped recipients to enable nudges in their push notification settings.</comment>
+  </data>
+  <data name="NudgeResult_SuggestionSingle" xml:space="preserve">
+    <value>Vraag {0} om nudges in te schakelen onder Instellingen &gt; Pushmeldingen.</value>
+    <comment>Suggestion when exactly one recipient was skipped. {0} is the name of the skipped recipient.</comment>
+  </data>
+  <data name="NudgeResult_Close" xml:space="preserve">
+    <value>Sluiten</value>
+    <comment>Close button of the nudge result view.</comment>
+  </data>
 </root>

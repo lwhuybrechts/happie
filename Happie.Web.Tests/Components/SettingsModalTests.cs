@@ -42,14 +42,14 @@ public class SettingsModalTests : BunitContext
     }
 
     [Fact]
-    public void Render_Open_ShowsOnlyLanguageAndAppearanceSectionTitles()
+    public void Render_Open_ShowsLanguageAppearanceAndMoreSettingsSectionTitles()
     {
         // Arrange & Act.
         var cut = RenderModal(isOpen: true);
 
         // Assert.
         Assert.Equal(
-            ["Settings_Language", "Settings_Appearance"],
+            ["Settings_Language", "Settings_Appearance", "Settings_MoreSettings"],
             cut.FindAll(".settings-modal__label").Select(x => x.TextContent.Trim()).ToList());
     }
 
@@ -70,7 +70,33 @@ public class SettingsModalTests : BunitContext
         var cut = RenderModal(isOpen: true);
 
         // Assert.
-        Assert.Equal("Logout", cut.Find(".modal-shell__footer button").TextContent.Trim());
+        Assert.Equal("Logout", cut.Find(".modal-shell__footer .modal-btn--danger").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_Open_ShowsVersionInFooterAndNotInBody()
+    {
+        // Arrange & Act.
+        var cut = RenderModal(isOpen: true);
+
+        // Assert.
+        Assert.Equal(
+            (1, 0),
+            (cut.FindAll(".modal-shell__footer .settings-modal__version").Count,
+                cut.FindAll(".settings-modal__body .settings-modal__version").Count));
+    }
+
+    [Fact]
+    public void Render_Open_ShowsVersionBeforeLogoutButtonInFooter()
+    {
+        // Arrange & Act.
+        var cut = RenderModal(isOpen: true);
+
+        // Assert.
+        var footer = cut.Find(".settings-modal__footer");
+        Assert.Equal(
+            ("settings-modal__version", "modal-actions"),
+            (footer.Children[0].ClassName, footer.Children[1].ClassName));
     }
 
     [Fact]
@@ -80,7 +106,7 @@ public class SettingsModalTests : BunitContext
         var cut = RenderModal(isOpen: true);
 
         // Act.
-        cut.Find(".modal-shell__footer button").Click();
+        cut.Find(".modal-shell__footer .modal-btn--danger").Click();
 
         // Assert.
         cut.WaitForAssertion(() => Assert.Contains(

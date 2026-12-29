@@ -27,16 +27,17 @@ public class MobileHeaderTests : BunitContext
     }
 
     [Fact]
-    public void Click_SettingsButton_OpensSettingsModal()
+    public void Click_SettingsButton_OpensDialogServiceWithoutRenderingDialog()
     {
         // Arrange.
+        var service = Services.GetRequiredService<SettingsDialogService>();
         var cut = Render<MobileHeader>();
 
         // Act.
         cut.Find("button.settings-btn").Click();
 
         // Assert.
-        Assert.Single(cut.FindAll("[role='dialog']"));
+        Assert.Equal((true, 0), (service.IsOpen, cut.FindAll("[role='dialog']").Count));
     }
 
     [Fact]

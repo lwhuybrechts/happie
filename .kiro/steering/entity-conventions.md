@@ -49,7 +49,8 @@ public class ExampleEntity : MyTableEntity
 | `DishRecordEntity` | `{HouseholdId}` | `{YYYY-MM-DD}` |
 | `CommentEntity` | `{HouseholdId}` | `{YYYY-MM-DD}_{HousemateId}` |
 | `DayHistoryEntity` | `{HouseholdId}` | `{YYYY-MM-DD}_{InvertedTimestamp}` |
-| `PushSubscriptionEntity` | `{HouseholdId}` | `{HousemateId}` |
+| `PushSubscriptionEntity` | `{HouseholdId}` | `{EndpointHash}` (lowercase hex SHA-256 of the endpoint, 64 characters; the owner is in the `PersonId` property. Legacy rows use `{HousemateId}` and the mapper falls back to the row key) |
+| `NotificationPreferencesEntity` | `{HouseholdId}` | `{PersonId}` (`DisabledTypes` and `FutureScopeTypes` as comma-separated `NotificationType` integers) |
 | `SavedDishEntity` | `{HouseholdId}` | `{SavedDishId}` |
 | `DayPlanDishLinkEntity` | `{HouseholdId}` | `{YYYY-MM-DD}_{SavedDishId}` |
 | `PublicDishFamilyEntity` | `"families"` | `{DishFamilyId}` |
@@ -85,6 +86,7 @@ All data access MUST go through repository classes. Handlers and services MUST N
 | `ICommentRepository` | `CommentRepository` | `Comments` |
 | `IDayHistoryRepository` | `DayHistoryRepository` | `DayHistory` |
 | `IPushSubscriptionRepository` | `PushSubscriptionRepository` | `PushSubscriptions` |
+| `INotificationPreferencesRepository` | `NotificationPreferencesRepository` | `NotificationPreferences` |
 | `ISavedDishRepository` | `SavedDishRepository` | `SavedDishes` |
 | `IDayPlanDishLinkRepository` | `DayPlanDishLinkRepository` | `DayPlanDishLinks` |
 | `IPublicDishFamilyRepository` | `PublicDishFamilyRepository` | `PublicDishFamilies` |
@@ -198,6 +200,7 @@ Each repository has a dedicated mapper class responsible for converting between 
 | `ICommentMapper` | `CommentMapper` | `Comment` |
 | `IDayHistoryEntryMapper` | `DayHistoryEntryMapper` | `DayHistoryEntry` |
 | `IPushSubscriptionMapper` | `PushSubscriptionMapper` | `PushSubscription` |
+| `INotificationPreferencesMapper` | `NotificationPreferencesMapper` | `NotificationPreferences` |
 | `ISavedDishMapper` | `SavedDishMapper` | `SavedDish` |
 | `IDayPlanDishLinkMapper` | `DayPlanDishLinkMapper` | `DayPlanDishLink` |
 | `IPublicDishFamilyMapper` | `PublicDishFamilyMapper` | `PublicDishFamily` |

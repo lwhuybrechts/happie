@@ -50,6 +50,7 @@ public static class SettingsServicesExtensions
         context.Services.AddSingleton(serviceProvider =>
             new ThemeService(serviceProvider.GetRequiredService<IJSRuntime>(), NullLogger<ThemeService>.Instance));
         context.Services.AddSingleton(new Mock<ICacheStore>().Object);
+        context.Services.AddScoped<SettingsDialogService>();
         context.Services.AddScoped<SessionService>();
         context.Services.AddScoped(serviceProvider =>
             new ActiveHousemateService(serviceProvider.GetRequiredService<IJSRuntime>()));

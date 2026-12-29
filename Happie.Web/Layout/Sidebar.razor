@@ -1,6 +1,7 @@
 @inject NavigationManager NavigationManager
 @inject ActiveHousemateService ActiveHousemateService
 @inject IStringLocalizer<AppStrings> Localizer
+@inject SettingsDialogService SettingsDialogService
 @implements IDisposable
 
 <aside class="sidebar" aria-label="Main navigation">
@@ -72,7 +73,7 @@
             <VersionLink OnClick="OpenReleaseNotes" />
 
             <div class="sidebar__bottom-end">
-                <SettingsButton @ref="_settingsButton" />
+                <SettingsButton />
             </div>
         </div>
     </div>
@@ -81,11 +82,9 @@
 @code {
     private string _currentUri = string.Empty;
 
-    private SettingsButton? _settingsButton;
-
-    private Task OpenReleaseNotes()
+    private void OpenReleaseNotes()
     {
-        return _settingsButton is null ? Task.CompletedTask : _settingsButton.OpenReleaseNotes();
+        SettingsDialogService.OpenReleaseNotes();
     }
 
     protected override void OnInitialized()

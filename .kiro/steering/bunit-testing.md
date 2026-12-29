@@ -166,6 +166,10 @@ Assert.Contains($"/day/{today}", lastNav.Uri);
 Assert.True(lastNav.Options.ForceLoad); // for locale switch
 ```
 
+## Dialogs opened from a layout component
+
+- A dialog that `Sidebar`, `MobileHeader` or `MobileBottomNav` (or a button inside them) can open needs a test for the layout switch. In bUnit, assert that the open state lives in a service or host rendered once in `MainLayout`, and that no `[role="dialog"]` is rendered inside `Sidebar`, `MobileHeader` or `MobileBottomNav` while the dialog is open. The viewport resize itself belongs in Playwright (see `testing-conventions.md`).
+
 ## Waiting for Async State Changes
 
 When a form submission triggers an async operation, use `WaitForState`:

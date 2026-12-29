@@ -14,6 +14,7 @@ public class HousemateHandlerTests
     private readonly Mock<IAttendanceRepository> _attendanceRepositoryMock = new();
     private readonly Mock<ICommentRepository> _commentRepositoryMock = new();
     private readonly Mock<IPushSubscriptionRepository> _pushSubscriptionRepositoryMock = new();
+    private readonly Mock<INotificationPreferencesRepository> _notificationPreferencesRepositoryMock = new();
     private readonly HousemateHandler _sut;
 
     /// <summary>Initializes a new instance of <see cref="HousemateHandlerTests"/> with mocked dependencies.</summary>
@@ -23,7 +24,8 @@ public class HousemateHandlerTests
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
             _commentRepositoryMock.Object,
-            _pushSubscriptionRepositoryMock.Object);
+            _pushSubscriptionRepositoryMock.Object,
+            _notificationPreferencesRepositoryMock.Object);
     }
 
     /// <summary>A hard delete also removes the push subscription of the housemate.</summary>
@@ -42,7 +44,7 @@ public class HousemateHandlerTests
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(
-            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            x => x.DeleteAllByPersonAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -64,7 +66,7 @@ public class HousemateHandlerTests
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(
-            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            x => x.DeleteAllByPersonAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -82,6 +84,66 @@ public class HousemateHandlerTests
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(
+            x => x.DeleteAllByPersonAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    /// <summary>A hard delete also removes the notification preferences of the housemate.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_NoLinkedRecords_DeletesNotificationPreferences()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupGetAllAttendanceByHousehold(householdId, new List<AttendanceRecord>());
+        SetupGetAllCommentsByHousehold(householdId, new List<Comment>());
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _notificationPreferencesRepositoryMock.Verify(
+            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>A soft delete also removes the notification preferences of the housemate.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_HasAttendanceRecords_DeletesNotificationPreferences()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupGetAllAttendanceByHousehold(householdId, new List<AttendanceRecord>
+        {
+            new(householdId, housemateId, DateOnly.FromDateTime(DateTime.Today), AttendanceStatus.EatingIn, false, null),
+        });
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _notificationPreferencesRepositoryMock.Verify(
+            x => x.DeleteAsync(householdId, housemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>An unknown housemate leaves the notification preferences untouched.</summary>
+    [Fact]
+    public async Task DeleteHousemateAsync_HousemateNotFound_KeepsNotificationPreferences()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        SetupGetHousemate(householdId, housemateId, null);
+
+        // Act.
+        await _sut.DeleteHousemateAsync(householdId, housemateId);
+
+        // Assert.
+        _notificationPreferencesRepositoryMock.Verify(
             x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }

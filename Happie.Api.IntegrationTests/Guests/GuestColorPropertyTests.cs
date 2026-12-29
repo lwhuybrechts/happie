@@ -40,7 +40,8 @@ public class GuestColorPropertyTests
             new HouseholdRepository(storageClient, new HouseholdMapper()),
             new AttendanceRepository(storageClient, new AttendanceRecordMapper()),
             new CommentRepository(storageClient, new CommentMapper()),
-            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()));
+            new PushSubscriptionRepository(storageClient, new PushSubscriptionMapper()),
+            new NotificationPreferencesRepository(storageClient, new NotificationPreferencesMapper()));
     }
 
     // Feature: happie, Property 7 (guest-attendance): Color uniqueness under mutation

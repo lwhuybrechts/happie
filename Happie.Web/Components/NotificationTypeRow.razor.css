@@ -1,0 +1,160 @@
+.notification-type-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+
+.notification-type-row:last-child {
+    border-bottom: none;
+}
+
+.notification-type-row__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.notification-type-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.notification-type-row__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.notification-type-row__description {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.notification-type-row__switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--color-border-strong);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.notification-type-row__switch--on {
+    background-color: var(--color-primary);
+}
+
+.notification-type-row__switch:focus-visible {
+    outline: 2px solid var(--color-primary-focus);
+    outline-offset: 2px;
+}
+
+.notification-type-row__switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.notification-type-row__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--color-text-on-accent);
+    transition: transform 0.15s;
+}
+
+.notification-type-row__switch--on .notification-type-row__thumb {
+    transform: translateX(20px);
+}
+
+/* The scope collapses by animating its grid row from 0fr to 1fr. The row gap is removed while collapsed. */
+.notification-type-row__scope {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.notification-type-row__scope--open {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-rows 0.2s ease, margin-top 0.2s ease, opacity 0.2s ease, visibility 0s;
+}
+
+.notification-type-row__scope-content {
+    display: flex;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification-type-row__scope,
+    .notification-type-row__scope--open {
+        transition: none;
+    }
+}
+
+/* The segments are centered under the description. */
+.notification-type-row__segments {
+    display: flex;
+    max-width: 100%;
+    padding: 2px;
+    border-radius: 8px;
+    background-color: var(--color-surface-subtle);
+}
+
+.notification-type-row__segment {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    min-width: 0;
+    text-align: center;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.notification-type-row__segment--selected {
+    background-color: var(--color-primary-tint);
+    color: var(--color-primary-text);
+    font-weight: 600;
+}
+
+.notification-type-row__segment--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* The native radio stays in the layout for keyboard and screen reader use, but is not drawn. */
+.notification-type-row__radio {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.notification-type-row__segment:has(.notification-type-row__radio:focus-visible) {
+    outline: 2px solid var(--color-primary-focus);
+    outline-offset: 1px;
+}

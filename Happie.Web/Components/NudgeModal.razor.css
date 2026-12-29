@@ -181,3 +181,24 @@
 .nudge-modal__send-icon {
     font-size: 16px;
 }
+
+.nudge-modal__result-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nudge-modal__result-item,
+.nudge-modal__result-received,
+.nudge-modal__result-suggestion {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.nudge-modal__result-suggestion {
+    color: var(--color-text-soft);
+}

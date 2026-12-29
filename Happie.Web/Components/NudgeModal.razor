@@ -5,7 +5,7 @@
 @inject IStringLocalizer<AppStrings> Localizer
 
 <ModalShell IsOpen="_isOpen"
-            Title="@Localizer["NudgeModal_SendANudge"]"
+            Title="@Title"
             ErrorMessage="@ErrorMessage"
             OnClose="Close">
     <TitlePrefix>
@@ -15,6 +15,30 @@
         <a class="nudge-modal__help-link" href="/push-help" aria-label="@Localizer["NudgeModal_PushHelpAriaLabel"]">?</a>
     </TitleSuffix>
     <ChildContent>
+        @if (_result is not null)
+        {
+            <div class="nudge-modal__body nudge-modal__result">
+                <h3 class="nudge-modal__section-header">@Localizer["NudgeResult_SkippedHeading"]</h3>
+                <ul class="nudge-modal__result-list">
+                    @foreach (var skipped in _result.Skipped)
+                    {
+                        <li class="nudge-modal__result-item">
+                            <strong>@NameOf(skipped.RecipientHousemateId)</strong> @ReasonText(skipped.Reason)
+                        </li>
+                    }
+                </ul>
+
+                @if (_receivedNames.Count > 0)
+                {
+                    <h3 class="nudge-modal__section-header">@Localizer["NudgeResult_ReceivedHeading"]</h3>
+                    <p class="nudge-modal__result-received">@string.Join(", ", _receivedNames)</p>
+                }
+
+                <p class="nudge-modal__result-suggestion">@SuggestionText</p>
+            </div>
+        }
+        else
+        {
         <div class="nudge-modal__body">
             <h3 class="nudge-modal__section-header">@Localizer["NudgeModal_WhoShouldWeRemind"]</h3>
 
@@ -75,8 +99,17 @@
                 </div>
             }
         </div>
+        }
     </ChildContent>
     <Footer>
+        @if (_result is not null)
+        {
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn--primary" @onclick="Close">@Localizer["NudgeResult_Close"]</button>
+            </div>
+        }
+        else
+        {
         <button class="nudge-modal__send-btn"
                 @onclick="SendAsync"
                 disabled="@(_isSending || _selectedIds.Count == 0)"
@@ -88,6 +121,7 @@
             </svg>
             @Localizer["NudgeModal_SendNudge"]
         </button>
+        }
     </Footer>
 </ModalShell>
 
@@ -114,6 +148,20 @@
     private List<AttendanceDto> _recipients = [];
     private HashSet<Guid> _selectedIds = [];
 
+    private NudgeResponse? _result;
+    private List<string> _receivedNames = [];
+
+    private string Title => _result is null
+        ? Localizer["NudgeModal_SendANudge"].Value
+        : _receivedNames.Count == 0
+            ? Localizer["NudgeResult_HeadingNoneSent"].Value
+            : Localizer["NudgeResult_HeadingPartial"].Value;
+
+    // Names the recipient when exactly one was skipped, otherwise the generic suggestion.
+    private string SuggestionText => _result is { Skipped.Count: 1 }
+        ? Localizer["NudgeResult_SuggestionSingle", NameOf(_result.Skipped[0].RecipientHousemateId)].Value
+        : Localizer["NudgeResult_Suggestion"].Value;
+
     private string? ErrorMessage => _showError
         ? Localizer["NudgeModal_SendError"].Value
         : _showOfflineError
@@ -136,7 +184,24 @@
         _isSending = false;
         _showError = false;
         _showOfflineError = false;
+        _result = null;
+        _receivedNames = [];
         _isOpen = true;
+    }
+
+    private string NameOf(Guid housemateId)
+    {
+        return _recipients.FirstOrDefault(x => x.HousemateId == housemateId)?.HousemateName ?? string.Empty;
+    }
+
+    private string ReasonText(string reason)
+    {
+        return reason switch
+        {
+            NudgeSkipReasons.PushNotEnabled => Localizer["NudgeResult_Reason_PushNotEnabled"].Value,
+            NudgeSkipReasons.TypeDisabled => Localizer["NudgeResult_Reason_TypeDisabled"].Value,
+            _ => Localizer["NudgeResult_Reason_Unknown"].Value
+        };
     }
 
     private void Close()
@@ -172,6 +237,8 @@
             ? new NudgeRequest(_selectedIds.ToList(), null, _customMessage.Trim())
             : new NudgeRequest(_selectedIds.ToList(), _selectedMessageKey, null);
 
+        NudgeResponse? nudgeResponse = null;
+
         try
         {
             var response = await Http.PostAsJsonAsync($"days/{Date}/nudge", request);
@@ -182,6 +249,16 @@
                 _isSending = false;
                 return;
             }
+
+            // A body that cannot be read is treated as a nudge without skipped recipients.
+            try
+            {
+                nudgeResponse = await response.Content.ReadFromJsonAsync<NudgeResponse>();
+            }
+            catch (Exception)
+            {
+                nudgeResponse = null;
+            }
         }
         catch
         {
@@ -191,6 +268,20 @@
         }
 
         _isSending = false;
-        Close();
+
+        if (nudgeResponse is null || nudgeResponse.Skipped.Count == 0)
+        {
+            Close();
+            return;
+        }
+
+        var excludedIds = nudgeResponse.Skipped.Select(x => x.RecipientHousemateId)
+            .Concat(nudgeResponse.Failures.Select(x => x.RecipientHousemateId))
+            .ToHashSet();
+        _receivedNames = _recipients
+            .Where(x => _selectedIds.Contains(x.HousemateId) && !excludedIds.Contains(x.HousemateId))
+            .Select(x => x.HousemateName)
+            .ToList();
+        _result = nudgeResponse;
     }
 }

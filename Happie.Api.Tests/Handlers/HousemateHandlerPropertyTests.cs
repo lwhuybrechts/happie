@@ -28,7 +28,8 @@ public class HousemateHandlerPropertyTests
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
             _commentRepositoryMock.Object,
-            new Mock<IPushSubscriptionRepository>().Object);
+            new Mock<IPushSubscriptionRepository>().Object,
+            new Mock<INotificationPreferencesRepository>().Object);
     }
 
     // Feature: happie, Property 30: Housemate name validation

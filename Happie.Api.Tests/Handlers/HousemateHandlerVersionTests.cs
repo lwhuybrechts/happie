@@ -24,7 +24,8 @@ public class HousemateHandlerVersionTests
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
             _commentRepositoryMock.Object,
-            new Mock<IPushSubscriptionRepository>().Object);
+            new Mock<IPushSubscriptionRepository>().Object,
+            new Mock<INotificationPreferencesRepository>().Object);
     }
 
     /// <summary>When the housemate does not exist, ReportVersionAsync returns NotFound.</summary>

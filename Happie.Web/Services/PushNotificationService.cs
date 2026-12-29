@@ -60,7 +60,10 @@ public class PushNotificationService
 
             if (currentState == "granted")
             {
-                await SubscribeAndRegisterAsync();
+                // A person who turned push off on this device must not be subscribed silently.
+                if (!await IsOptedOutAsync())
+                    await SubscribeAndRegisterAsync();
+
                 return;
             }
 
@@ -125,13 +128,119 @@ public class PushNotificationService
         {
             var currentState = await _jsRuntime.InvokeAsync<string>("happie.getPushPermissionState");
 
-            if (currentState == "granted")
-                await SubscribeAndRegisterAsync();
+            if (currentState != "granted")
+                return;
+
+            if (await IsOptedOutAsync())
+            {
+                // Remove the browser subscription so this device stops delivering to the previous person.
+                await UnsubscribeAsync();
+                return;
+            }
+
+            await SubscribeAndRegisterAsync();
         }
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "Failed to re-register push subscription after housemate change.");
         }
+    }
+
+    /// <summary>Determines the push status of this device for the active person. Never throws.</summary>
+    public async Task<PushStatus> GetStatusAsync()
+    {
+        try
+        {
+            var permissionState = await _jsRuntime.InvokeAsync<string>("happie.getPushPermissionState");
+
+            if (permissionState == "unsupported")
+                return PushStatus.Unsupported;
+
+            if (permissionState == "denied")
+                return PushStatus.Denied;
+
+            if (permissionState != "granted")
+                return PushStatus.NotEnabled;
+
+            if (await IsOptedOutAsync())
+                return PushStatus.NotEnabled;
+
+            var endpoint = await _jsRuntime.InvokeAsync<string?>("happie.getPushEndpoint");
+
+            return string.IsNullOrWhiteSpace(endpoint) ? PushStatus.NotEnabled : PushStatus.Enabled;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to determine the push status.");
+            return PushStatus.NotEnabled;
+        }
+    }
+
+    /// <summary>
+    /// Enables push on this device for the active person: clears the opt-out flag, asks for permission when needed,
+    /// subscribes and registers with the backend. MUST be called from a user gesture (button click).
+    /// Returns the resulting status. <see cref="PushStatus.NotEnabled"/> means the registration failed.
+    /// </summary>
+    public async Task<PushStatus> EnableAsync()
+    {
+        try
+        {
+            await SetOptOutAsync(false);
+
+            var permissionState = await _jsRuntime.InvokeAsync<string>("happie.getPushPermissionState");
+
+            if (permissionState == "unsupported")
+                return PushStatus.Unsupported;
+
+            if (permissionState == "denied")
+                return PushStatus.Denied;
+
+            if (permissionState != "granted")
+            {
+                var result = await _jsRuntime.InvokeAsync<string>("happie.requestPushPermission");
+
+                ShouldShowEnablePrompt = false;
+
+                if (result != "granted")
+                {
+                    PermissionDenied = result == "denied";
+                    OnPermissionStateChanged?.Invoke();
+                    return PermissionDenied ? PushStatus.Denied : PushStatus.NotEnabled;
+                }
+            }
+
+            ShouldShowEnablePrompt = false;
+            PermissionDenied = false;
+
+            var isRegistered = await SubscribeAndRegisterAsync();
+            OnPermissionStateChanged?.Invoke();
+
+            return isRegistered ? PushStatus.Enabled : PushStatus.NotEnabled;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to enable push notifications.");
+            return PushStatus.NotEnabled;
+        }
+    }
+
+    /// <summary>
+    /// Turns push off on this device for the active person: sets the opt-out flag first, so the app does not
+    /// subscribe again on the next start, then removes the subscription. Never throws.
+    /// </summary>
+    public async Task DisableAsync()
+    {
+        try
+        {
+            await SetOptOutAsync(true);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "Failed to store the push opt-out flag.");
+        }
+
+        await UnsubscribeAsync();
+        OnPermissionStateChanged?.Invoke();
     }
 
     /// <summary>
@@ -163,14 +272,46 @@ public class PushNotificationService
         }
     }
 
-    private async Task SubscribeAndRegisterAsync()
+    // Returns the localStorage key of the opt-out flag of the active person, or null without an active person.
+    private async Task<string?> GetOptOutKeyAsync()
+    {
+        var personId = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", "activeHousemateId");
+
+        return string.IsNullOrWhiteSpace(personId) ? null : $"pushOptOut:{personId}";
+    }
+
+    private async Task<bool> IsOptedOutAsync()
+    {
+        var key = await GetOptOutKeyAsync();
+
+        if (key is null)
+            return false;
+
+        return await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", key) == "true";
+    }
+
+    private async Task SetOptOutAsync(bool isOptedOut)
+    {
+        var key = await GetOptOutKeyAsync();
+
+        if (key is null)
+            return;
+
+        if (isOptedOut)
+            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", key, "true");
+        else
+            await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", key);
+    }
+
+    // Returns whether the subscription was registered with the backend.
+    private async Task<bool> SubscribeAndRegisterAsync()
     {
         var vapidPublicKey = _configuration["VapidPublicKey"];
 
         if (string.IsNullOrWhiteSpace(vapidPublicKey))
         {
             _logger.LogWarning("VapidPublicKey is not configured. Push subscription skipped.");
-            return;
+            return false;
         }
 
         var subscription = await _jsRuntime.InvokeAsync<PushSubscriptionResult?>("happie.subscribePush", vapidPublicKey);
@@ -178,7 +319,7 @@ public class PushNotificationService
         if (subscription is null)
         {
             _logger.LogWarning("Push subscription returned null from the browser.");
-            return;
+            return false;
         }
 
         var request = new PushSubscribeRequest(
@@ -194,10 +335,13 @@ public class PushNotificationService
 
             // Store credentials in IndexedDB so the Service Worker can renew the subscription.
             await StorePushCredentialsForServiceWorkerAsync(vapidPublicKey);
+
+            return true;
         }
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "Failed to register push subscription with the backend.");
+            return false;
         }
     }
 

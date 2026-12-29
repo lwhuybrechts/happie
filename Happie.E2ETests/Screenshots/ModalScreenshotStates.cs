@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Happie.E2ETests.Infrastructure;
 using Microsoft.Playwright;
 
@@ -36,6 +37,8 @@ public static class ModalScreenshotStates
         ["nudge-modal-custom-message"] = ReachNudgeCustomMessageAsync,
         ["nudge-modal-recipient-toggled"] = ReachNudgeRecipientToggledAsync,
         ["nudge-modal-send-error"] = ReachNudgeSendErrorAsync,
+        ["nudge-modal-result-partial"] = ReachNudgeResultPartialAsync,
+        ["nudge-modal-result-none-sent"] = ReachNudgeResultNoneSentAsync,
         ["saved-dish-modal-default"] = ReachSavedDishDefaultAsync,
         ["saved-dish-modal-selected"] = ReachSavedDishSelectedAsync,
         ["saved-dish-modal-empty"] = ReachSavedDishEmptyAsync,
@@ -92,6 +95,64 @@ public static class ModalScreenshotStates
 
         await session.Page.Locator(".nudge-modal__send-btn").ClickAsync();
         await session.Page.Locator(".modal-shell__error").WaitForAsync();
+    }
+
+    // The backend answer is replaced, so the result view shows without recipients that really lack a subscription.
+    // The first selected recipient is skipped and the others count as received.
+    private static async Task ReachNudgeResultPartialAsync(ScreenshotSession session)
+    {
+        // The baseline day has Bob as the only recipient. An attending guest on this state's own day (the day data is cleared before every device run)
+        // gives the second recipient, so the baseline data of every other state stays the same.
+        var guests = await session.Fixture.Api.GetGuestsAsync();
+        var guest = guests.First(x => x.Name == HousematesActions.GuestName);
+        await session.Fixture.Api.AddGuestToDayAsync(session.Date, guest.Id);
+
+        await ReachNudgeResultAsync(session, skipCount: 1);
+
+        if (await session.Page.Locator(".nudge-modal__result-received").CountAsync() == 0)
+            throw new ScreenshotStateUnavailableException("The day has only one recipient, so no recipient can have received the nudge.");
+    }
+
+    // Every selected recipient is skipped, so the result view has no received section.
+    private static Task ReachNudgeResultNoneSentAsync(ScreenshotSession session) =>
+        ReachNudgeResultAsync(session, skipCount: int.MaxValue);
+
+    private static async Task ReachNudgeResultAsync(ScreenshotSession session, int skipCount)
+    {
+        await ScreenshotRoutes.RespondAsync(session.Page, "POST", "days/[^/]+/nudge", 200, request =>
+        {
+            using var document = JsonDocument.Parse(request.PostData ?? "{}");
+            var recipientIds = document.RootElement
+                .EnumerateObject()
+                .First(x => string.Equals(x.Name, "recipientHousemateIds", StringComparison.OrdinalIgnoreCase))
+                .Value
+                .EnumerateArray()
+                .Select(x => x.GetString())
+                .Take(skipCount)
+                .ToList();
+
+            // The first skipped recipient has no push subscription and the others turned the nudge type off.
+            var skipped = recipientIds.Select((x, index) => new
+            {
+                recipientHousemateId = x,
+                reason = index == 0 ? "PUSH_NOT_ENABLED" : "TYPE_DISABLED",
+            });
+
+            return JsonSerializer.Serialize(new { failures = Array.Empty<object>(), skipped });
+        });
+
+        await ReachNudgeDefaultAsync(session);
+
+        // Every recipient is selected, so the answer decides who received the nudge.
+        var chips = session.Page.Locator(".nudge-modal__recipient-chip");
+        for (var index = 0; index < await chips.CountAsync(); index++)
+        {
+            if (await chips.Nth(index).GetAttributeAsync("aria-pressed") != "true")
+                await chips.Nth(index).ClickAsync();
+        }
+
+        await session.Page.Locator(".nudge-modal__send-btn").ClickAsync();
+        await session.Page.Locator(".nudge-modal__result").WaitForAsync();
     }
 
     private static async Task ReachSavedDishDefaultAsync(ScreenshotSession session)
@@ -208,7 +269,7 @@ public static class ModalScreenshotStates
     private static Task ReachSettingsThemeDarkAsync(ScreenshotSession session) =>
         ReachSettingsThemeAsync(session, "Use the dark appearance");
 
-    // Switching the language reloads the app, so the dialog is opened again in Dutch.
+    // Switching the language reloads the app, which opens the dialog again by itself in Dutch.
     private static async Task ReachSettingsLocaleNlAsync(ScreenshotSession session)
     {
         await ReachSettingsDefaultAsync(session);
@@ -216,8 +277,6 @@ public static class ModalScreenshotStates
         await session.Page.Locator(".settings-modal__body .locale-btn", new PageLocatorOptions { HasTextString = "NL" }).ClickAsync();
         await session.Page.Locator(ModalScenarios.DialogSelector).WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Detached });
         await session.Page.WaitForLoadStateAsync(LoadState.Load);
-        await session.Page.Locator("button[aria-haspopup='dialog']").First.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
-        await OpenSettingsDialogAsync(session);
         await session.Page.Locator(".settings-modal__body .locale-btn--active", new PageLocatorOptions { HasTextString = "NL" }).WaitForAsync();
     }
 
@@ -310,7 +369,7 @@ public static class ModalScreenshotStates
         await session.Page.Locator(".release-notes__entry").First.WaitForAsync();
     }
 
-    private static async Task OpenSettingsDialogAsync(ScreenshotSession session)
+    internal static async Task OpenSettingsDialogAsync(ScreenshotSession session)
     {
         var settingsButton = session.Page.Locator("button[aria-haspopup='dialog']");
         if (await settingsButton.CountAsync() == 0)

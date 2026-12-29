@@ -1,0 +1,156 @@
+@inject PushNotificationService PushService
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@implements IDisposable
+
+<div class="push-settings">
+    <section class="push-settings__status">
+        @if (_status is null)
+        {
+            <div class="loading-delayed">
+                <LoadingDots />
+            </div>
+        }
+        else
+        {
+            <p class="push-settings__status-text">@StatusText</p>
+
+            @if (_status is PushStatus.Unsupported or PushStatus.Denied)
+            {
+                <a class="push-settings__link" href="/push-help" @onclick="NotifyNavigatedAsync">@Localizer["PushSettings_HelpLink"]</a>
+            }
+            else if (_status == PushStatus.NotEnabled)
+            {
+                <button type="button"
+                        class="modal-btn modal-btn--primary push-settings__action"
+                        disabled="@(_isBusy || !_isOnline)"
+                        @onclick="EnableAsync">
+                    @Localizer["PushSettings_EnableButton"]
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        class="modal-btn modal-btn--cancel push-settings__action"
+                        disabled="@(_isBusy || !_isOnline)"
+                        @onclick="DisableAsync">
+                    @Localizer["PushSettings_DisableButton"]
+                </button>
+            }
+        }
+    </section>
+
+    @if (!_isOnline)
+    {
+        <p class="push-settings__notice" role="status">@Localizer["PushSettings_OfflineNotice"]</p>
+    }
+
+    @if (_errorMessage is not null && !OnErrorChanged.HasDelegate)
+    {
+        <p class="push-settings__error" role="alert">@_errorMessage</p>
+    }
+</div>
+
+@code {
+    /// <summary>Callback invoked with the current error message, or null when it is cleared. When bound, the host shows the banner; otherwise the view shows it inline.</summary>
+    [Parameter]
+    public EventCallback<string?> OnErrorChanged { get; set; }
+
+    /// <summary>Callback invoked when the user follows the help link, so the host can close its dialog.</summary>
+    [Parameter]
+    public EventCallback OnNavigated { get; set; }
+
+    private PushStatus? _status;
+
+    private bool _isOnline = true;
+
+    private bool _isBusy;
+
+    private string? _errorMessage;
+
+    private string StatusText => _status switch
+    {
+        PushStatus.Enabled => Localizer["PushSettings_StatusEnabled"],
+        PushStatus.NotEnabled => Localizer["PushSettings_StatusNotEnabled"],
+        PushStatus.Denied => Localizer["PushSettings_StatusDenied"],
+        PushStatus.Unsupported => Localizer["PushSettings_StatusUnsupported"],
+        _ => throw new InvalidOperationException($"Unhandled push status '{_status}'.")
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isOnline = ConnectivityService.IsOnline;
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+
+        _status = await PushService.GetStatusAsync();
+    }
+
+    public void Dispose()
+    {
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        InvokeAsync(() =>
+        {
+            _isOnline = isOnline;
+            StateHasChanged();
+        });
+    }
+
+    private async Task EnableAsync()
+    {
+        if (_isBusy || !_isOnline)
+            return;
+
+        _isBusy = true;
+        await SetErrorAsync(null);
+
+        try
+        {
+            _status = await PushService.EnableAsync();
+
+            if (_status == PushStatus.NotEnabled)
+                await SetErrorAsync(Localizer["PushSettings_EnableError"]);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task DisableAsync()
+    {
+        if (_isBusy || !_isOnline)
+            return;
+
+        _isBusy = true;
+        await SetErrorAsync(null);
+
+        try
+        {
+            await PushService.DisableAsync();
+            _status = await PushService.GetStatusAsync();
+
+            // The device still has a subscription when turning it off failed.
+            if (_status == PushStatus.Enabled)
+                await SetErrorAsync(Localizer["PushSettings_DisableError"]);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task NotifyNavigatedAsync()
+    {
+        await OnNavigated.InvokeAsync();
+    }
+
+    private async Task SetErrorAsync(string? message)
+    {
+        _errorMessage = message;
+        await OnErrorChanged.InvokeAsync(message);
+    }
+}

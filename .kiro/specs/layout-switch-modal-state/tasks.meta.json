@@ -1,0 +1,278 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `SettingsDialogService` in `Happie.Web/Services/` with `IsOpen`, `ShowReleaseNotesOnOpen`, `OnChanged`, `Open()`, `OpenReleaseNotes()` and `Close()`, raising `OnChanged` only on a change": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130422
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573136246
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573182178
+      }
+    ],
+    "1.2 Write xUnit tests for `SettingsDialogService`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130519
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573186747
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573225333
+      }
+    ],
+    "2.1 Create `SettingsHost` in `Happie.Web/Components/` that subscribes to the service and renders the single `SettingsModal`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130581
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573189164
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573226033
+      }
+    ],
+    "2.2 Render `SettingsHost` once in `MainLayout.razor`, outside the sidebar, mobile header and bottom nav containers": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130649
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573229251
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573252781
+      }
+    ],
+    "2.3 Change `SettingsButton` to a plain button that calls `SettingsDialogService.Open()`, and remove its `SettingsModal`, state fields and `OpenReleaseNotes()`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130794
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573231732
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573254313
+      }
+    ],
+    "2.4 Change `Sidebar` to call `SettingsDialogService.OpenReleaseNotes()` and remove the `SettingsButton` `@ref`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130858
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573233229
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573253550
+      }
+    ],
+    "3.1 Update the existing bUnit tests for `SettingsButton`, `Sidebar` and `MainLayout` to register `SettingsDialogService`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573130924
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573257786
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573388852
+      }
+    ],
+    "3.2 Write bUnit tests for `SettingsButton`, `SettingsHost` and `Sidebar`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131016
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573392952
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573498697
+      }
+    ],
+    "4. Checkpoint": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131101
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573502373
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573687863
+      }
+    ],
+    "5.1 Write Playwright tests in `Happie.E2ETests` that resize the viewport across 641px with the dialog open": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131183
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573395337
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573497925
+      }
+    ],
+    "6.1 Add the section \"Layout switch safety (MUST follow)\" to `ui-conventions.md`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131267
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573138335
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573182962
+      }
+    ],
+    "6.2 Update `project-context.md`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131354
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573191055
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573224836
+      }
+    ],
+    "6.3 Add a layout switch test bullet to `bunit-testing.md` and `testing-conventions.md`": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131427
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573140586
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573183547
+      }
+    ],
+    "7. Final checkpoint": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573131493
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573691523
+      },
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573714937
+      }
+    ],
+    "6. Update the steering documents": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573224989
+      }
+    ],
+    "1. Add the shared Settings dialog state": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573225435
+      }
+    ],
+    "2. Render one Settings dialog in the layout": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573254395
+      }
+    ],
+    "5. Add the end-to-end layout switch test": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573498032
+      }
+    ],
+    "3. Update existing tests and add component tests": [
+      {
+        "executionId": "11480133-3d52-4b87-8758-a1ca86f4c8d0",
+        "chatSessionId": "sess_c657510c-87d2-491e-a8b4-939fe420fb72",
+        "timestamp": 1798573498810
+      }
+    ]
+  }
+}

@@ -19,6 +19,7 @@ public static class ScreenshotStateRegistry
         NotFoundScreenshotStates.Drivers,
         StatsChartScreenshotStates.Drivers,
         PushBannerScreenshotStates.Drivers,
+        PushSettingsScreenshotStates.Drivers,
         GuestSessionScreenshotStates.Drivers,
         PublicDishesScreenshotStates.Drivers,
     ];
