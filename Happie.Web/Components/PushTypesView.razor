@@ -1,4 +1,5 @@
 @using Happie.Shared.Contracts
+@using Happie.Shared.Domain
 @inject PushNotificationService PushService
 @inject NotificationPreferencesService PreferencesService
 @inject IConnectivityService ConnectivityService
@@ -8,7 +9,9 @@
 <div class="push-settings">
     @if (_status is not null && _status != PushStatus.Enabled)
     {
-        <p class="push-settings__hint" role="status">@Localizer["PushTypes_DeviceHint"]</p>
+        <p class="push-settings__warning" role="status">
+            @Localizer["PushTypes_DeviceHintBefore"]<button type="button" class="push-settings__device-link" @onclick="OnOpenDevice">@Localizer["PushTypes_DeviceHintLink"]</button>@Localizer["PushTypes_DeviceHintAfter"]
+        </p>
     }
 
     @if (!_isOnline)
@@ -32,12 +35,12 @@
     else if (_preferences is not null)
     {
         <section class="push-settings__types @(_isSaving ? "push-settings__types--saving" : "")">
-            @foreach (var preference in _preferences.Types.OrderBy(x => (int)x.Type))
+            @foreach (var preference in _preferences.Types.OrderBy(x => Array.IndexOf(DisplayOrder, x.Type)))
             {
                 <NotificationTypeRow @key="preference.Type"
                                      Preference="preference"
                                      IsDisabled="@AreControlsDisabled"
-                                     OnChanged="SaveAsync" />
+                                     OnChanged="SaveSingleAsync" />
             }
         </section>
     }
@@ -47,6 +50,23 @@
     /// <summary>Callback invoked with the current error message, or null when it is cleared. When bound, the host shows the banner; otherwise the view shows it inline.</summary>
     [Parameter]
     public EventCallback<string?> OnErrorChanged { get; set; }
+
+    /// <summary>Callback invoked when the link to the This device view in the warning is clicked.</summary>
+    [Parameter]
+    public EventCallback OnOpenDevice { get; set; }
+
+    // The display order of the rows. It differs from the enum order, which is append-only because it is stored.
+    private static readonly NotificationType[] DisplayOrder =
+    [
+        NotificationType.NudgeStandard,
+        NotificationType.NudgeCustom,
+        NotificationType.Attendance,
+        NotificationType.Chef,
+        NotificationType.Dish,
+        NotificationType.DinnerTime,
+        NotificationType.Comment,
+        NotificationType.Guests,
+    ];
 
     private PushStatus? _status;
 
@@ -60,8 +80,8 @@
 
     private string? _errorMessage;
 
-    // The toggles work only on a device with push enabled, while online, and not during a save.
-    private bool AreControlsDisabled => _status != PushStatus.Enabled || !_isOnline || _isSaving;
+    // Preferences belong to the person, not the device, so only being offline or a running save disables the controls.
+    private bool AreControlsDisabled => !_isOnline || _isSaving;
 
     protected override async Task OnInitializedAsync()
     {
@@ -120,9 +140,11 @@
         }
     }
 
-    private async Task SaveAsync(NotificationTypePreferenceDto changed)
+    private Task SaveSingleAsync(NotificationTypePreferenceDto changed) => SaveAsync([changed]);
+
+    private async Task SaveAsync(IReadOnlyList<NotificationTypePreferenceDto> changed)
     {
-        if (AreControlsDisabled || _preferences is null)
+        if (AreControlsDisabled || _preferences is null || changed.Count == 0)
             return;
 
         var previous = _preferences;
@@ -131,11 +153,11 @@
 
         // Show the new value at once and revert it when the save fails.
         _preferences = new NotificationPreferencesResponse(
-            previous.Types.Select(x => x.Type == changed.Type ? changed : x).ToList());
+            previous.Types.Select(x => changed.FirstOrDefault(y => y.Type == x.Type) ?? x).ToList());
 
         try
         {
-            var saved = await PreferencesService.UpdateAsync([changed]);
+            var saved = await PreferencesService.UpdateAsync(changed);
 
             if (saved is null)
             {

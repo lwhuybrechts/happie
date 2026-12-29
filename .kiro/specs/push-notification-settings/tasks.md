@@ -184,6 +184,41 @@ The work goes from shared types, through the preferences and multi-device subscr
     - Update bUnit tests, and refresh the `after` set of the states `push-settings-types-*` in `push-notification-settings-followup` (mode `focused`) and regenerate the index with labels `before,after`
     - Read `ui-conventions.md`, `i18n-conventions.md`, and `screenshot-comparison.md` first
 
+- [x] 13. Second round of review changes
+  - Screenshot decision of the user for this round (do not ask again): mode `focused`, `before` and `after` sets, feature name `push-notification-settings-followup2`, states: `push-settings-types`, `push-settings-menu`
+  - [x] 13.1 Capture the `before` set
+    - Before any code change of this task group, capture the `before` set (label `before`, mode `focused`, prefixes `push-settings-types,push-settings-menu`, both viewports) of the current app
+    - Read `screenshot-comparison.md` first
+  - [x] 13.2 Rework the types view
+    - Notification types are per person, so do not disable the toggles and scope controls when push is not enabled on this device (still disabled while offline and while a save runs); keep the hint pointing to "This device" but style it as a warning, like the existing warning or notice components in the app (look at how the push banner, `OfflineBanner`, and the other notices are styled and reuse that style or component)
+    - Add a "Turn all on" / "Turn all off" button below the warning that switches every type on or off in one save (label depends on the current state: all on shows "Turn all off", otherwise "Turn all on"); keep the revert-on-failure behavior, and disable it while offline or saving
+    - Hide the "for which days" control of a type while that type is off
+    - Choose the best control for the two date scope options: evaluate a dropdown versus an inline segmented control or radio pair, with "For which days" as plain left-aligned text and the two options on the right; use the better looking and more accessible option (keep the dropdown only if it is clearly better) and report the choice and why; follow `ui-conventions.md`, keep the mobile layout working
+    - Update `requirements.md` and `design.md` for the changed behavior (toggles no longer depend on device status, warning, turn-all button, hidden scope), new resx keys in both languages, bUnit tests (one assert each, `ExpectedObjects` where the steering prefers it), both screenshot manifests and drivers for new or changed states, and the component rows in `project-context.md` and `domain-rules.md`
+    - _Requirements: 3.8, 3.9, 4.1, 4.4, 4.5_
+  - [x] 13.3 Adjust the type texts and order
+    - Check whether the Attendance type also covers attendance changes of a guest (check the history keys and handler paths in `DayHandler` and `NotificationTypeResolver`); if it does, change the description in both languages so it says so (for example "Someone changes the attendance of a housemate or guest."), otherwise report what guest attendance changes map to and propose a fix
+    - Show the Chef type directly below the Attendance type in the types view (change the display order only; do not change the enum values, the stored data, or the API contract unless the response order is what the view uses, then change that order everywhere consistently, including tests and the resolver documentation)
+    - Update tests and docs that mention the order or the text
+  - [x] 13.4 Final checkpoint for round two
+    - Build the solution, run all tests (including Azurite integration tests and manifest tests), check `git diff --check main` and CRLF of new files, capture the `after` set in mode `focused` (label `after`, same prefixes), generate the index with labels `before,after`, review the pictures (all types states in phone and desktop, including one with a type off and the warning), report unrelated differences, and hand over the full path of `index.html`; re-seed the local DB afterwards
+
+- [x] 14. Third round of review changes
+  - Screenshot decision of the user for this round (do not ask again): mode `focused`, `before` and `after` sets, feature name `push-notification-settings-followup3`, states: `push-settings-types`
+  - [x] 14.1 Capture the `before` set
+    - Before any code change of this task group, capture the `before` set (label `before`, mode `focused`, prefix `push-settings-types`, both viewports); read `screenshot-comparison.md` first
+  - [x] 14.2 Remove the turn-all button and adjust the warning
+    - Remove the "Turn all on / off" button, its logic, resx keys, tests, manifest descriptions, and the mentions in `requirements.md` (3.12), `design.md`, `domain-rules.md`, and `project-context.md`
+    - Remove ", so you will not receive notifications here" from the warning text in both languages, and make "This device" in the warning a link (button styled as a text link) that opens the "This device" view of the settings modal (the types view needs a callback parameter, for example `OnOpenDevice`, that `SettingsModal` handles by switching to `SettingsModalView.PushDevice`); keep it accessible and add bUnit tests
+    - _Requirements: 3.8, 3.12_
+  - [x] 14.3 Rework the scope pills
+    - Try the pills without the "For which days" label (keep an accessible name through `aria-label` or a visually hidden label on the radio group) and with the pills centered, and compare with the current layout in screenshots; choose and report whether the pills convey enough context on their own and whether centered looks better; if the pills alone are unclear, keep the label and say so
+    - Change the label of the future scope option to "Today and future days" (Dutch "Vandaag en toekomstige dagen"), and check that both pills fit on a phone width, wrapping cleanly if not
+    - Update bUnit tests, the manifest descriptions, `requirements.md` and `design.md` where they mention the label or the option text
+    - _Requirements: 4.1, 4.4, 4.7_
+  - [x] 14.4 Final checkpoint for round three
+    - Build the solution, run all tests (including Azurite integration tests and manifest tests), check `git diff --check main` and CRLF of new files, capture the `after` set (label `after`, mode `focused`, prefix `push-settings-types`), generate the index with labels `before,after`, review the pictures, report unrelated differences, and hand over the full path of `index.html`; re-seed the local DB afterwards
+
 ## Task Dependency Graph
 
 ```json
@@ -210,7 +245,15 @@ The work goes from shared types, through the preferences and multi-device subscr
     { "id": 18, "tasks": ["11.6"] },
     { "id": 19, "tasks": ["11.7"] },
     { "id": 20, "tasks": ["11.8"] },
-    { "id": 21, "tasks": ["12.1"] }
+    { "id": 21, "tasks": ["12.1"] },
+    { "id": 22, "tasks": ["13.1"] },
+    { "id": 23, "tasks": ["13.2"] },
+    { "id": 24, "tasks": ["13.3"] },
+    { "id": 25, "tasks": ["13.4"] },
+    { "id": 26, "tasks": ["14.1"] },
+    { "id": 27, "tasks": ["14.2"] },
+    { "id": 28, "tasks": ["14.3"] },
+    { "id": 29, "tasks": ["14.4"] }
   ]
 }
 ```

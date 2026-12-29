@@ -1,4 +1,4 @@
-﻿using System.Xml.Linq;
+using System.Xml.Linq;
 using Happie.Shared.Domain;
 
 namespace Happie.Web.Tests.Resources;
@@ -64,7 +64,9 @@ public class AppStringsPushSettingsKeysTests
             "PushMenu_TypesDescription",
             "PushDevice_Title",
             "PushTypes_Title",
-            "PushTypes_DeviceHint",
+            "PushTypes_DeviceHintBefore",
+            "PushTypes_DeviceHintLink",
+            "PushTypes_DeviceHintAfter",
             "PushSettings_StatusEnabled",
             "PushSettings_StatusNotEnabled",
             "PushSettings_StatusDenied",
@@ -79,7 +81,6 @@ public class AppStringsPushSettingsKeysTests
             "PushSettings_LoadError",
             "PushSettings_SaveError",
             "PushSettings_ToggleAriaLabel",
-            "PushSettings_ScopeLabel",
             "PushSettings_ScopeAriaLabel",
             "NudgeResult_HeadingNoneSent",
             "NudgeResult_HeadingPartial",

@@ -1632,9 +1632,17 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Soorten meldingen</value>
     <comment>Title of the view with the notification types.</comment>
   </data>
-  <data name="PushTypes_DeviceHint" xml:space="preserve">
-    <value>Pushmeldingen staan niet aan op dit apparaat. Stel ze in onder "Dit apparaat" om deze instellingen te wijzigen.</value>
-    <comment>Hint in the notification types view when push is not enabled on this device.</comment>
+  <data name="PushTypes_DeviceHintBefore" xml:space="preserve">
+    <value>Pushmeldingen staan niet aan op dit apparaat. Zet ze aan onder </value>
+    <comment>Text before the link in the warning of the notification types view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintLink" xml:space="preserve">
+    <value>Dit apparaat</value>
+    <comment>Link text in the warning that opens the This device view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintAfter" xml:space="preserve">
+    <value>.</value>
+    <comment>Text after the link in the warning of the notification types view.</comment>
   </data>
   <data name="PushSettings_StatusEnabled" xml:space="preserve">
     <value>Pushmeldingen staan aan op dit apparaat.</value>
@@ -1692,20 +1700,16 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <value>Meldingen voor {0}</value>
     <comment>Accessible name of a notification type toggle. {0} is the type name.</comment>
   </data>
-  <data name="PushSettings_ScopeLabel" xml:space="preserve">
-    <value>Voor welke dagen</value>
-    <comment>Label of the date scope choice of an automatic notification type.</comment>
-  </data>
   <data name="PushSettings_ScopeAriaLabel" xml:space="preserve">
     <value>Voor welke dagen: {0}</value>
-    <comment>Accessible name of a date scope select. {0} is the type name.</comment>
+    <comment>Accessible name of the date scope radio group. {0} is the type name.</comment>
   </data>
   <data name="PushSettings_Scope_TodayAndTomorrow" xml:space="preserve">
     <value>Vandaag en morgen</value>
     <comment>Date scope Today_And_Tomorrow.</comment>
   </data>
   <data name="PushSettings_Scope_TodayAndFuture" xml:space="preserve">
-    <value>Vandaag en alle toekomstige dagen</value>
+    <value>Vandaag en toekomstige dagen</value>
     <comment>Date scope Today_And_Future.</comment>
   </data>
   <data name="PushSettings_Type_NudgeStandard_Name" xml:space="preserve">
@@ -1729,7 +1733,7 @@ Dit kan afwijken van het totaal aantal keer gekookt, omdat je ook kok kunt zijn 
     <comment>Name of the Attendance notification type.</comment>
   </data>
   <data name="PushSettings_Type_Attendance_Description" xml:space="preserve">
-    <value>Iemand wijzigt de aanwezigheid van een huisgenoot.</value>
+    <value>Iemand wijzigt de aanwezigheid van een huisgenoot of gast.</value>
     <comment>Description of the Attendance notification type.</comment>
   </data>
   <data name="PushSettings_Type_Dish_Name" xml:space="preserve">

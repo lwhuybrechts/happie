@@ -15,6 +15,24 @@ public class PushTypesViewTests : BunitContext
 {
     private const string SwitchSelector = "button[role='switch']";
 
+    private const string RadioSelector = "input[type='radio']";
+
+    private const string WarningSelector = ".push-settings__warning";
+
+    private const string DeviceLinkSelector = ".push-settings__device-link";
+
+    private static readonly NotificationType[] DisplayOrder =
+    [
+        NotificationType.NudgeStandard,
+        NotificationType.NudgeCustom,
+        NotificationType.Attendance,
+        NotificationType.Chef,
+        NotificationType.Dish,
+        NotificationType.DinnerTime,
+        NotificationType.Comment,
+        NotificationType.Guests,
+    ];
+
     private readonly PushSettingsTestServices _services;
 
     public PushTypesViewTests()
@@ -24,7 +42,7 @@ public class PushTypesViewTests : BunitContext
     }
 
     [Fact]
-    public void Render_Enabled_ShowsAllTypesWithEnabledTogglesAndNoHint()
+    public void Render_Enabled_ShowsSwitchForEveryType()
     {
         // Arrange.
         SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
@@ -33,11 +51,39 @@ public class PushTypesViewTests : BunitContext
         var cut = RenderView();
 
         // Assert.
-        (Enum.GetValues<NotificationType>().Length, 0, 0)
+        Enum.GetValues<NotificationType>().Length
             .ToExpectedObject()
-            .ShouldEqual((cut.FindAll(SwitchSelector).Count,
-                cut.FindAll(SwitchSelector).Count(x => x.HasAttribute("disabled")),
-                cut.FindAll(".push-settings__hint").Count));
+            .ShouldEqual(cut.FindAll(SwitchSelector).Count);
+    }
+
+    [Fact]
+    public void Render_Enabled_ShowsChefDirectlyBelowAttendance()
+    {
+        // Arrange.
+        SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        DisplayOrder
+            .Select(x => Localize($"PushSettings_Type_{x}_Name"))
+            .ToList()
+            .ToExpectedObject()
+            .ShouldEqual(cut.FindAll(".notification-type-row__name").Select(x => x.TextContent).ToList());
+    }
+
+    [Fact]
+    public void Render_Enabled_ShowsNoWarning()
+    {
+        // Arrange.
+        SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        Assert.Empty(cut.FindAll(WarningSelector));
     }
 
     [Fact]
@@ -54,21 +100,76 @@ public class PushTypesViewTests : BunitContext
     }
 
     [Fact]
-    public void Render_NotEnabled_DisablesTogglesAndScopeSelectsAndShowsDeviceHint()
+    public void Render_NotEnabled_ShowsDeviceWarning()
     {
         // Arrange.
-        _services.SetupPushStatus("default");
-        _services.SetupLoadPreferences(PushSettingsTestServices.CreatePreferences());
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
 
         // Act.
         var cut = RenderView();
 
         // Assert.
-        (Enum.GetValues<NotificationType>().Length, 6, Localize("PushTypes_DeviceHint"))
+        (Localize("PushTypes_DeviceHintBefore") + Localize("PushTypes_DeviceHintLink") + Localize("PushTypes_DeviceHintAfter"))
             .ToExpectedObject()
-            .ShouldEqual((cut.FindAll(SwitchSelector).Count(x => x.HasAttribute("disabled")),
-                cut.FindAll("select").Count(x => x.HasAttribute("disabled")),
-                cut.Find(".push-settings__hint").TextContent.Trim()));
+            .ShouldEqual(cut.Find(WarningSelector).TextContent.Trim());
+    }
+
+    [Fact]
+    public void Render_NotEnabled_ShowsDeviceLinkAsButton()
+    {
+        // Arrange.
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        (Localize("PushTypes_DeviceHintLink"), "button")
+            .ToExpectedObject()
+            .ShouldEqual((cut.Find(DeviceLinkSelector).TextContent.Trim(), cut.Find(DeviceLinkSelector).GetAttribute("type")));
+    }
+
+    [Fact]
+    public void Click_DeviceLink_RaisesOnOpenDevice()
+    {
+        // Arrange.
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
+        var openCount = 0;
+        var cut = Render<PushTypesView>(parameters => parameters
+            .Add(x => x.OnOpenDevice, Microsoft.AspNetCore.Components.EventCallback.Factory.Create(this, () => openCount++)));
+        cut.WaitForState(() => cut.FindAll(DeviceLinkSelector).Count > 0);
+
+        // Act.
+        cut.Find(DeviceLinkSelector).Click();
+
+        // Assert.
+        Assert.Equal(1, openCount);
+    }
+
+    [Fact]
+    public void Render_NotEnabled_KeepsSwitchesEnabled()
+    {
+        // Arrange.
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        Assert.All(cut.FindAll(SwitchSelector), x => Assert.False(x.HasAttribute("disabled")));
+    }
+
+    [Fact]
+    public void Render_NotEnabled_KeepsScopeControlsEnabled()
+    {
+        // Arrange.
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        Assert.All(cut.FindAll(RadioSelector), x => Assert.False(x.HasAttribute("disabled")));
     }
 
     [Fact]
@@ -87,6 +188,21 @@ public class PushTypesViewTests : BunitContext
             .ToExpectedObject()
             .ShouldEqual((cut.Find(".push-settings__notice").TextContent.Trim(),
                 cut.FindAll(SwitchSelector).Count(x => x.HasAttribute("disabled"))));
+    }
+
+    [Fact]
+    public async Task Render_OfflineWithLoadedPreferences_DisablesScopeControls()
+    {
+        // Arrange.
+        SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
+        await _services.Preferences.LoadAsync();
+        _services.SetupOffline();
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        Assert.All(cut.FindAll(RadioSelector), x => Assert.True(x.HasAttribute("disabled")));
     }
 
     [Fact]
@@ -178,7 +294,22 @@ public class PushTypesViewTests : BunitContext
     }
 
     [Fact]
-    public void Render_AutomaticAndNudgeTypes_ShowsScopeSelectOnlyForAutomaticTypes()
+    public void Click_Toggle_NotEnabledDevice_SavesChange()
+    {
+        // Arrange.
+        SetupNotEnabledDevice(PushSettingsTestServices.CreatePreferences());
+        _services.SetupSavePreferences(PushSettingsTestServices.CreatePreferences(NotificationType.Dish));
+        var cut = RenderView();
+
+        // Act.
+        FindSwitch(cut, NotificationType.Dish).Click();
+
+        // Assert.
+        cut.WaitForAssertion(() => Assert.Single(_services.SavedRequestBodies));
+    }
+
+    [Fact]
+    public void Render_AutomaticAndNudgeTypes_ShowsScopeControlOnlyForAutomaticTypes()
     {
         // Arrange.
         SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
@@ -187,14 +318,13 @@ public class PushTypesViewTests : BunitContext
         var cut = RenderView();
 
         // Assert.
-        var rows = cut.FindAll(".notification-type-row");
         new List<bool> { false, false, true, true, true, true, true, true }
             .ToExpectedObject()
-            .ShouldEqual(rows.Select(x => x.QuerySelector("select") is not null).ToList());
+            .ShouldEqual(cut.FindAll(".notification-type-row").Select(x => x.QuerySelector("[role='radiogroup']") is not null).ToList());
     }
 
     [Fact]
-    public void Render_AutomaticTypeTurnedOff_DisablesOnlyItsScopeSelect()
+    public void Render_AutomaticTypeTurnedOff_HidesItsScopeControl()
     {
         // Arrange.
         SetupEnabledDevice(PushSettingsTestServices.CreatePreferences(NotificationType.Attendance));
@@ -203,13 +333,11 @@ public class PushTypesViewTests : BunitContext
         var cut = RenderView();
 
         // Assert.
-        new List<bool> { true, false, false, false, false, false }
-            .ToExpectedObject()
-            .ShouldEqual(cut.FindAll("select").Select(x => x.HasAttribute("disabled")).ToList());
+        Assert.Equal(5, cut.FindAll("[role='radiogroup']").Count);
     }
 
     [Fact]
-    public void Change_ScopeSelect_SavesNewScope()
+    public void Click_ScopeRadio_SavesNewScope()
     {
         // Arrange.
         SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
@@ -217,16 +345,50 @@ public class PushTypesViewTests : BunitContext
         var cut = RenderView();
 
         // Act.
-        cut.FindAll("select")[0].Change(nameof(DateScope.TodayAndFuture));
+        cut.FindAll(RadioSelector)[1].Change(true);
 
         // Assert.
         cut.WaitForState(() => _services.SavedRequestBodies.Count > 0);
         Assert.Contains("\"dateScope\":1", _services.SavedRequestBodies.Single());
     }
 
+    [Fact]
+    public void Render_AutomaticType_NamesScopeGroupWithTypeNameAndNoVisibleLabel()
+    {
+        // Arrange.
+        SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        (string.Format(Localize("PushSettings_ScopeAriaLabel"), Localize("PushSettings_Type_Attendance_Name")), 0)
+            .ToExpectedObject()
+            .ShouldEqual((cut.FindAll("[role='radiogroup']")[0].GetAttribute("aria-label"), cut.FindAll(".notification-type-row__scope-label").Count));
+    }
+
+    [Fact]
+    public void Render_AutomaticType_ShowsFutureScopeOptionText()
+    {
+        // Arrange.
+        SetupEnabledDevice(PushSettingsTestServices.CreatePreferences());
+
+        // Act.
+        var cut = RenderView();
+
+        // Assert.
+        Assert.Equal(Localize("PushSettings_Scope_TodayAndFuture"), cut.FindAll(".notification-type-row__segment")[1].TextContent.Trim());
+    }
+
     private void SetupEnabledDevice(NotificationPreferencesResponse preferences)
     {
         _services.SetupPushStatus("granted", "https://push.example/endpoint");
+        _services.SetupLoadPreferences(preferences);
+    }
+
+    private void SetupNotEnabledDevice(NotificationPreferencesResponse preferences)
+    {
+        _services.SetupPushStatus("default");
         _services.SetupLoadPreferences(preferences);
     }
 
@@ -239,7 +401,7 @@ public class PushTypesViewTests : BunitContext
     }
 
     private static IElement FindSwitch(IRenderedComponent<PushTypesView> cut, NotificationType type) =>
-        cut.FindAll(SwitchSelector)[(int)type];
+        cut.FindAll(SwitchSelector)[Array.IndexOf(DisplayOrder, type)];
 
     private string Localize(string key) =>
         Services.GetRequiredService<IStringLocalizer<AppStrings>>()[key].Value;

@@ -181,7 +181,8 @@ Behavior of the repository:
 | `SettingsModalView` | New member `PushSettings`. |
 | `SettingsModal` | Adds a "Push notifications" button in the main view. The back button, title, and footer logic gets a `PushSettings` branch: back button shown, title "Push notifications", no footer (so no logout). |
 | `PushSettingsView` (new) | Status block, enable and turn-off actions, and the list of types. Rendered in the modal body. |
-| `NotificationTypeRow` (new) | One row: name, description, `role="switch"` toggle, and for automatic types a Date_Scope select. |
+| `NotificationTypeRow` (new) | One row: name, description, `role="switch"` toggle, and for an automatic type that is turned on a Date_Scope segmented control (a `role="radiogroup"` with two native radio inputs, centered under the description, no visible label, accessible name through `aria-label` "For which days: {type name}"; options "Today and tomorrow" and "Today and future days"). A segmented control shows both options at once, needs one tap, takes less height than a labelled select, and keeps arrow-key support through the native radios. The pill text wraps inside the pills on a narrow screen. |
+| `PushTypesView` | Rows follow a fixed display order: Nudge_Standard, Nudge_Custom, Attendance, Chef, Dish, Dinner_Time, Comment, Guests (Chef directly below Attendance; the enum order is unchanged). Attendance covers attendance changes of housemates and guests (`UpsertGuestStatusAsync` writes `HistoryAttendanceSet`); Guests covers a guest being added to or removed from a day. The preferences belong to the person, so the controls stay enabled when push is not enabled on this device. A warning (banner colors with border) contains a "This device" link button (the `OnOpenDevice` callback, which `SettingsModal` handles by switching to the `PushDevice` view); the text is split over `PushTypes_DeviceHintBefore`, `PushTypes_DeviceHintLink` and `PushTypes_DeviceHintAfter`. Controls are disabled only offline and while a save runs. |
 | `NotificationPreferencesService` (new, scoped) | Calls the preferences endpoints through `HttpClient`. Keeps the last loaded preferences in memory for the session. Offline-cache steering lists comparable calls as not cached, so these are not cached in IndexedDB. |
 | `PushNotificationService` | New `GetStatusAsync()` returning `PushStatus`, `EnableAsync()`, and `DisableAsync()`. The opt-out flag is read in `CheckPermissionStateAsync` and `ReRegisterSubscriptionAsync`. |
 | `PushStatus` enum (new) | `Unsupported`, `Denied`, `NotEnabled`, `Enabled`. |
@@ -212,10 +213,10 @@ Behavior of the repository:
 
 | Condition | Shown |
 |---|---|
-| `Unsupported` | Explanation and link to `/push-help`. Toggles disabled. |
-| `Denied` | Explanation that the permission must be changed in the browser, and link to `/push-help`. Toggles disabled. |
-| `NotEnabled` | "Enable push notifications" button. Toggles disabled. |
-| `Enabled` | "Turn off on this device" action. Toggles enabled. |
+| `Unsupported` | Device view: explanation and link to `/push-help`. Types view: warning, toggles enabled. |
+| `Denied` | Device view: explanation that the permission must be changed in the browser, and link to `/push-help`. Types view: warning, toggles enabled. |
+| `NotEnabled` | Device view: "Enable push notifications" button. Types view: warning, toggles enabled. |
+| `Enabled` | Device view: "Turn off on this device" action. Types view: no warning, toggles enabled. |
 | Offline, preferences loaded earlier this session | Last known values, all controls disabled, offline notice. |
 | Offline, preferences never loaded | Offline notice instead of the list. |
 | Saving a toggle failed | Toggle reverted, error banner (`ModalShell` error slot). |

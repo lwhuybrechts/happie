@@ -67,13 +67,6 @@
     color: var(--color-text-muted);
 }
 
-/* The sidebar shows the version on wide screens, so the footer only shows it on narrow screens. */
-@media (min-width: 641px) {
-    .settings-modal__version {
-        display: none;
-    }
-}
-
 .settings-modal__back-btn {
     display: inline-flex;
     align-items: center;

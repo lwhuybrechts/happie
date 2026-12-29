@@ -18,30 +18,33 @@
             <span class="notification-type-row__thumb"></span>
         </button>
     </div>
-    @if (IsAutomatic)
+    @if (IsAutomatic && Preference.Enabled)
     {
-        <label class="notification-type-row__scope">
-            <span class="notification-type-row__scope-label">@Localizer["PushSettings_ScopeLabel"]</span>
-            <select class="notification-type-row__select"
-                    aria-label="@string.Format(Localizer["PushSettings_ScopeAriaLabel"].Value, Name)"
-                    disabled="@(IsDisabled || !Preference.Enabled)"
-                    value="@Preference.DateScope"
-                    @onchange="ChangeScopeAsync">
+        <div class="notification-type-row__scope">
+            <div class="notification-type-row__segments" role="radiogroup" aria-label="@string.Format(Localizer["PushSettings_ScopeAriaLabel"].Value, Name)">
                 @foreach (var scope in Enum.GetValues<DateScope>())
                 {
-                    <option value="@scope" selected="@(scope == Preference.DateScope)">@Localizer[$"PushSettings_Scope_{scope}"]</option>
+                    <label class="notification-type-row__segment @(scope == Preference.DateScope ? "notification-type-row__segment--selected" : "") @(IsDisabled ? "notification-type-row__segment--disabled" : "")">
+                        <input type="radio"
+                               class="notification-type-row__radio"
+                               name="@ScopeGroupName"
+                               value="@scope"
+                               checked="@(scope == Preference.DateScope)"
+                               disabled="@IsDisabled"
+                               @onchange="@(() => ChangeScopeAsync(scope))" />
+                        <span>@Localizer[$"PushSettings_Scope_{scope}"]</span>
+                    </label>
                 }
-            </select>
-        </label>
-    }
-</div>
+            </div>
+        </div>
+    }</div>
 
 @code {
     /// <summary>The current preference of this notification type.</summary>
     [Parameter, EditorRequired]
     public NotificationTypePreferenceDto Preference { get; set; } = default!;
 
-    /// <summary>Disables the toggle and the scope select, for example when push is not enabled or the app is offline.</summary>
+    /// <summary>Disables the toggle and the scope select, for example while the app is offline or a save runs.</summary>
     [Parameter]
     public bool IsDisabled { get; set; }
 
@@ -62,12 +65,12 @@
         await OnChanged.InvokeAsync(Preference with { Enabled = !Preference.Enabled });
     }
 
-    private async Task ChangeScopeAsync(ChangeEventArgs args)
-    {
-        if (IsDisabled || !Preference.Enabled)
-            return;
 
-        if (!Enum.TryParse<DateScope>(args.Value?.ToString(), out var scope))
+    private string ScopeGroupName => $"notification-type-scope-{Preference.Type}";
+
+    private async Task ChangeScopeAsync(DateScope scope)
+    {
+        if (IsDisabled || !Preference.Enabled || scope == Preference.DateScope)
             return;
 
         await OnChanged.InvokeAsync(Preference with { DateScope = scope });

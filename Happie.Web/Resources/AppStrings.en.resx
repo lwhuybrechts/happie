@@ -1632,9 +1632,17 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <value>Notification types</value>
     <comment>Title of the view with the notification types.</comment>
   </data>
-  <data name="PushTypes_DeviceHint" xml:space="preserve">
-    <value>Push notifications are not turned on for this device. Set them up under "This device" to change these settings.</value>
-    <comment>Hint in the notification types view when push is not enabled on this device.</comment>
+  <data name="PushTypes_DeviceHintBefore" xml:space="preserve">
+    <value>Push notifications are not turned on for this device. Turn them on under </value>
+    <comment>Text before the link in the warning of the notification types view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintLink" xml:space="preserve">
+    <value>This device</value>
+    <comment>Link text in the warning that opens the This device view.</comment>
+  </data>
+  <data name="PushTypes_DeviceHintAfter" xml:space="preserve">
+    <value>.</value>
+    <comment>Text after the link in the warning of the notification types view.</comment>
   </data>
   <data name="PushSettings_StatusEnabled" xml:space="preserve">
     <value>Push notifications are on for this device.</value>
@@ -1692,20 +1700,16 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <value>Notifications for {0}</value>
     <comment>Accessible name of a notification type toggle. {0} is the type name.</comment>
   </data>
-  <data name="PushSettings_ScopeLabel" xml:space="preserve">
-    <value>For which days</value>
-    <comment>Label of the date scope choice of an automatic notification type.</comment>
-  </data>
   <data name="PushSettings_ScopeAriaLabel" xml:space="preserve">
     <value>For which days: {0}</value>
-    <comment>Accessible name of a date scope select. {0} is the type name.</comment>
+    <comment>Accessible name of the date scope radio group. {0} is the type name.</comment>
   </data>
   <data name="PushSettings_Scope_TodayAndTomorrow" xml:space="preserve">
     <value>Today and tomorrow</value>
     <comment>Date scope Today_And_Tomorrow.</comment>
   </data>
   <data name="PushSettings_Scope_TodayAndFuture" xml:space="preserve">
-    <value>Today and all future days</value>
+    <value>Today and future days</value>
     <comment>Date scope Today_And_Future.</comment>
   </data>
   <data name="PushSettings_Type_NudgeStandard_Name" xml:space="preserve">
@@ -1729,7 +1733,7 @@ This may differ from the total times cooked, since you can be chef on days you'r
     <comment>Name of the Attendance notification type.</comment>
   </data>
   <data name="PushSettings_Type_Attendance_Description" xml:space="preserve">
-    <value>Someone changes the attendance of a housemate.</value>
+    <value>Someone changes the attendance of a housemate or guest.</value>
     <comment>Description of the Attendance notification type.</comment>
   </data>
   <data name="PushSettings_Type_Dish_Name" xml:space="preserve">

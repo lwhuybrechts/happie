@@ -1,4 +1,5 @@
 using Happie.E2ETests.Infrastructure;
+using Microsoft.Playwright;
 
 namespace Happie.E2ETests.Screenshots;
 
@@ -18,9 +19,13 @@ public static class PushSettingsScreenshotStates
         ["push-settings-device-offline"] = ReachDeviceOfflineAsync,
         ["push-settings-types-enabled"] = ReachTypesEnabledAsync,
         ["push-settings-types-not-enabled-hint"] = ReachTypesNotEnabledAsync,
+        ["push-settings-types-type-off"] = ReachTypesTypeOffAsync,
         ["push-settings-types-offline"] = ReachTypesOfflineAsync,
     };
 
+    // Attendance is turned off and Chef uses the future scope.
+    private const string TypeOffPreferences =
+        """{"types":[{"type":0,"enabled":true},{"type":1,"enabled":true},{"type":2,"enabled":false,"dateScope":0},{"type":3,"enabled":true,"dateScope":0},{"type":4,"enabled":true,"dateScope":0},{"type":5,"enabled":true,"dateScope":0},{"type":6,"enabled":true,"dateScope":1},{"type":7,"enabled":true,"dateScope":0}]}""";
     private static async Task ReachMenuAsync(ScreenshotSession session)
     {
         await StubBrowserAsync(session, "default", hasSubscription: false);
@@ -75,9 +80,29 @@ public static class PushSettingsScreenshotStates
         await StubBrowserAsync(session, "default", hasSubscription: false);
         await OpenTypesViewAsync(session);
         await WaitForTypesAsync(session);
-        await session.Page.Locator(".push-settings__hint").WaitForAsync();
+        await session.Page.Locator(".push-settings__warning").WaitForAsync();
     }
 
+    // The answer of the preferences request is replaced, so the saved data of the household stays untouched.
+    private static async Task ReachTypesTypeOffAsync(ScreenshotSession session)
+    {
+        await session.Page.RouteAsync("**/api/push/preferences", route =>
+        {
+            if (route.Request.Method != "GET")
+                return route.ContinueAsync();
+
+            return route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = 200,
+                ContentType = "application/json",
+                Body = TypeOffPreferences,
+            });
+        });
+
+        await StubBrowserAsync(session, "granted", hasSubscription: true);
+        await OpenTypesViewAsync(session);
+        await WaitForTypesAsync(session);
+    }
     // The view opens online, so the preferences are loaded. Going offline then shows the notice and disables the controls.
     private static async Task ReachTypesOfflineAsync(ScreenshotSession session)
     {

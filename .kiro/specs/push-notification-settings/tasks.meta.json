@@ -996,6 +996,116 @@
         "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
         "timestamp": 1798564905689
       }
+    ],
+    "13.1 Capture the `before` set": [
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798569292252
+      },
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798569431414
+      }
+    ],
+    "13.2 Rework the types view": [
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798569431698
+      },
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570186130
+      }
+    ],
+    "13.3 Adjust the type texts and order": [
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570186411
+      },
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570313486
+      }
+    ],
+    "13.4 Final checkpoint for round two": [
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570313920
+      },
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570891352
+      }
+    ],
+    "13. Second round of review changes": [
+      {
+        "executionId": "ef1ef5e5-d914-4e65-9e9f-c2fb9575300a",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798570891503
+      }
+    ],
+    "14.1 Capture the `before` set": [
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798571672981
+      },
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798571786112
+      }
+    ],
+    "14.2 Remove the turn-all button and adjust the warning": [
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798571786419
+      },
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798571962200
+      }
+    ],
+    "14.3 Rework the scope pills": [
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798571962601
+      },
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798572545687
+      }
+    ],
+    "14.4 Final checkpoint for round three": [
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798572546185
+      },
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798573004335
+      }
+    ],
+    "14. Third round of review changes": [
+      {
+        "executionId": "ffac8f15-8730-424f-b98a-67d9ee65b7b2",
+        "chatSessionId": "sess_4e89dfa4-1d4b-42b9-8a1a-dbba48a32756",
+        "timestamp": 1798573004473
+      }
     ]
   }
 }

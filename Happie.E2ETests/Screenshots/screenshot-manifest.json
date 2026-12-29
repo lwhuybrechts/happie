@@ -177,9 +177,10 @@
   { "id": "push-settings-device-denied", "page": "PushDeviceView", "description": "The This device view when the browser denied the permission: the status text and the link to the push help page." },
   { "id": "push-settings-device-unsupported", "page": "PushDeviceView", "description": "The This device view on a browser without push support: the status text and the link to the push help page." },
   { "id": "push-settings-device-offline", "page": "PushDeviceView", "description": "The This device view of an enabled device after the connection is lost: the offline notice and the disabled turn off button." },
-  { "id": "push-settings-types-enabled", "page": "PushTypesView", "description": "The Notification types view on a device with push enabled: the notification type rows with switches and scope selects." },
-  { "id": "push-settings-types-not-enabled-hint", "page": "PushTypesView", "description": "The Notification types view on a device without push: the hint that points to the device view and the disabled switches." },
-  { "id": "push-settings-types-offline", "page": "PushTypesView", "description": "The Notification types view of an enabled device after the connection is lost: the offline notice and disabled controls." },
+  { "id": "push-settings-types-enabled", "page": "PushTypesView", "description": "The Notification types view on a device with push enabled: the type rows with the switches and the centered date scope pills without a label." },
+  { "id": "push-settings-types-not-enabled-hint", "page": "PushTypesView", "description": "The Notification types view on a device without push: the warning with a link to the device view, and the switches and scope segments still enabled." },
+  { "id": "push-settings-types-type-off", "page": "PushTypesView", "description": "The Notification types view with one automatic type turned off (no date scope control for it), and another type on the future scope." },
+  { "id": "push-settings-types-offline", "page": "PushTypesView", "description": "The Notification types view of an enabled device after the connection is lost: the offline notice and and disabled controls." },
   { "id": "nudge-modal-result-partial", "page": "NudgeModal", "description": "The nudge result view when some recipients were skipped and others received the nudge. The API answer is replaced." },
   { "id": "nudge-modal-result-none-sent", "page": "NudgeModal", "description": "The nudge result view when every recipient was skipped. The API answer is replaced." }
 ]

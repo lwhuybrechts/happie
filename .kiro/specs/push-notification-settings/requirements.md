@@ -12,6 +12,8 @@ Device registration (a browser subscription) is stored per device. Notification 
 - **Happie_API**: The Azure Functions backend that stores data and sends push notifications.
 - **Settings_Modal**: The existing `SettingsModal` dialog.
 - **Push_Settings_View**: The new view inside the Settings_Modal that shows push status, notification types, and date scopes.
+- **This_Device_View**: The sub view of the Push_Settings_View with the push status of this Device and the enable and turn-off actions.
+- **Notification_Types_View**: The sub view of the Push_Settings_View with the toggles and the Date_Scope choices.
 - **Person**: A housemate or a guest of a household.
 - **Device_Subscription**: A browser push subscription of one device, registered for one Person.
 - **Notification_Type**: One of the following categories a Person can turn on or off: Nudge_Standard, Nudge_Custom, Attendance, Dish, Dinner_Time, Comment, Chef, Guests.
@@ -73,8 +75,9 @@ Device registration (a browser subscription) is stored per device. Notification 
 5. IF saving the Notification_Preferences fails, THEN THE Push_Settings_View SHALL revert the toggle and show an error message.
 6. THE Happie_API SHALL store the Notification_Preferences per Person and apply them to every Device_Subscription of that Person.
 7. WHEN a new Notification_Type is added in a later version, THE Happie_API SHALL treat that Notification_Type as enabled for every Person.
-8. WHILE the Push_Status is not Enabled, THE Push_Settings_View SHALL show the toggles as disabled.
-9. WHILE the Happie_App is offline, THE Push_Settings_View SHALL show the toggles as disabled.
+8. WHILE the Push_Status is not Enabled, THE Notification_Types_View SHALL keep the toggles and Date_Scope choices enabled and SHALL show a warning that points to the This_Device_View, because the Notification_Preferences belong to the Person and not to the Device.
+9. WHILE the Happie_App is offline or a save is running, THE Notification_Types_View SHALL show the toggles and the Date_Scope choices as disabled.
+12. THE warning of the Notification_Types_View SHALL show the words "This device" as a link-styled button that opens the This_Device_View, and SHALL NOT state that notifications are not received.
 10. THE Happie_API SHALL allow guests to read and change their own Notification_Preferences.
 11. THE Happie_API SHALL reject a request that reads or changes the Notification_Preferences of another Person.
 
@@ -88,7 +91,8 @@ Device registration (a browser subscription) is stored per device. Notification 
 2. THE Happie_API SHALL use Today_And_Tomorrow as the Date_Scope of an Automatic_Type for a Person who has no stored value for it.
 3. WHEN the user changes a Date_Scope, THE Happie_App SHALL save it with the Notification_Preferences of the current Person.
 4. THE Push_Settings_View SHALL NOT show a Date_Scope choice for Nudge_Standard and Nudge_Custom.
-5. WHILE an Automatic_Type is turned off, THE Push_Settings_View SHALL show its Date_Scope choice as disabled.
+5. WHILE an Automatic_Type is turned off, THE Notification_Types_View SHALL hide its Date_Scope choice.
+7. THE Notification_Types_View SHALL show the Date_Scope choice as a two-option segmented control (radio group) centered under the description, without a visible label but with an accessible name ("For which days: {type name}"). The options read "Today and tomorrow" and "Today and future days".
 6. THE Happie_API SHALL NOT send an automatic notification for a day plan of a date before today.
 
 ### Requirement 5: Multiple devices per person

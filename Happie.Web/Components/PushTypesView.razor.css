@@ -4,10 +4,30 @@
     gap: 16px;
 }
 
-.push-settings__hint {
+.push-settings__warning {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
+    padding: 8px 12px;
+    border: 1px solid var(--color-warning-banner-border);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background-color: var(--color-warning-banner-bg);
+    color: var(--color-warning-banner-text);
+}
+
+/* A button that looks like a text link inside the warning. */
+.push-settings__device-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.push-settings__device-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 .push-settings__notice {

@@ -43,7 +43,7 @@
     }
     else if (_view == SettingsModalView.PushTypes)
     {
-        <PushTypesView OnErrorChanged="HandlePushErrorChanged" />
+        <PushTypesView OnErrorChanged="HandlePushErrorChanged" OnOpenDevice="ShowPushDevice" />
     }
     else if (_view == SettingsModalView.ReleaseNotes)
     {
