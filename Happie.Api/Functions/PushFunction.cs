@@ -64,7 +64,7 @@ public class PushFunction
     }
 
     /// <summary>Sends a nudge push notification to selected housemates for the given date.</summary>
-    // Guest-accessible: guests can send nudges.
+    // Guest-accessible: guests can send nudges for today and later, not for days before the earliest guest date (attended or not).
     [Function("PostNudge")]
     [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> NudgeAsync(
@@ -78,6 +78,11 @@ public class PushFunction
 
         if (!RouteParser.TryParseDate(date, out var parsedDate, out var error))
             return error;
+
+        // Guests cannot nudge for days before the earliest guest date.
+        var dateForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate());
+        if (dateForbidden is not null)
+            return dateForbidden;
 
         var readResult = await RequestValidator.ReadAndValidateAsync<NudgeRequest>(request, cancellationToken);
         if (!readResult.IsSuccess)

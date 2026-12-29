@@ -140,7 +140,7 @@ Steering files marked "Loaded when" below are only loaded automatically when a m
 - Before writing or changing any test (`Happie.*Tests*/`): read `testing-conventions.md` (Arrange/Act/Assert comments, helpers at the bottom, naming).
 - Before writing or changing handlers, functions, or domain code: read `api-conventions.md` and `domain-rules.md`.
 - Before running tests for a change that touches repositories, handlers, or `Program.cs`: read `testing-conventions.md` for the Azurite and integration test rules.
-- Before merging a feature branch into `main` or committing directly to `main`: read `release-notes.md` and run its proposal flow.
+- Before the first code change of any work that alters how the UI looks (new or changed page, modal, component, visual state, including a read-only or hidden-controls state), and before dispatching the first task of a spec that does so: read `screenshot-comparison.md` and ask the user, with `user_input`, for the screenshot mode (`full`, `design`, `focused`, `skip`) and whether `before` screenshots are needed. This applies to orchestrators and sub-agents too. Never skip the question because no `.razor` or `Happie.E2ETests` file is open yet. At the end hand over the full path of `index.html`.
 
 After finishing, check the new or changed files against the steering file again, not only against the surrounding code. Existing code in the repository can deviate from the conventions and is not a reference.
 

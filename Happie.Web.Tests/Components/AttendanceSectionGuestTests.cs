@@ -4,6 +4,7 @@ using Happie.Shared.Domain;
 using Happie.Web.Components;
 using Happie.Web.Resources;
 using Happie.Web.Services.Caching;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Moq;
@@ -273,6 +274,52 @@ public class AttendanceSectionGuestTests : BunitContext
         _cachedApiMock.Verify(x => x.AddGuestToDayAsync(Date, _guestId), Times.Once);
     }
 
+    [Fact]
+    public async Task MouseEnter_HousemateRowInGuestSessionOnNarrowPointerViewport_KeepsRowCollapsed()
+    {
+        // Arrange.
+        SetupNarrowViewport();
+        SetupPointerDevice();
+        var cut = RenderGuestSession(CreateGuestAttendance(false));
+
+        // Act.
+        await cut.Find(".attendance-section__row:not(.attendance-section__row--guest)").TriggerEventAsync("onmouseenter", new MouseEventArgs());
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".attendance-section__btn-group--expanded"));
+    }
+
+    [Fact]
+    public async Task MouseEnter_OwnGuestRowOnReadOnlyDayOnNarrowPointerViewport_KeepsRowCollapsed()
+    {
+        // Arrange.
+        SetupNarrowViewport();
+        SetupPointerDevice();
+        var cut = RenderGuestSession(CreateGuestAttendance(false));
+        cut.Render(parameters => parameters.Add(x => x.IsReadOnly, true));
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest").TriggerEventAsync("onmouseenter", new MouseEventArgs());
+
+        // Assert.
+        Assert.Empty(cut.FindAll(".attendance-section__btn-group--expanded"));
+    }
+
+    [Fact]
+    public async Task MouseEnter_OwnGuestRowOnNarrowPointerViewport_ExpandsRow()
+    {
+        // Arrange.
+        SetupNarrowViewport();
+        SetupPointerDevice();
+        var cut = RenderGuestSession(CreateGuestAttendance(false));
+
+        // Act.
+        await cut.Find(".attendance-section__row--guest").TriggerEventAsync("onmouseenter", new MouseEventArgs());
+
+        // Assert.
+        Assert.Single(cut.FindAll(".attendance-section__btn-group--expanded"));
+    }
+
     private IRenderedComponent<AttendanceSection> RenderGuestSession(params AttendanceDto[] guests)
     {
         var housemate = new AttendanceDto(Guid.NewGuid(), "Alice", HousemateColors.Palette[0], AttendanceStatus.Unknown, false);
@@ -327,6 +374,11 @@ public class AttendanceSectionGuestTests : BunitContext
     private void SetupNarrowViewport()
     {
         JSInterop.Setup<bool>("happie.registerViewportListener", _ => true).SetResult(true);
+    }
+
+    private void SetupPointerDevice()
+    {
+        JSInterop.Setup<bool>("happie.hasPointerDevice").SetResult(true);
     }
 
     private void SetupLocalizer()

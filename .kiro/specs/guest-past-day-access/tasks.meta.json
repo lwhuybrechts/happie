@@ -1,0 +1,386 @@
+{
+  "pbtResults": {
+    "1.5 Write property test for guest calendar filtering": {
+      "status": "passed",
+      "lastRunTimestamp": 1798549775585
+    },
+    "1.4 Write property test for guest day visibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1798549790058
+    },
+    "1.6 Write property test for the guest write guard": {
+      "status": "passed",
+      "lastRunTimestamp": 1798549847477
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `GuestDayAccess` in `Happie.Api/Authorization/` with `CanView` and `FilterCalendarDays`": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549639891
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549645171
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549714252
+      }
+    ],
+    "1.2 Move `GetEarliestGuestDate` from `DaysFunction` to `GuestSessionGuard` and update callers": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549639979
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549645668
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549714903
+      }
+    ],
+    "1.3 Add `GuestSessionGuard.CheckViewAsync` that reads the guest attendance record only for past dates and passes for non-guest sessions": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640049
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549717507
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549796030
+      }
+    ],
+    "1.4 Write property test for guest day visibility": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640127
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549718327
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549796888
+      }
+    ],
+    "1.5 Write property test for guest calendar filtering": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640251
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549718693
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549797267
+      }
+    ],
+    "1.6 Write property test for the guest write guard": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640312
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549799482
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549853935
+      }
+    ],
+    "2.1 Use `CheckViewAsync` in `DaysFunction.GetAsync`": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640385
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549800341
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549854681
+      }
+    ],
+    "2.2 Replace the range clamp in `DaysFunction.GetCalendarAsync` with attended-date filtering for guests and a 403 when no day is visible; remove `ClampRangeStart` if unused": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640457
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549801135
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549855480
+      }
+    ],
+    "2.3 Add the `CheckDate` guard to `PushFunction.NudgeAsync`": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640530
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549801672
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549855997
+      }
+    ],
+    "2.4 Update the guard messages and the `Guest-accessible` comments on the changed functions": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640598
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549858855
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549959186
+      }
+    ],
+    "2.5 Write function tests for day plan and calendar access by guests": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640664
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549859550
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549959743
+      }
+    ],
+    "2.6 Write function tests for write protection and housemate behavior": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640728
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549860054
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549960313
+      }
+    ],
+    "3. Checkpoint": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640796
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549962252
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550103689
+      }
+    ],
+    "4.1 In `DayPlanPage`, remove the guest clamp, redirect to today on a 403 for a past date, and disable previous navigation when the neighbor fetch returns 403": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640864
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550106770
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550210177
+      }
+    ],
+    "4.2 In `CalendarPage` and `CalendarGrid`, remove the guest month clamp and `EarliestVisibleDate`, and show indicators and taps only for returned days": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549640949
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550107522
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550210998
+      }
+    ],
+    "4.3 Make the day plan read-only for a guest session on a day before today: hide attendance, chef, comment, dish, dinner time, and nudge controls": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549641045
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550211647
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550440628
+      }
+    ],
+    "4.4 Ensure the past-day add-guest action stays available to housemate sessions": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549641125
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550441240
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550462417
+      }
+    ],
+    "4.5 Write bUnit tests for the redirect, read-only controls, and calendar indicators and taps": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549641226
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550464566
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550698370
+      }
+    ],
+    "5.1 Update guest-attendance Requirements 4.1 and 4.12 in the older spec to point to this spec, and update the `project-context` note on guest access if it mentions past days": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549641295
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550465269
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550699103
+      }
+    ],
+    "6. Final checkpoint": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549641368
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550701019
+      },
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798551001038
+      }
+    ],
+    "1. Add the pure guest access decisions and shared earliest date": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549854034
+      }
+    ],
+    "2. Apply the guards in the functions": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798549960413
+      }
+    ],
+    "4. Update the web client": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550698531
+      }
+    ],
+    "5. Update documentation": [
+      {
+        "executionId": "52d0c4b4-3c3a-4721-9b0c-965a654487d2",
+        "chatSessionId": "sess_f9920adb-f8ca-4605-b932-1fd5cee327ad",
+        "timestamp": 1798550699200
+      }
+    ]
+  }
+}

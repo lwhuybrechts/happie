@@ -50,7 +50,7 @@
     opacity: 0.4;
 }
 
-/* Day before the earliest visible date (past days in a guest session): greyed out, no hover and not clickable. */
+/* Past day the API did not return (guest session): greyed out, no hover and not clickable. */
 .calendar-grid__cell--disabled {
     cursor: default;
     pointer-events: none;

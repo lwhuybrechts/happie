@@ -27,7 +27,7 @@
                 var isOutsideMonth = cell.Date.Month != ViewedMonth.Month || cell.Date.Year != ViewedMonth.Year;
                 var colors = GetColorsForDate(cell.Date);
 
-                @if (EarliestVisibleDate.HasValue && cell.Date < EarliestVisibleDate.Value)
+                @if (DisableUnreturnedPastDays && cell.Date < today && !_colorLookup!.ContainsKey(cell.Date))
                 {
                     @* Unavailable day: greyed out like a day of another month, without dots, and it cannot be opened. *@
                     <span class="calendar-grid__cell calendar-grid__cell--outside calendar-grid__cell--disabled"
@@ -66,9 +66,9 @@
     [Parameter]
     public DateOnly? SelectedDate { get; set; }
 
-    /// <summary>Optional first date to show. Earlier days render as empty cells, which guest sessions use to hide the past.</summary>
+    /// <summary>When true, past days that the API did not return render disabled and cannot be opened. Guest sessions use this.</summary>
     [Parameter]
-    public DateOnly? EarliestVisibleDate { get; set; }
+    public bool DisableUnreturnedPastDays { get; set; }
 
     /// <summary>Callback when user clicks a day.</summary>
     [Parameter]

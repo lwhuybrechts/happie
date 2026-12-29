@@ -2,8 +2,8 @@ namespace Happie.E2ETests.Screenshots;
 
 /// <summary>
 /// The drivers of the states that a guest session shows. The states log in as the guest with a password through the login page.
-/// The API lets a guest see days from yesterday (UTC, real clock) on, while the browser clock is fixed in March 2026. So the guest day plan states use a
-/// day far in the future, and the guest calendar and the day plan of today cannot be shown (see AUDIT.md).
+/// The API lets a guest see today, later days and past days the guest attended (real clock), while the browser clock is fixed in March 2026. So the guest day plan states
+/// use a day far in the future, and the past day states use days that the statistics seed lets the guest attend (see AUDIT.md).
 /// </summary>
 public static class GuestSessionScreenshotStates
 {
@@ -18,7 +18,28 @@ public static class GuestSessionScreenshotStates
         ["guest-color-picker-modal"] = ReachColorPickerAsync,
         ["guest-settings-modal"] = ReachSettingsAsync,
         ["guest-push-help"] = ReachPushHelpAsync,
+        ["guest-day-plan-past-attended"] = ReachDayPlanPastAttendedAsync,
+        ["guest-calendar-past-attended"] = ReachCalendarPastAttendedAsync,
     };
+
+    // The statistics seed adds the guest to this day, which lies before the fixed browser date and before the real date of any run.
+    private const string PastAttendedDay = "2026-03-01";
+
+    private static async Task ReachDayPlanPastAttendedAsync(ScreenshotSession session)
+    {
+        await LoginAsGuestAsync(session);
+        await ScreenshotStatsSeed.EnsureAsync(session.Fixture);
+        await session.Page.GotoAsync($"/day/{PastAttendedDay}");
+        await session.InActivePanel(".attendance-section__row--guest").First.WaitForAsync();
+    }
+
+    private static async Task ReachCalendarPastAttendedAsync(ScreenshotSession session)
+    {
+        await LoginAsGuestAsync(session);
+        await ScreenshotStatsSeed.EnsureAsync(session.Fixture);
+        await session.Page.GotoAsync("/calendar");
+        await session.Page.Locator(".calendar-grid").First.WaitForAsync();
+    }
 
     private static async Task ReachDayPlanNotAttendingAsync(ScreenshotSession session)
     {

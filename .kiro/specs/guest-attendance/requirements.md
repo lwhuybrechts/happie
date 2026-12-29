@@ -93,7 +93,7 @@ Happie currently tracks only housemates when coordinating dinner attendance. Hou
 
 #### Acceptance Criteria
 
-4.1 WHEN a guest is logged in, THE Happie day plan and calendar pages SHALL show the current day and upcoming days only.
+4.1 WHEN a guest is logged in, THE Happie day plan and calendar pages SHALL show the current day and upcoming days, and past days on which the guest attended. This requirement is amended by the spec `guest-past-day-access` (Requirements 1 and 2).
 
 4.2 WHEN a guest is logged in and added to a day, THE guest SHALL be able to remove themselves from that day.
 
@@ -119,7 +119,7 @@ Happie currently tracks only housemates when coordinating dinner attendance. Hou
 
 4.11 THE guest session SHALL permit changing the guest's own color but not the guest's own name.
 
-4.12 THE guest session SHALL NOT permit viewing or changing days in the past.
+4.12 THE guest session SHALL NOT permit changing days in the past, and SHALL NOT permit viewing past days on which the guest did not attend. This requirement is amended by the spec `guest-past-day-access` (Requirements 1, 3 and 4).
 
 ### Requirement 5: Guests in Shared Surfaces
 

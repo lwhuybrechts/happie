@@ -158,39 +158,6 @@ public class DaysFunctionGuestTests
         Assert.Equal(403, Assert.IsType<ObjectResult>(result).StatusCode);
     }
 
-    /// <summary>A guest calendar range in the past is forbidden.</summary>
-    [Fact]
-    public async Task GetCalendarAsync_GuestRangeInPast_ReturnsForbidden()
-    {
-        // Arrange.
-        var context = CreateGuestContext(Guid.NewGuid());
-        var request = HttpRequestFactory.CreateWithQuery(("from", PastDate), ("to", PastDate));
-
-        // Act.
-        var result = await _sut.GetCalendarAsync(request, context, CancellationToken.None);
-
-        // Assert.
-        Assert.Equal(403, Assert.IsType<ObjectResult>(result).StatusCode);
-    }
-
-    /// <summary>A guest calendar range that starts in the past is clamped to the earliest guest date.</summary>
-    [Fact]
-    public async Task GetCalendarAsync_GuestRangeStartsInPast_ClampsFromToEarliestGuestDate()
-    {
-        // Arrange.
-        var context = CreateGuestContext(Guid.NewGuid());
-        var earliestDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
-        var request = HttpRequestFactory.CreateWithQuery(("from", earliestDate.AddDays(-10).ToString("yyyy-MM-dd")), ("to", earliestDate.AddDays(10).ToString("yyyy-MM-dd")));
-        SetupGetCalendar(earliestDate, earliestDate.AddDays(10));
-
-        // Act.
-        var result = await _sut.GetCalendarAsync(request, context, CancellationToken.None);
-
-        // Assert.
-        Assert.IsType<OkObjectResult>(result);
-        _dayHandlerMock.Verify(x => x.GetCalendarAsync(It.IsAny<Guid>(), earliestDate, earliestDate.AddDays(10), It.IsAny<CancellationToken>()), Times.Once);
-    }
-
     /// <summary>A guest adding another guest to a day is forbidden.</summary>
     [Fact]
     public async Task PostDayGuestAsync_GuestOtherPerson_ReturnsForbidden()
@@ -455,13 +422,6 @@ public class DaysFunctionGuestTests
         _dayHandlerMock
             .Setup(x => x.GetDayPlanAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((DayPlanResponse)null!);
-    }
-
-    private void SetupGetCalendar(DateOnly from, DateOnly to)
-    {
-        _dayHandlerMock
-            .Setup(x => x.GetCalendarAsync(It.IsAny<Guid>(), from, to, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((CalendarResponse)null!);
     }
 
     private void SetupGetAttendance(Guid personId, AttendanceRecord? returns)

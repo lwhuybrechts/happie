@@ -27,14 +27,17 @@
                 </button>
             }
         </div>
-        <button class="attendance-section__nudge-btn" @onclick="OnNudgeClicked" aria-label="@Localizer["Attendance_NudgeAriaLabel"]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <span>@Localizer["Attendance_Nudge"]</span>
-        </button>
+        @if (!IsReadOnly)
+        {
+            <button class="attendance-section__nudge-btn" @onclick="OnNudgeClicked" aria-label="@Localizer["Attendance_NudgeAriaLabel"]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span>@Localizer["Attendance_Nudge"]</span>
+            </button>
+        }
     </div>
 
     <div class="attendance-section__list">
@@ -55,7 +58,7 @@
                 <div class="attendance-section__buttons">
                     <button class="attendance-section__chef-btn @(GetIsChef(housemateId) ? "attendance-section__chef-btn--active" : "") @GetChefCollapseClass(housemateId)"
                             @onclick="() => ToggleChefAsync(housemateId, isGuest: false)"
-                            disabled="@(IsGuestSession || _chefSavingIds.Contains(housemateId))"
+                            disabled="@(IsGuestSession || IsReadOnly || _chefSavingIds.Contains(housemateId))"
                             aria-pressed="@(GetIsChef(housemateId) ? "true" : "false")"
                             aria-label="@(string.Format(Localizer["ChefToggle_AriaLabel"], item.HousemateName))">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -199,6 +202,10 @@
     [Parameter]
     public bool IsGuestSession { get; set; }
 
+    /// <summary>Whether the day is shown read-only. No nudge or join button is rendered, and every chef and status button is disabled.</summary>
+    [Parameter]
+    public bool IsReadOnly { get; set; }
+
     /// <summary>Callback invoked when a housemate clicks the add-guest icon. A guest session has no icon and joins the day with the join button instead.</summary>
     [Parameter]
     public EventCallback OnAddGuestClicked { get; set; }
@@ -226,8 +233,8 @@
     // Whether a guest session is adding itself to the day.
     private bool _isJoining;
 
-    // A guest session shows the join button only for a day it does not attend yet.
-    private bool ShowJoinButton => IsGuestSession && GuestAttendance.All(x => x.HousemateId != ActivePersonId);
+    // A guest session shows the join button only for a day it does not attend yet, and never on a read-only day.
+    private bool ShowJoinButton => IsGuestSession && !IsReadOnly && GuestAttendance.All(x => x.HousemateId != ActivePersonId);
 
     // State manager for collapse/expand behavior.
     private AttendanceRowStateManager _stateManager = default!;
@@ -459,7 +466,8 @@
 
     private async Task HandleMouseEnterAsync(Guid housemateId)
     {
-        if (_disposed || !_hasPointerDevice || !_isNarrowViewport)
+        // A row whose buttons are disabled stays collapsed, so the disabled buttons never slide out.
+        if (_disposed || !_hasPointerDevice || !_isNarrowViewport || !CanChangeRow(housemateId))
             return;
 
         await _stateManager.HandleMouseEnterAsync(housemateId);
@@ -561,11 +569,17 @@
         return item?.Status ?? AttendanceStatus.Unknown;
     }
 
-    // Guest sessions may not change the attendance of housemates.
-    private bool IsDisabled(Guid housemateId) => IsGuestSession || _savingIds.Contains(housemateId);
+    // Guest sessions may not change the attendance of housemates, and nobody changes a read-only day.
+    private bool IsDisabled(Guid housemateId) => IsGuestSession || IsReadOnly || _savingIds.Contains(housemateId);
 
-    // Housemates may change every guest row; a guest session only its own row.
-    private bool CanEditGuest(Guid guestId) => !IsGuestSession || guestId == ActivePersonId;
+    // Housemates may change every guest row; a guest session only its own row. A read-only day disables every row.
+    private bool CanEditGuest(Guid guestId) => !IsReadOnly && (!IsGuestSession || guestId == ActivePersonId);
+
+    // Whether the session may change the row at all, apart from a save that is still running.
+    private bool CanChangeRow(Guid personId) =>
+        GuestAttendance.Any(x => x.HousemateId == personId)
+            ? CanEditGuest(personId)
+            : !IsGuestSession && !IsReadOnly;
 
     private AttendanceDto? FindAttendance(Guid personId) =>
         Attendance.FirstOrDefault(x => x.HousemateId == personId)

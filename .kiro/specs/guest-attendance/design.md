@@ -82,8 +82,8 @@ Housemate endpoints (`GET/POST/PUT/DELETE /api/housemates*`) reject guest tokens
 
 Enforcement is policy-driven: a route is guest-accessible if and only if its function method declares `[Authorize(Policy = "AllowGuests")]`; functions without a declared policy use the default policy, which denies guests. The list below documents the initial set of guest-accessible endpoints; it is not a second source of truth.
 
-- `GET /api/days/{date}` — date must be today or later (enforced in `DaysFunction`). The server does not know the guest's time zone, so the earliest allowed date is yesterday in UTC. Local today is never earlier, so no guest is locked out, and a guest may see at most one extra past day.
-- `GET /api/days` (calendar) — range clamped to start at the earliest allowed date (yesterday in UTC, see above)
+- `GET /api/days/{date}` — a past date is allowed only when the guest attended that day; superseded by the spec `guest-past-day-access` (Requirements 1 and 4).
+- `GET /api/days` (calendar) — returns today, later days, and attended past days; superseded by the spec `guest-past-day-access` (Requirement 2)
 - `GET /api/housemates` — read-only person listing (names/colors needed for rendering)
 - `POST /api/days/{date}/guests` — self only
 - `DELETE /api/days/{date}/guests/{guestId}` — self only
@@ -198,7 +198,7 @@ For every generated (route, method) pair, a guest token is accepted if and only 
 
 ### Property 5: Past-date guard
 
-For any date strictly before today, guest day-plan and calendar requests are always forbidden; for today or later they are allowed. **Validates: Requirements 4.1, 4.12**
+For any date strictly before today, guest write requests are always forbidden; for today or later they are allowed. Guest reads of past days follow the spec `guest-past-day-access` (allowed only for attended days). **Validates: Requirements 4.1, 4.12**
 
 ### Property 6: Password policy
 

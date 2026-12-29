@@ -35,7 +35,7 @@ public class DaysFunction
     }
 
     /// <summary>Returns the full day plan for the given date.</summary>
-    // Guest-accessible: guest sessions are limited to today and later (with one day of time zone grace), enforced by the guest session guard.
+    // Guest-accessible: guest sessions are limited to today and later (with one day of time zone grace) and to past days they attended, enforced by the guest session guard.
     [Function("GetDayPlan")]
     [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> GetAsync(
@@ -49,9 +49,9 @@ public class DaysFunction
         if (!RouteParser.TryParseDate(date, out var parsedDate, out var error))
             return error;
 
-        var dateForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate());
-        if (dateForbidden is not null)
-            return dateForbidden;
+        var viewForbidden = await GuestSessionGuard.CheckViewAsync(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate(), _attendanceRepository, householdId, cancellationToken);
+        if (viewForbidden is not null)
+            return viewForbidden;
 
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, parsedDate, cancellationToken);
 
@@ -59,7 +59,7 @@ public class DaysFunction
     }
 
     /// <summary>Returns attendance summaries for a date range, used by the calendar view.</summary>
-    // Guest-accessible: the range start is clamped to the earliest guest date for guest sessions.
+    // Guest-accessible: guest sessions only get days on or after the earliest guest date and past days they attended.
     [Function("GetCalendar")]
     [Authorize(Policy = AuthorizationPolicies.AllowGuests)]
     public async Task<IActionResult> GetCalendarAsync(
@@ -81,14 +81,28 @@ public class DaysFunction
         if (to < from)
             return new BadRequestObjectResult(new ApiErrorResponse("'to' must be on or after 'from'.", ApiErrorCodes.BadRequest));
 
-        // Guest sessions cannot see earlier than the earliest guest date, so the start is clamped and a range that lies completely in the past is forbidden.
-        from = GuestSessionGuard.ClampRangeStart(context, from, GetEarliestGuestDate());
-        if (to < from)
-            return GuestSessionGuard.PastDateForbidden();
-
         var calendar = await _dayHandler.GetCalendarAsync(householdId, from, to, cancellationToken);
 
-        return new OkObjectResult(calendar);
+        if (!GuestSessionGuard.IsGuest(context))
+            return new OkObjectResult(calendar);
+
+        // Guest sessions see the earliest guest date and later, and earlier days only when the guest attends them.
+        var earliestDate = GuestSessionGuard.GetEarliestGuestDate();
+        var attendedDates = new HashSet<DateOnly>();
+        if (from < earliestDate && context.Items.TryGetValue(FunctionContextKeys.HousemateId, out var guestId) && guestId is Guid pinnedGuestId)
+        {
+            var records = await _attendanceRepository.GetByDateRangeAsync(householdId, from, to, cancellationToken);
+            attendedDates = records
+                .Where(x => x.HousemateId == pinnedGuestId && x.IsGuestAttending)
+                .Select(x => x.Date)
+                .ToHashSet();
+        }
+
+        var visibleDays = GuestDayAccess.FilterCalendarDays(calendar.Days, earliestDate, attendedDates);
+        if (visibleDays.Count == 0)
+            return GuestSessionGuard.ViewForbidden();
+
+        return new OkObjectResult(calendar with { Days = visibleDays });
     }
 
     /// <summary>Upserts the attendance status for a housemate on the given date.</summary>
@@ -224,7 +238,7 @@ public class DaysFunction
         if (!readResult.IsSuccess)
             return readResult.Error;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedHousemateId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedHousemateId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -300,7 +314,7 @@ public class DaysFunction
 
         var guestId = readResult.Body.GuestId!.Value;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, guestId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, guestId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -332,7 +346,7 @@ public class DaysFunction
         if (!RouteParser.TryParseGuid(guestId, out var parsedGuestId, out var guidError))
             return guidError;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -368,7 +382,7 @@ public class DaysFunction
         if (!readResult.IsSuccess)
             return readResult.Error;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -404,7 +418,7 @@ public class DaysFunction
         if (!readResult.IsSuccess)
             return readResult.Error;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedGuestId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -436,7 +450,7 @@ public class DaysFunction
         if (!RouteParser.TryParseGuid(housemateId, out var parsedHousemateId, out var guidError))
             return guidError;
 
-        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedHousemateId);
+        var guestForbidden = GuestSessionGuard.CheckDate(context, parsedDate, GuestSessionGuard.GetEarliestGuestDate()) ?? GuestSessionGuard.CheckSelf(context, parsedHousemateId);
         if (guestForbidden is not null)
             return guestForbidden;
 
@@ -451,13 +465,6 @@ public class DaysFunction
 
         return new NoContentResult();
     }
-
-    /// <summary>
-    /// Returns the earliest date a guest session may access: yesterday in UTC. Local today is never
-    /// earlier than that in any time zone, so no guest is locked out of its own today, at the cost
-    /// of sometimes showing one extra past day.
-    /// </summary>
-    private static DateOnly GetEarliestGuestDate() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
 
     /// <summary>Returns a 409 Conflict result if the attendance record has been modified after the If-Unmodified-Since header value.</summary>
     private async Task<IActionResult?> CheckAttendanceConflictAsync(HttpRequest request, Guid householdId, DateOnly date, Guid housemateId, CancellationToken cancellationToken)

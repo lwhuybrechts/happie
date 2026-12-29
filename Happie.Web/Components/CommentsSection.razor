@@ -58,10 +58,12 @@
                 continue;
             }
 
-            <div class="comments-section__row @(IsActiveHousemate(comment.HousemateId) ? "comments-section__row--clickable" : "")"
+            var isEditable = !IsReadOnly && IsActiveHousemate(comment.HousemateId);
+
+            <div class="comments-section__row @(isEditable ? "comments-section__row--clickable" : "")"
                  @onclick="() => EditExistingComment(comment)"
-                 role="@(IsActiveHousemate(comment.HousemateId) ? "button" : null)"
-                 aria-label="@(IsActiveHousemate(comment.HousemateId) ? Localizer["CommentEditor_EditAriaLabel", comment.HousemateName].Value : null)">
+                 role="@(isEditable ? "button" : null)"
+                 aria-label="@(isEditable ? Localizer["CommentEditor_EditAriaLabel", comment.HousemateName].Value : null)">
                 <HousemateAvatar Name="@comment.HousemateName" Color="@comment.Color" />
                 <div class="comments-section__bubble">
                     <span class="comments-section__name">@comment.HousemateName.ToUpperInvariant()</span>
@@ -117,7 +119,7 @@
                 </div>
             </div>
         }
-        else if (!(_isEditing || _isClosing) && !ActiveHousemateHasComment && IsActivePersonListed)
+        else if (!IsReadOnly && !(_isEditing || _isClosing) && !ActiveHousemateHasComment && IsActivePersonListed)
         {
             <div class="comments-section__row"
                  @onclick="StartNewComment"
@@ -156,6 +158,10 @@
     /// <summary>The ID of the currently active housemate.</summary>
     [Parameter, EditorRequired]
     public Guid ActiveHousemateId { get; set; }
+
+    /// <summary>Whether the day is shown read-only. No comment can be added or edited.</summary>
+    [Parameter]
+    public bool IsReadOnly { get; set; }
 
     /// <summary>Callback invoked after a successful comment save or delete. Passes (HousemateId, Text) where Text is null for deletion.</summary>
     [Parameter]
@@ -225,7 +231,7 @@
 
     private void EditExistingComment(CommentDto comment)
     {
-        if (!IsActiveHousemate(comment.HousemateId))
+        if (IsReadOnly || !IsActiveHousemate(comment.HousemateId))
             return;
 
         _editText = comment.Text;

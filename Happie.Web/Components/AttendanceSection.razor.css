@@ -366,6 +366,13 @@
         pointer-events: none;
     }
 
+    /* A disabled button is half transparent, so the inactive buttons stacked behind the active one would show through it.
+       Hide them once they have slid behind the active button. Expanding shows them again without a delay. */
+    .attendance-section__btn-group--collapsed .attendance-section__btn:disabled:not(.attendance-section__btn--active) {
+        opacity: 0;
+        transition: left 250ms ease, opacity 0s linear 250ms;
+    }
+
     /* Chef button transitions — always keep 8px right margin on mobile. */
     .attendance-section__chef-btn--collapsed {
         transition: margin-right 250ms ease-in;
@@ -400,7 +407,8 @@
 
 /* === Hover hint on pointer devices at mobile viewport === */
 @media (max-width: 479.98px) and (hover: hover) {
-    .attendance-section__btn-group--collapsed .attendance-section__btn--active {
+    /* A disabled button keeps its not-allowed cursor, because its row does not expand. */
+    .attendance-section__btn-group--collapsed .attendance-section__btn--active:not(:disabled) {
         cursor: pointer;
     }
 }

@@ -129,7 +129,7 @@ Reach: `/saved-dishes/{id}`, the book icon in a saved dish row, or the dish name
 
 ### CalendarPage
 
-- Missing: **calendar-loading** (hold `GET days?...`), **calendar-offline** (offline banner above the grid), **calendar-guest** (guest session: days before `EarliestVisibleDate` greyed and not clickable; needs the guest session below), **calendar-dense** (a month where every day has 2 or more dots; today 10 days have 1 or 2 dots), **calendar-selected-today-overlap** (selected and today on the same cell; check whether this occurs in `calendar-today`).
+- Missing: **calendar-loading** (hold `GET days?...`), **calendar-offline** (offline banner above the grid), **calendar-guest** for today and later days (see "Not reachable"; the past part is covered by `guest-calendar-past-attended`), **calendar-dense** (a month where every day has 2 or more dots; today 10 days have 1 or 2 dots), **calendar-selected-today-overlap** (selected and today on the same cell; check whether this occurs in `calendar-today`).
 
 ### HousematesPage
 
@@ -220,8 +220,8 @@ Added 61 states to the `full` manifest (appended at the end, so the days of the 
 |---|---|
 | `saved-dishes-loading` | `_showDishesLoading` is never set to true in `SavedDishesPage`, so the page shows an empty list while loading. The loading dots code is dead. |
 | `housemates-guests-loading` | The guest list is already filled from the cache when the page opens, so holding `GET guests` shows no loading dots. |
-| `calendar-guest` (greyed days) | The earliest visible day of a guest follows the real server clock (yesterday UTC) and the browser clock is fixed in March 2026. The request for March 2026 is forbidden, and any month that shows the greyed days changes with the date of the run. |
-| `guest-day-plan` of today | Same reason: the day plan of 2026-03-11 is forbidden for a guest. The guest day plan states use 2027-06-01 instead. |
+| `calendar-guest` (today and later) | The visible days of a guest follow the real server clock (today and later, plus attended past days) and the browser clock is fixed in March 2026. Any month that shows the real today changes with the date of the run. The past part is captured as `guest-calendar-past-attended`: March 2026 shows only 1 March, which the statistics seed lets the guest attend. Days after the fixed browser date but before the real date show without dots, because the client treats them as later days while the API leaves them out. |
+| `guest-day-plan` of today | Same reason: the guest did not attend 2026-03-11, so its day plan is forbidden for a guest. The guest day plan states use 2027-06-01 instead, and `guest-day-plan-past-attended` shows the read-only past day 2026-03-01, which the guest attended. |
 | `login-no-housemates` | A login with an empty housemate list shows the wrong password message; the "no housemates" text needs a stored pending list that the app never writes empty. |
 | `sync-toast-info` | Not attempted: no action raises the info variant (see the audit above). |
 | Remaining items of the audit list not in the manifest | Housemate stats expand of the "Other" row link, dish stats scroll-back, add form validation variants, `housemates-saving`, `saved-dishes-error-toast` and other minor looks were left out of this task. They add no new page or component look. |

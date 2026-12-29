@@ -24,7 +24,7 @@
                              PreviousDate="@_prevDate"
                              NextDate="@_nextDate"
                              EnableSliding="true"
-                             PreviousDisabled="@IsAtEarliestDate"
+                             PreviousDisabled="@_isPreviousUnavailable"
                              OnPreviousDay="GoToPreviousDay"
                              OnNextDay="GoToNextDay"
                              OnCenterClicked="NavigateToCalendar" />
@@ -52,6 +52,7 @@
                                        GuestAttendance="@GuestsOf(_prevDayPlan)"
                                        ActivePersonId="@_activeHousemateId"
                                        IsGuestSession="@ActiveHousemateService.IsGuest"
+                                       IsReadOnly="@IsReadOnlyDay(_prevDate)"
                                        OnNudgeClicked="@(() => { })"
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
@@ -62,6 +63,7 @@
                                          Comments="@_prevDayPlan.Comments"
                                          Attendance="@PersonsOf(_prevDayPlan)"
                                          ActiveHousemateId="@_activeHousemateId"
+                                         IsReadOnly="@IsReadOnlyDay(_prevDate)"
                                          OnCommentChanged="@(_ => Task.CompletedTask)" />
                     }
 
@@ -114,6 +116,7 @@
                                        GuestAttendance="@GuestsOf(_dayPlan)"
                                        ActivePersonId="@_activeHousemateId"
                                        IsGuestSession="@ActiveHousemateService.IsGuest"
+                                       IsReadOnly="@IsReadOnlyDay(_parsedDate)"
                                        OnNudgeClicked="OpenNudgeModal"
                                        OnStatusChanged="OnAttendanceChangedAsync"
                                        OnChefChanged="OnChefChangedAsync"
@@ -126,6 +129,7 @@
                                          Comments="@_dayPlan.Comments"
                                          Attendance="@PersonsOf(_dayPlan)"
                                          ActiveHousemateId="@_activeHousemateId"
+                                         IsReadOnly="@IsReadOnlyDay(_parsedDate)"
                                          OnCommentChanged="OnCommentChangedAsync" />
                     }
 
@@ -155,6 +159,7 @@
                                        GuestAttendance="@GuestsOf(_nextDayPlan)"
                                        ActivePersonId="@_activeHousemateId"
                                        IsGuestSession="@ActiveHousemateService.IsGuest"
+                                       IsReadOnly="@IsReadOnlyDay(_nextDate)"
                                        OnNudgeClicked="@(() => { })"
                                        OnStatusChanged="@(_ => Task.CompletedTask)"
                                        OnChefChanged="@(_ => Task.CompletedTask)" />
@@ -165,6 +170,7 @@
                                          Comments="@_nextDayPlan.Comments"
                                          Attendance="@PersonsOf(_nextDayPlan)"
                                          ActiveHousemateId="@_activeHousemateId"
+                                         IsReadOnly="@IsReadOnlyDay(_nextDate)"
                                          OnCommentChanged="@(_ => Task.CompletedTask)" />
                     }
 
@@ -233,10 +239,8 @@
     private DateOnly _previousParsedDate;
     private List<Action>? _deferredUpdates;
 
-    // The earliest date the session may open: today for guests, unrestricted for housemates.
-    private DateOnly EarliestDate => ActiveHousemateService.IsGuest ? DateOnly.FromDateTime(DateTime.Today) : DateOnly.MinValue;
-
-    private bool IsAtEarliestDate => _parsedDate <= EarliestDate;
+    // True when the neighbor fetch for the previous day answered 403, so the session may not open it.
+    private bool _isPreviousUnavailable;
 
     protected override async Task OnInitializedAsync()
     {
@@ -256,12 +260,8 @@
             _parsedDate = DateOnly.FromDateTime(DateTime.Today);
         }
 
-        // Guest sessions may not view days in the past.
-        if (_parsedDate < EarliestDate)
-        {
-            NavigationManager.NavigateTo($"/day/{EarliestDate:yyyy-MM-dd}", replace: true);
-            return;
-        }
+        // Availability of the previous day is learned from the neighbor fetch of the new date.
+        _isPreviousUnavailable = false;
 
         // Cancel any in-flight pre-fetches from the previous date.
         _prefetchCts?.Cancel();
@@ -349,8 +349,8 @@
         if (_isSwiping)
             return Task.CompletedTask;
 
-        // Guest sessions cannot swipe back past today, so release the carousel.
-        if (IsAtEarliestDate)
+        // The previous day is not available to this session, so release the carousel.
+        if (_isPreviousUnavailable)
             return SwipeCancelledAsync();
 
         _isSwiping = true;
@@ -391,7 +391,7 @@
 
     private async Task GoToPreviousDay()
     {
-        if (IsAtEarliestDate)
+        if (_isPreviousUnavailable)
             return;
 
         // On touch devices, trigger the slide animation to teach swipe navigation.
@@ -506,6 +506,11 @@
                 }
             }
         }
+        else if (fetchResult.IsForbidden && _parsedDate < DateOnly.FromDateTime(DateTime.Today))
+        {
+            // A past day the session may not read: go to today without an error banner.
+            NavigationManager.NavigateTo($"/day/{DateOnly.FromDateTime(DateTime.Today):yyyy-MM-dd}", replace: true);
+        }
         else if (fetchResult.IsColdCacheFetch && fetchResult.HasLoadError)
         {
             _dayPlan = null;
@@ -544,7 +549,7 @@
                 return;
 
             // Only fetch adjacent days that are not already loaded from panel recycling.
-            Task<DayPlanFetchResult>? prevTask = _prevLoaded || _prevDate < EarliestDate ? null : CachedApi.GetDayPlanAsync(_prevDate.ToString("yyyy-MM-dd"));
+            Task<DayPlanFetchResult>? prevTask = _prevLoaded ? null : CachedApi.GetDayPlanAsync(_prevDate.ToString("yyyy-MM-dd"));
             Task<DayPlanFetchResult>? nextTask = _nextLoaded ? null : CachedApi.GetDayPlanAsync(_nextDate.ToString("yyyy-MM-dd"));
 
             if (prevTask is not null)
@@ -557,7 +562,16 @@
 
             if (prevTask is not null)
             {
-                var prevResult = (await prevTask).Data;
+                var prevFetchResult = await prevTask;
+                var prevResult = prevFetchResult.Data;
+
+                // A 403 means the session may not open the previous day, so disable previous navigation.
+                if (prevFetchResult.IsForbidden)
+                {
+                    _isPreviousUnavailable = true;
+                    await InvokeAsync(StateHasChanged);
+                }
+
                 if (prevResult is not null)
                 {
                     // Defer panel update if a swipe gesture is in progress.
@@ -708,6 +722,10 @@
         _dayPlan = rolledBackDayPlan;
         InvokeAsync(StateHasChanged);
     }
+
+    // A guest session may not change a day before today (client local date). Housemate sessions are never read-only.
+    private bool IsReadOnlyDay(DateOnly date) =>
+        ActiveHousemateService.IsGuest && date < DateOnly.FromDateTime(DateTime.Today);
 
     // The attending guests of a day plan; null for day plans cached before guests existed.
     private static IReadOnlyList<AttendanceDto> GuestsOf(DayPlanResponse dayPlan) => dayPlan.GuestAttendance ?? [];

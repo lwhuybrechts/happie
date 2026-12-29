@@ -113,6 +113,8 @@
   { "id": "guest-day-plan-not-attending", "page": "GuestSession", "description": "A guest session on a day the guest does not attend yet: the join button, no add guest button and no history.", "loggedIn": false },
   { "id": "guest-day-plan-attending", "page": "GuestSession", "description": "The guest joined the day and shows as an attending guest.", "loggedIn": false },
   { "id": "guest-housemates-view", "page": "GuestSession", "description": "The housemates page of a guest session: read only, with the color button of the guest only.", "loggedIn": false },
+  { "id": "guest-day-plan-past-attended", "page": "GuestSession", "description": "A guest session on a past day the guest attended: read only, with disabled attendance and chef buttons and without comment, dish and nudge controls.", "loggedIn": false },
+  { "id": "guest-calendar-past-attended", "page": "GuestSession", "description": "The calendar of a guest session in a past month: only the days the guest attended have a color dot and can be tapped.", "loggedIn": false },
 
   { "id": "public-dishes-panel-show-all", "page": "PublicDishesPanel", "description": "The public dishes panel with five entries and the Show all link, because more public dishes exist." },
   { "id": "public-dishes-page-default", "page": "PublicDishesPage", "description": "The public dishes page with the search field and the public dishes that the household does not have yet." },

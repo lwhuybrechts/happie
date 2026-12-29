@@ -10,7 +10,7 @@ namespace Happie.Web.Tests.Components;
 /// <summary>Tests for <see cref="CalendarGrid"/>.</summary>
 public class CalendarGridTests : BunitContext
 {
-    private static readonly DateOnly ViewedMonth = new(2030, 1, 1);
+    private static readonly DateOnly ViewedMonth = new(2020, 1, 1);
 
     public CalendarGridTests()
     {
@@ -21,10 +21,10 @@ public class CalendarGridTests : BunitContext
     }
 
     [Fact]
-    public void Render_EarliestVisibleDate_ShowsEarlierDaysDisabledWithDayNumber()
+    public void Render_DisableUnreturnedPastDays_ShowsUnreturnedPastDaysDisabledWithDayNumber()
     {
         // Act.
-        var cut = RenderGrid(new DateOnly(2030, 1, 10));
+        var cut = RenderGrid(true, CreateDays());
 
         // Assert.
         var disabledCells = cut.FindAll(".calendar-grid__cell--disabled");
@@ -38,10 +38,10 @@ public class CalendarGridTests : BunitContext
     }
 
     [Fact]
-    public void Render_EarliestVisibleDate_KeepsLaterDaysClickable()
+    public void Render_DisableUnreturnedPastDays_KeepsReturnedPastDayClickable()
     {
         // Act.
-        var cut = RenderGrid(new DateOnly(2030, 1, 10));
+        var cut = RenderGrid(true, CreateDays());
 
         // Assert.
         var buttonNumbers = cut.FindAll("button.calendar-grid__cell:not(.calendar-grid__cell--outside) .calendar-grid__cell-number")
@@ -52,18 +52,20 @@ public class CalendarGridTests : BunitContext
     }
 
     [Fact]
-    public void Render_NoEarliestVisibleDate_RendersNoDisabledCells()
+    public void Render_NoDisableUnreturnedPastDays_RendersNoDisabledCells()
     {
         // Act.
-        var cut = RenderGrid(null);
+        var cut = RenderGrid(false, []);
 
         // Assert.
         Assert.Empty(cut.FindAll(".calendar-grid__cell--disabled"));
     }
 
-    private IRenderedComponent<CalendarGrid> RenderGrid(DateOnly? earliestVisibleDate) =>
+    private IRenderedComponent<CalendarGrid> RenderGrid(bool disableUnreturnedPastDays, List<CalendarDayDto> days) =>
         Render<CalendarGrid>(parameters => parameters
-            .Add(x => x.Days, new List<CalendarDayDto>())
+            .Add(x => x.Days, days)
             .Add(x => x.ViewedMonth, ViewedMonth)
-            .Add(x => x.EarliestVisibleDate, earliestVisibleDate));
-}
+            .Add(x => x.DisableUnreturnedPastDays, disableUnreturnedPastDays));
+
+    private static List<CalendarDayDto> CreateDays() =>
+        [new CalendarDayDto(new DateOnly(2020, 1, 10), [])];}

@@ -116,48 +116,6 @@ public class GuestSessionGuardTests
         AssertForbidden(result);
     }
 
-    /// <summary>The range start of a guest session in the past is raised to the earliest date.</summary>
-    [Fact]
-    public void ClampRangeStart_GuestSession_PastStart_ReturnsEarliestDate()
-    {
-        // Arrange.
-        var context = CreateContext(isGuest: true, personId: Guid.NewGuid());
-
-        // Act.
-        var result = GuestSessionGuard.ClampRangeStart(context, Today.AddDays(-10), Today);
-
-        // Assert.
-        Assert.Equal(Today, result);
-    }
-
-    /// <summary>The range start of a guest session on or after the earliest date is left alone.</summary>
-    [Fact]
-    public void ClampRangeStart_GuestSession_FutureStart_ReturnsRequestedStart()
-    {
-        // Arrange.
-        var context = CreateContext(isGuest: true, personId: Guid.NewGuid());
-
-        // Act.
-        var result = GuestSessionGuard.ClampRangeStart(context, Today.AddDays(3), Today);
-
-        // Assert.
-        Assert.Equal(Today.AddDays(3), result);
-    }
-
-    /// <summary>The range start of a housemate session is never changed.</summary>
-    [Fact]
-    public void ClampRangeStart_HousemateSession_PastStart_ReturnsRequestedStart()
-    {
-        // Arrange.
-        var context = CreateContext(isGuest: false, personId: null);
-
-        // Act.
-        var result = GuestSessionGuard.ClampRangeStart(context, Today.AddDays(-10), Today);
-
-        // Assert.
-        Assert.Equal(Today.AddDays(-10), result);
-    }
-
     private static void AssertForbidden(IActionResult? result)
     {
         var objectResult = Assert.IsType<ObjectResult>(result);

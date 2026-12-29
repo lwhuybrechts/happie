@@ -76,12 +76,12 @@ public class CachedApiClient : ICachedApiClient
             return new DayPlanFetchResult(null, true, false, null);
 
         var hasLoadError = false;
-        var data = await FetchAndCacheDayPlanAsync(householdId, date);
+        var (data, isForbidden) = await FetchAndCacheDayPlanWithStatusAsync(householdId, date);
         if (data is null)
             hasLoadError = true;
 
         TriggerSavedDishesPrePopulation(householdId);
-        return new DayPlanFetchResult(data, true, hasLoadError, null);
+        return new DayPlanFetchResult(data, true, hasLoadError, null, isForbidden);
     }
 
     public async Task<DayPlanResponse?> RetryDayPlanAsync(string date)
@@ -679,6 +679,13 @@ public class CachedApiClient : ICachedApiClient
 
     private async Task<DayPlanResponse?> FetchAndCacheDayPlanAsync(string householdId, string date)
     {
+        var (data, _) = await FetchAndCacheDayPlanWithStatusAsync(householdId, date);
+        return data;
+    }
+
+    // Fetches the day plan and reports whether the server answered 403 (the day is not available to this session).
+    private async Task<(DayPlanResponse? Data, bool IsForbidden)> FetchAndCacheDayPlanWithStatusAsync(string householdId, string date)
+    {
         try
         {
             var response = await _httpClient.GetAsync($"days/{date}");
@@ -686,19 +693,22 @@ public class CachedApiClient : ICachedApiClient
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 await ClearSessionAndRedirectAsync(householdId);
-                return null;
+                return (null, false);
             }
 
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+                return (null, true);
+
             if (!response.IsSuccessStatusCode)
-                return null;
+                return (null, false);
 
             var json = await response.Content.ReadAsStringAsync();
             await _cacheStore.PutDayPlanAsync(householdId, date, json);
-            return JsonSerializer.Deserialize<DayPlanResponse>(json);
+            return (JsonSerializer.Deserialize<DayPlanResponse>(json), false);
         }
         catch
         {
-            return null;
+            return (null, false);
         }
     }
 
