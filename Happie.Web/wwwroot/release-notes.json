@@ -4,6 +4,13 @@
   ],
   "releases": [
     {
+      "version": "1.0.145",
+      "date": "2026-12-29",
+      "notes": [
+        { "nl": "Pushmeldingen instellen", "en": "Push notification settings", "nlDetails": "In de instellingen kun je nu per apparaat pushmeldingen aanzetten en kiezen welke meldingen je wilt ontvangen, en voor welke dagen. Je kunt pushmeldingen op meerdere apparaten tegelijk gebruiken. Als je iemand een nudge stuurt die pushmeldingen uit heeft, zie je dat nu direct.", "enDetails": "In the settings you can now turn on push notifications per device, and choose which notifications you want to receive and for which days. You can use push notifications on several devices at once. When you send a nudge to someone who has push notifications off, you now see that right away." }
+      ]
+    },
+    {
       "version": "1.0.134",
       "date": "2026-12-27",
       "notes": [
