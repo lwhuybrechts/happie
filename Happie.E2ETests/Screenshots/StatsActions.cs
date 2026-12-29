@@ -80,7 +80,7 @@ public static class StatsActions
         await session.WaitForQuietApiAsync();
     }
 
-    /// <summary>Waits until the timeline has drawn its dots and scrolled to the newest day, or shows its empty message.</summary>
+    /// <summary>Waits until the timeline has drawn its dots and can scroll (it starts at the newest day, so scrollLeft is above 0), or shows its empty message.</summary>
     private static async Task WaitForTimelineAsync(ScreenshotSession session)
     {
         await session.Page.Locator(".timeline-chart").First.WaitForAsync();

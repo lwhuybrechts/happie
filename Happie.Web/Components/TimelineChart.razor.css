@@ -29,6 +29,21 @@
     min-width: 100%;
 }
 
+/* Reserves the width of the months that are not loaded yet. The width comes from an inline style. */
+.timeline-chart__placeholder {
+    flex-shrink: 0;
+    align-self: stretch;
+    min-height: 1px;
+    /* One faint line at the end of every 18 px day. */
+    background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent 17px,
+        var(--color-border-subtle) 17px,
+        var(--color-border-subtle) 18px
+    );
+}
+
 /* Header row: sticky top so it doesn't scroll vertically. */
 .timeline-chart__header-row {
     display: flex;

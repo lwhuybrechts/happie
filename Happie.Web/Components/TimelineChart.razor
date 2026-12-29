@@ -51,6 +51,11 @@ else
                     <div class="timeline-chart__header-cells">
                         @* Month labels row. *@
                         <div class="timeline-chart__month-row">
+                            @if (_placeholderWidth > 0)
+                            {
+                                @* Month labels for the placeholder range are left blank. *@
+                                <div class="timeline-chart__placeholder" style="width: @(_placeholderWidth)px;"></div>
+                            }
                             @{
                                 var prevMonth = "";
                                 var monthStartIndex = 0;
@@ -84,6 +89,10 @@ else
                         </div>
                         @* Day numbers row. *@
                         <div class="timeline-chart__day-row">
+                            @if (_placeholderWidth > 0)
+                            {
+                                <div class="timeline-chart__placeholder" style="width: @(_placeholderWidth)px;"></div>
+                            }
                             @for (var i = 0; i < _visibleDates.Count; i++)
                             {
                                 var date = _visibleDates[i];
@@ -111,6 +120,10 @@ else
                                   style="color: @row.Color;">@row.Label</span>
                         </div>
                         <div class="timeline-chart__separator-cell"></div>
+                        @if (_placeholderWidth > 0)
+                        {
+                            <div class="timeline-chart__placeholder" style="width: @(_placeholderWidth)px;"></div>
+                        }
                         @foreach (var date in _visibleDates)
                         {
                             var hasDot = row.Dates.Contains(date);
@@ -161,12 +174,19 @@ else
     [Parameter]
     public int? MaxVisibleRows { get; set; }
 
+    /// <summary>The earliest date the chart can show. The months between it and <see cref="StartDate"/> are reserved with a placeholder.</summary>
+    [Parameter]
+    public DateOnly? FloorDate { get; set; }
+
     private ElementReference _containerRef;
     private ElementReference _scrollRef;
     private DotNetObjectReference<TimelineChart>? _dotNetRef;
     private IReadOnlyList<DateOnly> _visibleDates = [];
     private HashSet<DateOnly> _activeDates = [];
     private bool _isLoadingMore;
+
+    // Width in pixels of the placeholder for the months that are not loaded yet. Zero means no placeholder.
+    private int _placeholderWidth;
 
     // Expand/collapse state.
     private bool _isExpanded;
@@ -186,14 +206,14 @@ else
     // Header height in pixels (month labels + day numbers + border).
     private const int HeaderHeight = 50;
 
-    // Scroll position preservation on data prepend.
-    private int _previousDateCount;
-    private bool _needsScrollAdjust;
-
     protected override void OnParametersSet()
     {
-        var oldCount = _visibleDates.Count;
         _visibleDates = BuildDateRange(StartDate, EndDate);
+
+        // Reserve the width of the months that are not loaded yet.
+        _placeholderWidth = FloorDate.HasValue && FloorDate.Value < StartDate
+            ? (StartDate.DayNumber - FloorDate.Value.DayNumber) * CellWidth
+            : 0;
 
         // Build set of dates that have at least one dot across all rows.
         _activeDates = Rows
@@ -202,31 +222,18 @@ else
 
         // Show the expand button only when constrained and there are more rows than the limit.
         _showExpandButton = MaxVisibleRows.HasValue && Rows.Count > MaxVisibleRows.Value;
-
-        // If dates were prepended (count increased while loading more), flag for scroll adjustment.
-        if (oldCount > 0 && _visibleDates.Count > oldCount && _isLoadingMore)
-        {
-            _previousDateCount = oldCount;
-            _needsScrollAdjust = true;
-        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && Rows.Any())
+        if (!Rows.Any())
+            return;
+
+        if (_dotNetRef is null)
         {
             _dotNetRef = DotNetObjectReference.Create(this);
-            // Scroll to the right edge initially and register scroll listener.
+            // Register the scroll listener and scroll once to the right edge.
             await JS.InvokeVoidAsync("happie.timelineChart.init", _scrollRef, _dotNetRef);
-        }
-
-        // After re-render with prepended data, adjust scroll position to stay in place.
-        if (_needsScrollAdjust)
-        {
-            _needsScrollAdjust = false;
-            var addedDays = _visibleDates.Count - _previousDateCount;
-            var scrollAdjust = addedDays * CellWidth;
-            await JS.InvokeVoidAsync("happie.timelineChart.adjustScroll", _scrollRef, scrollAdjust);
         }
     }
 
@@ -238,8 +245,14 @@ else
             return;
 
         _isLoadingMore = true;
-        await OnLoadMore.InvokeAsync();
-        _isLoadingMore = false;
+        try
+        {
+            await OnLoadMore.InvokeAsync();
+        }
+        finally
+        {
+            _isLoadingMore = false;
+        }
     }
 
     private async Task ToggleExpanded()
