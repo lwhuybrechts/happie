@@ -43,6 +43,36 @@ public static class ScreenshotRoutes
         });
     }
 
+    /// <summary>
+    /// Answers the requests of the HTTP method to the API path with the status and a JSON body that is built from the request.
+    /// Preflight requests are answered too. Requests with another method reach the real API.
+    /// </summary>
+    public static Task RespondAsync(IPage page, string method, string apiPathPattern, int status, Func<IRequest, string> createBody)
+    {
+        return page.RouteAsync(CreateUrlPattern(apiPathPattern), async route =>
+        {
+            if (route.Request.Method == "OPTIONS")
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = 204, Headers = CorsHeaders });
+                return;
+            }
+
+            if (route.Request.Method != method)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = status,
+                ContentType = "application/json",
+                Headers = CorsHeaders,
+                Body = createBody(route.Request),
+            });
+        });
+    }
+
     /// <summary>Makes the requests of the HTTP method to the API path fail like a lost connection. Requests with another method reach the real API.</summary>
     public static Task AbortAsync(IPage page, string method, string apiPathPattern)
     {

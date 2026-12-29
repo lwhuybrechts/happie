@@ -4,12 +4,46 @@
 @* The parent controls the open state. *@
 <ModalShell IsOpen="IsOpen"
             Title="@Title"
-            TitlePrefix="@(_view == SettingsModalView.ReleaseNotes ? BackButton : null)"
+            TitlePrefix="@(_view is SettingsModalView.Settings or SettingsModalView.WhatsNew ? null : BackButton)"
+            ErrorMessage="@(_view is SettingsModalView.PushDevice or SettingsModalView.PushTypes ? _pushError : null)"
             Footer="@Footer"
             OnClose="OnClose">
     @if (_view == SettingsModalView.WhatsNew)
     {
         <ReleaseNotesView NewSinceVersion="@WhatsNewSinceVersion" />
+    }
+    else if (_view == SettingsModalView.PushSettings)
+    {
+        <div class="settings-modal__body">
+            <section class="settings-modal__section settings-modal__section--full">
+                <button type="button" class="settings-modal__entry settings-modal__entry--push-device" @onclick="ShowPushDevice">
+                    <span class="settings-modal__entry-text">
+                        <span>@Localizer["PushMenu_DeviceEntry"]</span>
+                        <span class="settings-modal__entry-description">@Localizer["PushMenu_DeviceDescription"]</span>
+                    </span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+                <button type="button" class="settings-modal__entry settings-modal__entry--push-types" @onclick="ShowPushTypes">
+                    <span class="settings-modal__entry-text">
+                        <span>@Localizer["PushMenu_TypesEntry"]</span>
+                        <span class="settings-modal__entry-description">@Localizer["PushMenu_TypesDescription"]</span>
+                    </span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+            </section>
+        </div>
+    }
+    else if (_view == SettingsModalView.PushDevice)
+    {
+        <PushDeviceView OnErrorChanged="HandlePushErrorChanged" OnNavigated="OnClose" />
+    }
+    else if (_view == SettingsModalView.PushTypes)
+    {
+        <PushTypesView OnErrorChanged="HandlePushErrorChanged" />
     }
     else if (_view == SettingsModalView.ReleaseNotes)
     {
@@ -26,7 +60,15 @@
                 <h3 class="settings-modal__label">@Localizer["Settings_Appearance"]</h3>
                 <ThemeSwitcher />
             </section>
-            <p class="settings-modal__version">@Localizer["Settings_Version"]: <VersionLink OnClick="ShowReleaseNotes" /></p>
+            <section class="settings-modal__section settings-modal__section--full">
+                <h3 class="settings-modal__label">@Localizer["Settings_MoreSettings"]</h3>
+                <button type="button" class="settings-modal__entry" @onclick="ShowPushSettings">
+                    <span>@Localizer["Settings_PushNotifications"]</span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+            </section>
         </div>
     }
 </ModalShell>
@@ -55,8 +97,20 @@
 
     private bool _wasOpen;
 
+    private string? _pushError;
+
+    private string BackAriaLabel => _view switch
+    {
+        SettingsModalView.PushSettings => Localizer["PushSettings_BackAriaLabel"],
+        SettingsModalView.PushDevice or SettingsModalView.PushTypes => Localizer["PushMenu_BackAriaLabel"],
+        _ => Localizer["ReleaseNotes_Back"]
+    };
+
     private string Title => _view switch
     {
+        SettingsModalView.PushSettings => Localizer["PushSettings_Title"],
+        SettingsModalView.PushDevice => Localizer["PushDevice_Title"],
+        SettingsModalView.PushTypes => Localizer["PushTypes_Title"],
         SettingsModalView.Settings => Localizer["Settings_Title"],
         SettingsModalView.ReleaseNotes => Localizer["ReleaseNotes_Title"],
         SettingsModalView.WhatsNew => Localizer["WhatsNew_Title"],
@@ -67,6 +121,9 @@
     {
         SettingsModalView.Settings => LogoutFooter,
         SettingsModalView.ReleaseNotes => null,
+        SettingsModalView.PushSettings => null,
+        SettingsModalView.PushDevice => null,
+        SettingsModalView.PushTypes => null,
         SettingsModalView.WhatsNew => WhatsNewFooter,
         _ => throw new InvalidOperationException($"Unhandled view '{_view}'.")
     };
@@ -75,8 +132,8 @@
     {
         <button type="button"
                 class="settings-modal__back-btn"
-                aria-label="@Localizer["ReleaseNotes_Back"]"
-                @onclick="ShowSettings">
+                aria-label="@BackAriaLabel"
+                @onclick="GoBack">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
@@ -86,8 +143,11 @@
 
     private RenderFragment LogoutFooter => __builder =>
     {
-        <div class="modal-actions">
-            <button class="modal-btn modal-btn--danger" @onclick="LogoutAsync">@Localizer["Logout"]</button>
+        <div class="settings-modal__footer">
+            <p class="settings-modal__version">@Localizer["Settings_Version"]: <VersionLink OnClick="ShowReleaseNotes" /></p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn--danger" @onclick="LogoutAsync">@Localizer["Logout"]</button>
+            </div>
         </div>
     };
 
@@ -120,9 +180,36 @@
         _view = SettingsModalView.ReleaseNotes;
     }
 
-    private void ShowSettings()
+    private void ShowPushSettings()
     {
-        _view = SettingsModalView.Settings;
+        _pushError = null;
+        _view = SettingsModalView.PushSettings;
+    }
+
+    private void ShowPushDevice()
+    {
+        _pushError = null;
+        _view = SettingsModalView.PushDevice;
+    }
+
+    private void ShowPushTypes()
+    {
+        _pushError = null;
+        _view = SettingsModalView.PushTypes;
+    }
+
+    // The device and types views go back to the push menu, every other view to the main view.
+    private void GoBack()
+    {
+        _pushError = null;
+        _view = _view is SettingsModalView.PushDevice or SettingsModalView.PushTypes
+            ? SettingsModalView.PushSettings
+            : SettingsModalView.Settings;
+    }
+
+    private void HandlePushErrorChanged(string? message)
+    {
+        _pushError = message;
     }
 
     private async Task LogoutAsync()

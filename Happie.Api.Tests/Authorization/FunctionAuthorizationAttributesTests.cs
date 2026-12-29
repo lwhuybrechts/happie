@@ -23,6 +23,8 @@ public class FunctionAuthorizationAttributesTests
         $"{nameof(DaysFunction)}.{nameof(DaysFunction.PutGuestStatusAsync)}",
         $"{nameof(GuestsFunction)}.{nameof(GuestsFunction.PutAsync)}",
         $"{nameof(HousematesFunction)}.{nameof(HousematesFunction.GetAsync)}",
+        $"{nameof(NotificationPreferencesFunction)}.{nameof(NotificationPreferencesFunction.GetAsync)}",
+        $"{nameof(NotificationPreferencesFunction)}.{nameof(NotificationPreferencesFunction.UpdateAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.NudgeAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.SubscribeAsync)}",
         $"{nameof(PushFunction)}.{nameof(PushFunction.UnsubscribeAsync)}",

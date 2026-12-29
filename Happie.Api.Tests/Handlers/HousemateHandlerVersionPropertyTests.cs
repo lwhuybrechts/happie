@@ -24,7 +24,8 @@ public class HousemateHandlerVersionPropertyTests
             _housemateRepositoryMock.Object,
             _attendanceRepositoryMock.Object,
             _commentRepositoryMock.Object,
-            new Mock<IPushSubscriptionRepository>().Object);
+            new Mock<IPushSubscriptionRepository>().Object,
+            new Mock<INotificationPreferencesRepository>().Object);
     }
 
     // Feature: version-tracking, Property 3: Invalid version strings are rejected.

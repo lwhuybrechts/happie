@@ -1,0 +1,40 @@
+.push-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.push-settings__hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.push-settings__notice {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background-color: var(--color-warning-banner-bg);
+    color: var(--color-warning-banner-text);
+}
+
+.push-settings__error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    background-color: var(--color-danger-bg-alt);
+    color: var(--color-danger-darker);
+}
+
+.push-settings__types {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Dim the list while a change is saved. */
+.push-settings__types--saving {
+    opacity: 0.4;
+    pointer-events: none;
+}

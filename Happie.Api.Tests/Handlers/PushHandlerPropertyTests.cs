@@ -17,6 +17,7 @@ public class PushHandlerPropertyTests
 {
     private readonly Mock<IPushSubscriptionRepository> _pushSubscriptionRepositoryMock = new();
     private readonly Mock<IHousemateRepository> _housemateRepositoryMock = new();
+    private readonly Mock<INotificationPreferencesRepository> _notificationPreferencesRepositoryMock = new();
     private readonly Mock<IPushNotificationService> _pushNotificationServiceMock = new();
     private readonly SharedStringResolver _sharedStringResolver = new();
     private readonly PushHandler _sut;
@@ -27,7 +28,12 @@ public class PushHandlerPropertyTests
         _sut = new PushHandler(
             _pushSubscriptionRepositoryMock.Object,
             _housemateRepositoryMock.Object,
+            _notificationPreferencesRepositoryMock.Object,
             _pushNotificationServiceMock.Object,
+            new PushDispatcher(
+                _pushNotificationServiceMock.Object,
+                _pushSubscriptionRepositoryMock.Object,
+                NullLogger<PushDispatcher>.Instance),
             _sharedStringResolver,
             NullLogger<PushHandler>.Instance);
     }
@@ -54,7 +60,8 @@ public class PushHandlerPropertyTests
                 var capturedPayloads = new List<string>();
 
                 SetupGetHousemate(householdId, senderHousemateId, CreateHousemate(householdId, senderHousemateId, senderName));
-                SetupGetSubscription(householdId, recipientId, CreateSubscription(householdId, recipientId));
+                SetupGetAllSubscriptions(householdId, new List<Domain.PushSubscription> { CreateSubscription(householdId, recipientId) });
+                SetupGetAllPreferences(householdId, new List<NotificationPreferences>());
                 SetupPushSendCapture(capturedPayloads);
 
                 // Act.
@@ -91,7 +98,7 @@ public class PushHandlerPropertyTests
                 // Arrange.
                 var householdId = Guid.NewGuid();
                 var actorId = Guid.NewGuid();
-                var date = new DateOnly(2025, 7, 15);
+                var date = DateOnly.FromDateTime(DateTime.UtcNow);
 
                 var otherIds = Enumerable.Range(0, housemateCount).Select(_ => Guid.NewGuid()).ToList();
                 var allSubscriptions = otherIds
@@ -107,6 +114,7 @@ public class PushHandlerPropertyTests
                 var notifiedIds = new List<Guid>();
 
                 SetupGetAllSubscriptions(householdId, allSubscriptions);
+                SetupGetAllPreferences(householdId, new List<NotificationPreferences>());
                 SetupGetAllHousemates(householdId, allHousemates);
                 SetupPushSendTrack(notifiedIds);
 
@@ -145,6 +153,7 @@ public class PushHandlerPropertyTests
                 var capturedPayloads = new List<string>();
 
                 SetupGetAllSubscriptions(householdId, new List<Domain.PushSubscription> { CreateSubscription(householdId, recipientId) });
+                SetupGetAllPreferences(householdId, new List<NotificationPreferences> { CreateFutureScopePreferences(householdId, recipientId) });
                 SetupGetAllHousemates(householdId, new List<Housemate>
                 {
                     CreateHousemate(householdId, actorId, actorName),
@@ -153,7 +162,7 @@ public class PushHandlerPropertyTests
                 SetupPushSendCapture(capturedPayloads);
 
                 // Act.
-                await _sut.SendAutoNotificationsAsync(householdId, actorId, date, changeDescription, string.Empty);
+                await _sut.SendAutoNotificationsAsync(householdId, actorId, date, TranslationKeys.HistoryDishSet, $$"""{"description":"{{changeDescription}}"}""");
 
                 // Assert.
                 if (capturedPayloads.Count == 0)
@@ -184,9 +193,10 @@ public class PushHandlerPropertyTests
                 var householdId = Guid.NewGuid();
                 var actorId = Guid.NewGuid();
                 var recipientId = Guid.NewGuid();
-                var date = new DateOnly(2025, 7, 15);
+                var date = DateOnly.FromDateTime(DateTime.UtcNow);
 
                 SetupGetAllSubscriptions(householdId, new List<Domain.PushSubscription> { CreateSubscription(householdId, recipientId) });
+                SetupGetAllPreferences(householdId, new List<NotificationPreferences>());
                 SetupGetAllHousemates(householdId, new List<Housemate>
                 {
                     CreateHousemate(householdId, actorId, "Alice"),
@@ -198,7 +208,7 @@ public class PushHandlerPropertyTests
                 Exception? caughtException = null;
                 try
                 {
-                    await _sut.SendAutoNotificationsAsync(householdId, actorId, date, changeDescription, string.Empty);
+                    await _sut.SendAutoNotificationsAsync(householdId, actorId, date, TranslationKeys.HistoryDishSet, $$"""{"description":"{{changeDescription}}"}""");
                 }
                 catch (Exception ex)
                 {
@@ -218,10 +228,10 @@ public class PushHandlerPropertyTests
             .ReturnsAsync(returns);
     }
 
-    private void SetupGetSubscription(Guid householdId, Guid housemateId, Domain.PushSubscription? returns)
+    private void SetupGetAllPreferences(Guid householdId, List<NotificationPreferences> returns)
     {
-        _pushSubscriptionRepositoryMock
-            .Setup(x => x.GetAsync(householdId, housemateId, It.IsAny<CancellationToken>()))
+        _notificationPreferencesRepositoryMock
+            .Setup(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(returns);
     }
 
@@ -277,8 +287,9 @@ public class PushHandlerPropertyTests
 
     private static Arbitrary<DateOnly> DateOnlyArb()
     {
-        var minDay = new DateOnly(2025, 1, 1).DayNumber;
-        var maxDay = new DateOnly(2026, 12, 31).DayNumber;
+        // Dates from today up to a year ahead, because automatic notifications are only sent for today or later.
+        var minDay = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber;
+        var maxDay = minDay + 365;
 
         var gen = Gen.Choose(minDay, maxDay).Select(DateOnly.FromDayNumber);
         return Arb.From(gen);
@@ -304,6 +315,9 @@ public class PushHandlerPropertyTests
 
     private static Housemate CreateHousemate(Guid householdId, Guid housemateId, string name) =>
         new(housemateId, householdId, name, HousemateColors.Palette[0], false);
+
+    private static NotificationPreferences CreateFutureScopePreferences(Guid householdId, Guid personId) =>
+        new(householdId, personId, new HashSet<NotificationType>(), new HashSet<NotificationType> { NotificationType.Dish });
 
     private static Domain.PushSubscription CreateSubscription(Guid householdId, Guid housemateId) =>
         new(housemateId, householdId, "https://push.example.com/endpoint", "p256dhKey", "authKey", Locale.Nl);

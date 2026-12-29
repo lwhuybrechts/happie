@@ -1,0 +1,109 @@
+.notification-type-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border-divider);
+}
+
+.notification-type-row:last-child {
+    border-bottom: none;
+}
+
+.notification-type-row__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.notification-type-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.notification-type-row__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.notification-type-row__description {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.notification-type-row__switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--color-border-strong);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.notification-type-row__switch--on {
+    background-color: var(--color-primary);
+}
+
+.notification-type-row__switch:focus-visible {
+    outline: 2px solid var(--color-primary-focus);
+    outline-offset: 2px;
+}
+
+.notification-type-row__switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.notification-type-row__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--color-text-on-accent);
+    transition: transform 0.15s;
+}
+
+.notification-type-row__switch--on .notification-type-row__thumb {
+    transform: translateX(20px);
+}
+
+.notification-type-row__scope {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notification-type-row__scope-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-section-label);
+}
+
+.notification-type-row__select {
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-input);
+    border-radius: 8px;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.875rem;
+}
+
+.notification-type-row__select:focus-visible {
+    outline: 2px solid var(--color-primary-focus);
+    outline-offset: 2px;
+}
+
+.notification-type-row__select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

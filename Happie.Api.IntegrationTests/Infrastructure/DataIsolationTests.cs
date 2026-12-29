@@ -197,7 +197,7 @@ public class DataIsolationTests
 
                 // Assert.
                 // Clean up to avoid cross-iteration interference when household GUIDs collide.
-                await _pushSubscriptionRepository.DeleteAsync(householdA, housemateId);
+                await _pushSubscriptionRepository.DeleteAllByPersonAsync(householdA, housemateId);
 
                 return resultsB.All(x => x.HouseholdId != householdA)
                     .Label($"Push subscription written to household A ({householdA}) must not appear in household B ({householdB})");

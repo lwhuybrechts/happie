@@ -70,6 +70,7 @@ builder.Services.AddSingleton<ICookingInstructionMapper, CookingInstructionMappe
 builder.Services.AddSingleton<IIngredientCheckMapper, IngredientCheckMapper>();
 builder.Services.AddSingleton<IPublicDishFamilyMapper, PublicDishFamilyMapper>();
 builder.Services.AddSingleton<IPublicDishVariantMapper, PublicDishVariantMapper>();
+builder.Services.AddSingleton<INotificationPreferencesMapper, NotificationPreferencesMapper>();
 
 // Register all repositories as singletons.
 builder.Services.AddSingleton<IHouseholdRepository, HouseholdRepository>();
@@ -87,6 +88,7 @@ builder.Services.AddSingleton<ICookingInstructionRepository, CookingInstructionR
 builder.Services.AddSingleton<IIngredientCheckRepository, IngredientCheckRepository>();
 builder.Services.AddSingleton<IPublicDishFamilyRepository, PublicDishFamilyRepository>();
 builder.Services.AddSingleton<IPublicDishVariantRepository, PublicDishVariantRepository>();
+builder.Services.AddSingleton<INotificationPreferencesRepository, NotificationPreferencesRepository>();
 
 // Register SentryOptions with startup validation. The DSN is optional.
 builder.Services.AddSentryOptions();
@@ -131,7 +133,9 @@ builder.Services.AddSingleton<SharedStringResolver>();
 builder.Services.AddVapidOptions();
 
 builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
+builder.Services.AddSingleton<IPushDispatcher, PushDispatcher>();
 builder.Services.AddSingleton<IPushHandler, PushHandler>();
+builder.Services.AddSingleton<INotificationPreferencesHandler, NotificationPreferencesHandler>();
 
 // Register Sentry as an ILogger provider; DSN is read directly from the Sentry:Dsn configuration key at startup.
 // All ILogger.Log* calls and unhandled exceptions flow to Sentry automatically.

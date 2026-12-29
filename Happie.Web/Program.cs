@@ -68,6 +68,9 @@ builder.Services.AddScoped<ActiveHousemateService>();
 // Register the push notification service as scoped so it is shared within a single render session.
 builder.Services.AddScoped<PushNotificationService>();
 
+// Register the notification preferences service as scoped. It keeps the last loaded preferences in memory for the session.
+builder.Services.AddScoped<NotificationPreferencesService>();
+
 // Register the connectivity service as scoped for online/offline detection.
 builder.Services.AddScoped<IConnectivityService, ConnectivityService>();
 

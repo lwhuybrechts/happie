@@ -6,6 +6,7 @@ using Happie.Api.Infrastructure;
 using Happie.Api.Infrastructure.Mappers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.IntegrationTests.Infrastructure;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 using Happie.Shared.Resources;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -35,6 +36,7 @@ public class GuestNudgeIntegrationTests
         TableHelper.TruncateTable(tableServiceClient, "Housemates");
         TableHelper.TruncateTable(tableServiceClient, "AttendanceRecords");
         TableHelper.TruncateTable(tableServiceClient, "PushSubscriptions");
+        TableHelper.TruncateTable(tableServiceClient, "NotificationPreferences");
 
         var storageClient = new TableStorageClient(tableServiceClient);
         _housemateRepository = new HousemateRepository(storageClient, new HousemateMapper());
@@ -44,7 +46,9 @@ public class GuestNudgeIntegrationTests
         _sut = new PushHandler(
             _pushSubscriptionRepository,
             _housemateRepository,
+            new NotificationPreferencesRepository(storageClient, new NotificationPreferencesMapper()),
             _pushNotificationService,
+            new PushDispatcher(_pushNotificationService, _pushSubscriptionRepository, NullLogger<PushDispatcher>.Instance),
             new SharedStringResolver(),
             NullLogger<PushHandler>.Instance);
     }

@@ -122,22 +122,43 @@ fileMatchPattern: "**/Handlers/**,**/Functions/**,**/Domain/**,**/*.razor,**/Con
 - Custom message max 20 characters, trimmed
 - Predefined message keys are resolved server-side in the recipient's stored locale
 - Push delivery failure for one recipient MUST NOT prevent delivery to others; failures are reported back to the sender
+- A predefined message counts as the `NudgeStandard` type, a custom message as `NudgeCustom`. A recipient is skipped when they have no subscription (`PUSH_NOT_ENABLED`, which wins) or have the type disabled (`TYPE_DISABLED`)
+- Skipped recipients are returned in `NudgeResponse.Skipped` (`NudgeSkippedDto` with the recipient id and a reason code from `NudgeSkipReasons`). The client picks the localized reason text from the code. When `Skipped` is not empty, `NudgeModal` stays open and shows a result view (skipped names with reason, received names, a hint to ask the recipient to turn nudges on under Settings, Push notifications); otherwise it closes
+- A recipient counts as failed only when delivery to every device of that person fails
 
 ## Automatic Push Notifications (on Day_Plan changes)
 
-- Triggered automatically when any Day_Plan field (attendance, dish, comment) changes for today or tomorrow
-- Recipients: all active housemates in the household EXCEPT the one who made the change
+- Triggered automatically when any Day_Plan field (attendance, dish, dinner time, comment, chef, guests) changes for today or a later date. `DayHandler` gates on "today or later"; `PushHandler` applies each recipient's date scope. The 6-hour window for dinner time changes stays in `DayHandler`
+- `NotificationTypeResolver` maps the history translation key to its `NotificationType` list. `HistoryDishAndDinnerTimeSet` maps to `Dish` and `DinnerTime`. An unmapped key throws `InvalidOperationException`, so a new key needs a mapping
+- Recipients: every person with at least one subscription EXCEPT the one who made the change, who has at least one resolved type enabled with the date inside that type's `DateScope` (`DateScopeEvaluator.IsInScope`)
+- `DateScope.TodayAndTomorrow` (default) covers today and tomorrow; `TodayAndFuture` covers today and every later date. Past dates are never in scope
+- Each recipient gets one message per device, rendered in that device's stored locale
 - Payload MUST include: actor name, affected date, description of what changed
 - Push delivery failure MUST be logged server-side but MUST NOT interrupt or roll back the save operation
+
+## Notification Preferences
+
+- Preferences are per person (housemate or guest), not per device, and survive re-subscribing and new devices
+- `NotificationType` values: `NudgeStandard`, `NudgeCustom`, `Attendance`, `Dish`, `DinnerTime`, `Comment`, `Chef`, `Guests`. Values are stored as integers; only append new members
+- Only deviations from the default are stored: disabled types and types using `TodayAndFuture`. A person without a record, or a new type, is enabled with `TodayAndTomorrow`
+- Nudge types carry no `DateScope`; automatic types always do
+- `GET /api/push/preferences` returns one entry per type with defaults filled in. `PUT /api/push/preferences` merges the listed types and leaves the others unchanged. It returns 422 `VALIDATION_ERROR` for a duplicate type, a scope on a nudge type, or a missing scope on an automatic type
+- Both endpoints use the signed-in person from `FunctionContext.Items`, never a route id, and declare `AllowGuests`
+- Deleting a housemate or guest (hard and soft delete) also deletes their preferences row
 
 ## Push Subscription Management
 
 - Subscriptions are registered via `POST /api/push/subscribe` after the user grants browser permission
-- Each housemate has at most one subscription record (upsert semantics)
+- A person has one subscription per device (endpoint). Subscribing adds the device and keeps the person's other devices (upsert by endpoint)
+- One endpoint belongs to one person. When another person registers the same endpoint, the row changes owner
+- Rows written before the multi-device change (row key is a person id) are still read and are replaced when their device registers again
+- "Turn off on this device" (`PushNotificationService.DisableAsync`) sets the local `pushOptOut:{personId}` flag in `localStorage` and unsubscribes only that device. While the flag is set for the active person, the app does not subscribe silently on start or on a person switch. `EnableAsync` clears the flag
+- The push settings are split into a "This device" view (`PushDeviceView`) and a "Notification types" view (`PushTypesView`), both opened from a menu in `SettingsModal`. The types view shows a hint that points to the device view when push is not enabled on this device. Both views read the device state through `PushNotificationService.GetStatusAsync` (`PushStatus`: `Unsupported`, `Denied`, `NotEnabled`, `Enabled`). Preference toggles are disabled unless the status is `Enabled`, and while offline
+- `PushDispatcher` sends to every device of a person, continues after a failure, and deletes a subscription when the push service answers 404 or 410
 - The subscription record stores the housemate's locale for server-side message rendering
 - When the browser issues a new subscription (key rotation), the client MUST re-register it
 - When a session ends (logout, switching household, expired token), the client MUST unsubscribe the browser, clear the Service Worker's stored push credentials, and call `POST /api/push/unsubscribe` with the endpoint. The server deletes the record only when the endpoint matches, so another device of the same housemate keeps its subscription. `SessionService.ClearSessionTokensAsync` does this through `PushNotificationService.UnsubscribeAsync`
-- Deleting a housemate or a guest (hard and soft delete) MUST also delete that person's push subscription record
+- Deleting a housemate or a guest (hard and soft delete) MUST also delete all of that person's push subscription records (`DeleteAllByPersonAsync`)
 
 ## Offline Behavior
 

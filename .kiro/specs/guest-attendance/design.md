@@ -94,6 +94,8 @@ Enforcement is policy-driven: a route is guest-accessible if and only if its fun
 - `POST /api/days/{date}/nudge` — send
 - `POST /api/push/unsubscribe`: remove own subscription when the session ends
 - `POST /api/push/subscribe` — register own subscription
+- `GET /api/push/preferences` — own notification preferences (identity from the session, no route id); added by the spec `push-notification-settings`
+- `PUT /api/push/preferences` — update own notification preferences; added by the spec `push-notification-settings`
 - `PUT /api/guests/{guestId}` — own color only (name changes blocked in handler)
 
 "Self only" is enforced in the handlers by comparing the `personId` claim with the route's guest ID; the policy alone is not sufficient there.

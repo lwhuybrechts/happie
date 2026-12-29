@@ -131,7 +131,7 @@
   { "id": "settings-modal-theme-light", "page": "SettingsModal", "description": "The Settings dialog with the Light appearance selected." },
   { "id": "settings-modal-theme-dark", "page": "SettingsModal", "description": "The Settings dialog with the Dark appearance selected." },
   { "id": "settings-modal-locale-nl", "page": "SettingsModal", "description": "The Settings dialog in Dutch." },
-  { "id": "settings-modal-version-link", "page": "SettingsModal", "description": "The Settings dialog on the phone with the version link in the About line. Not captured on the desktop, where the dialog hides the line.", "optional": true },
+  { "id": "settings-modal-version-link", "page": "SettingsModal", "description": "The Settings dialog on the phone with the version link at the left of the footer. Not captured on the desktop, where the dialog hides it.", "optional": true },
   { "id": "sidebar-version-link", "page": "Sidebar", "description": "The day plan on the desktop with the version link centered between the avatar and the settings button in the sidebar. Not captured on the phone.", "optional": true },
   { "id": "release-notes-view", "page": "SettingsModal", "description": "The Settings dialog on the release notes view with the back arrow and two fixed versions, opened with the sidebar link on the desktop and the dialog link on the phone." },
   { "id": "release-notes-view-details", "page": "SettingsModal", "description": "The release notes view with notes that have details: the first note is expanded and the other notes are collapsed." },
@@ -170,5 +170,16 @@
   { "id": "dish-compare-modal-saved", "page": "DishCompareModal", "description": "The compare dialog after taking over the first difference: the Saved status line under the intro sentence." },
   { "id": "dish-compare-modal-replace-confirm", "page": "DishCompareModal", "description": "The confirmation dialog of Replace ours with theirs, on top of the compare dialog." },
   { "id": "public-dish-copy-flow-prompt", "page": "PublicDishCopyFlow", "description": "Copying a dish whose description the household already has asks for another description." },
-  { "id": "public-dish-copy-flow-notice", "page": "PublicDishCopyFlow", "description": "The versions of a family cannot be loaded and the notice that the version is no longer available shows." }
+  { "id": "public-dish-copy-flow-notice", "page": "PublicDishCopyFlow", "description": "The versions of a family cannot be loaded and the notice that the version is no longer available shows." },
+  { "id": "push-settings-menu", "page": "PushSettingsMenu", "description": "The Push notifications menu of the Settings dialog with the entries for this device and the notification types, each with a short description." },
+  { "id": "push-settings-device-not-enabled", "page": "PushDeviceView", "description": "The This device view of the Settings dialog on a device without push: the status text and the enable button. The browser answers are stubbed." },
+  { "id": "push-settings-device-enabled", "page": "PushDeviceView", "description": "The This device view on a device with push enabled: the status text and the turn off button. The browser answers are stubbed." },
+  { "id": "push-settings-device-denied", "page": "PushDeviceView", "description": "The This device view when the browser denied the permission: the status text and the link to the push help page." },
+  { "id": "push-settings-device-unsupported", "page": "PushDeviceView", "description": "The This device view on a browser without push support: the status text and the link to the push help page." },
+  { "id": "push-settings-device-offline", "page": "PushDeviceView", "description": "The This device view of an enabled device after the connection is lost: the offline notice and the disabled turn off button." },
+  { "id": "push-settings-types-enabled", "page": "PushTypesView", "description": "The Notification types view on a device with push enabled: the notification type rows with switches and scope selects." },
+  { "id": "push-settings-types-not-enabled-hint", "page": "PushTypesView", "description": "The Notification types view on a device without push: the hint that points to the device view and the disabled switches." },
+  { "id": "push-settings-types-offline", "page": "PushTypesView", "description": "The Notification types view of an enabled device after the connection is lost: the offline notice and disabled controls." },
+  { "id": "nudge-modal-result-partial", "page": "NudgeModal", "description": "The nudge result view when some recipients were skipped and others received the nudge. The API answer is replaced." },
+  { "id": "nudge-modal-result-none-sent", "page": "NudgeModal", "description": "The nudge result view when every recipient was skipped. The API answer is replaced." }
 ]

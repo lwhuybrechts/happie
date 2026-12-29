@@ -186,8 +186,8 @@ public class DayHandler : IDayHandler
             _attendanceRepository.UpsertAsync(record, ct),
             _dayHistoryRepository.AddAsync(historyEntry, ct));
 
-        // Send auto-notifications for today and tomorrow only; failures must not interrupt the save.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later; failures must not interrupt the save.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
 
         return true;
@@ -256,7 +256,7 @@ public class DayHandler : IDayHandler
             catch { }
 
             var dinnerTimeCleared = dinnerTimeChanged && resolvedDinnerTime is null;
-            var shouldNotifyDish = dishChanged && IsTodayOrTomorrow(date);
+            var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
             var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
                 && IsDinnerTimeWithinWindow(date, resolvedDinnerTime!.Value, timezoneOffsetMinutes);
 
@@ -316,7 +316,7 @@ public class DayHandler : IDayHandler
             catch { }
 
             var dinnerTimeCleared = dinnerTimeChanged && resolvedDinnerTime is null;
-            var shouldNotifyDish = dishChanged && IsTodayOrTomorrow(date);
+            var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
             var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
                 && IsDinnerTimeWithinWindow(date, resolvedDinnerTime!.Value, timezoneOffsetMinutes);
 
@@ -404,7 +404,7 @@ public class DayHandler : IDayHandler
         catch { }
 
         var dinnerTimeCleared = dinnerTimeChanged && dinnerTime is null;
-        var shouldNotifyDish = dishChanged && IsTodayOrTomorrow(date);
+        var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
         var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
             && IsDinnerTimeWithinWindow(date, dinnerTime!.Value, timezoneOffsetMinutes);
 
@@ -586,8 +586,8 @@ public class DayHandler : IDayHandler
             _commentRepository.UpsertAsync(comment, ct),
             _dayHistoryRepository.AddAsync(historyEntry, ct));
 
-        // Send auto-notifications for today and tomorrow only; failures must not interrupt the save.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later; failures must not interrupt the save.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
 
         return true;
@@ -621,8 +621,8 @@ public class DayHandler : IDayHandler
             _commentRepository.DeleteAsync(householdId, date, housemateId, ct),
             _dayHistoryRepository.AddAsync(historyEntry, ct));
 
-        // Send auto-notifications for today and tomorrow only; failures must not interrupt the save.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later; failures must not interrupt the save.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
 
         return true;
@@ -682,8 +682,8 @@ public class DayHandler : IDayHandler
             _attendanceRepository.UpsertAsync(record, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
 
-        // Send auto-notifications for today and tomorrow only, like attendance changes.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later, like attendance changes.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
 
         return true;
@@ -712,8 +712,8 @@ public class DayHandler : IDayHandler
             _commentRepository.DeleteAsync(householdId, date, guestId, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
 
-        // Send auto-notifications for today and tomorrow only, like attendance changes.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later, like attendance changes.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
 
         return true;
@@ -793,8 +793,8 @@ public class DayHandler : IDayHandler
             _attendanceRepository.UpsertAsync(record, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
 
-        // Send auto-notifications for today and tomorrow only, like attendance changes.
-        if (IsTodayOrTomorrow(date))
+        // Send auto-notifications for today and later, like attendance changes.
+        if (IsTodayOrLater(date))
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
 
         return true;
@@ -811,11 +811,14 @@ public class DayHandler : IDayHandler
         return new DayHistoryEntry(householdId, date, DateTimeOffset.UtcNow, actingPersonId, changeType, translationKey, parameters);
     }
 
-    /// <summary>Returns true when the given date is today or tomorrow (UTC).</summary>
-    private static bool IsTodayOrTomorrow(DateOnly date)
+    /// <summary>
+    /// Returns true when the given date is today or later (UTC). The notification preferences of each recipient
+    /// decide in <see cref="IPushHandler.SendAutoNotificationsAsync"/> how far ahead a notification is sent.
+    /// </summary>
+    private static bool IsTodayOrLater(DateOnly date)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        return date == today || date == today.AddDays(1);
+        return date >= today;
     }
 
     /// <inheritdoc/>

@@ -1,0 +1,161 @@
+@using Happie.Shared.Contracts
+@inject PushNotificationService PushService
+@inject NotificationPreferencesService PreferencesService
+@inject IConnectivityService ConnectivityService
+@inject IStringLocalizer<AppStrings> Localizer
+@implements IDisposable
+
+<div class="push-settings">
+    @if (_status is not null && _status != PushStatus.Enabled)
+    {
+        <p class="push-settings__hint" role="status">@Localizer["PushTypes_DeviceHint"]</p>
+    }
+
+    @if (!_isOnline)
+    {
+        <p class="push-settings__notice" role="status">
+            @(PreferencesService.LastLoaded is null ? Localizer["PushSettings_OfflineNotLoaded"] : Localizer["PushSettings_OfflineNotice"])
+        </p>
+    }
+
+    @if (_errorMessage is not null && !OnErrorChanged.HasDelegate)
+    {
+        <p class="push-settings__error" role="alert">@_errorMessage</p>
+    }
+
+    @if (_isLoading)
+    {
+        <div class="loading-delayed">
+            <LoadingDots />
+        </div>
+    }
+    else if (_preferences is not null)
+    {
+        <section class="push-settings__types @(_isSaving ? "push-settings__types--saving" : "")">
+            @foreach (var preference in _preferences.Types.OrderBy(x => (int)x.Type))
+            {
+                <NotificationTypeRow @key="preference.Type"
+                                     Preference="preference"
+                                     IsDisabled="@AreControlsDisabled"
+                                     OnChanged="SaveAsync" />
+            }
+        </section>
+    }
+</div>
+
+@code {
+    /// <summary>Callback invoked with the current error message, or null when it is cleared. When bound, the host shows the banner; otherwise the view shows it inline.</summary>
+    [Parameter]
+    public EventCallback<string?> OnErrorChanged { get; set; }
+
+    private PushStatus? _status;
+
+    private NotificationPreferencesResponse? _preferences;
+
+    private bool _isOnline = true;
+
+    private bool _isLoading;
+
+    private bool _isSaving;
+
+    private string? _errorMessage;
+
+    // The toggles work only on a device with push enabled, while online, and not during a save.
+    private bool AreControlsDisabled => _status != PushStatus.Enabled || !_isOnline || _isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _isOnline = ConnectivityService.IsOnline;
+        ConnectivityService.OnConnectivityChanged += HandleConnectivityChanged;
+
+        // Show the last known values at once. They are refreshed below when online.
+        _preferences = PreferencesService.LastLoaded;
+
+        var statusTask = PushService.GetStatusAsync();
+        var loadTask = LoadPreferencesAsync();
+
+        _status = await statusTask;
+        await loadTask;
+    }
+
+    public void Dispose()
+    {
+        ConnectivityService.OnConnectivityChanged -= HandleConnectivityChanged;
+    }
+
+    private void HandleConnectivityChanged(bool isOnline)
+    {
+        InvokeAsync(async () =>
+        {
+            _isOnline = isOnline;
+
+            // Load again when the connection returns and the load failed or never happened.
+            if (isOnline && _preferences is null && !_isLoading)
+                await LoadPreferencesAsync();
+
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadPreferencesAsync()
+    {
+        if (!_isOnline)
+            return;
+
+        // Without last known values the cold fetch shows the loading dots.
+        _isLoading = _preferences is null;
+
+        try
+        {
+            var loaded = await PreferencesService.LoadAsync();
+
+            if (loaded is not null)
+                _preferences = loaded;
+            else if (_preferences is null)
+                await SetErrorAsync(Localizer["PushSettings_LoadError"]);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync(NotificationTypePreferenceDto changed)
+    {
+        if (AreControlsDisabled || _preferences is null)
+            return;
+
+        var previous = _preferences;
+        _isSaving = true;
+        await SetErrorAsync(null);
+
+        // Show the new value at once and revert it when the save fails.
+        _preferences = new NotificationPreferencesResponse(
+            previous.Types.Select(x => x.Type == changed.Type ? changed : x).ToList());
+
+        try
+        {
+            var saved = await PreferencesService.UpdateAsync([changed]);
+
+            if (saved is null)
+            {
+                _preferences = previous;
+                await SetErrorAsync(Localizer["PushSettings_SaveError"]);
+            }
+            else
+            {
+                _preferences = saved;
+            }
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task SetErrorAsync(string? message)
+    {
+        _errorMessage = message;
+        await OnErrorChanged.InvokeAsync(message);
+    }
+}

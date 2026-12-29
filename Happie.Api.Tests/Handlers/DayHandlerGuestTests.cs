@@ -128,11 +128,13 @@ public class DayHandlerGuestTests
         Assert.False(result);
     }
 
-    /// <summary>Adding a guest to today or tomorrow sends auto-notifications with the history entry.</summary>
+    /// <summary>Adding a guest to today or a later day sends auto-notifications with the history entry.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public async Task AddGuestToDayAsync_TodayOrTomorrow_SendsNotifications(int daysFromToday)
+    [InlineData(2)]
+    [InlineData(30)]
+    public async Task AddGuestToDayAsync_TodayOrLater_SendsNotifications(int daysFromToday)
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
@@ -154,13 +156,13 @@ public class DayHandlerGuestTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>Adding a guest to a day after tomorrow sends no notifications.</summary>
+    /// <summary>Adding a guest to a day in the past sends no notifications.</summary>
     [Fact]
-    public async Task AddGuestToDayAsync_DayAfterTomorrow_SendsNoNotifications()
+    public async Task AddGuestToDayAsync_Yesterday_SendsNoNotifications()
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2);
+        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, null);
 
@@ -232,11 +234,13 @@ public class DayHandlerGuestTests
         _attendanceRepositoryMock.Verify(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>Removing a guest from today or tomorrow sends auto-notifications with the history entry.</summary>
+    /// <summary>Removing a guest from today or a later day sends auto-notifications with the history entry.</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public async Task RemoveGuestFromDayAsync_TodayOrTomorrow_SendsNotifications(int daysFromToday)
+    [InlineData(2)]
+    [InlineData(30)]
+    public async Task RemoveGuestFromDayAsync_TodayOrLater_SendsNotifications(int daysFromToday)
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
@@ -259,13 +263,13 @@ public class DayHandlerGuestTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>Removing a guest from a day after tomorrow sends no notifications.</summary>
+    /// <summary>Removing a guest from a day in the past sends no notifications.</summary>
     [Fact]
-    public async Task RemoveGuestFromDayAsync_DayAfterTomorrow_SendsNoNotifications()
+    public async Task RemoveGuestFromDayAsync_Yesterday_SendsNoNotifications()
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2);
+        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, new AttendanceRecord(HouseholdId, guest.Id, date, AttendanceStatus.EatingIn, false, null));
         SetupComment(guest.Id, date, null);

@@ -66,6 +66,20 @@
             return await Notification.requestPermission();
         };
 
+        // Returns the endpoint of the browser's current push subscription, or null when there is none.
+        happie.getPushEndpoint = async function () {
+            try {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window))
+                    return null;
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                return subscription ? subscription.endpoint : null;
+            } catch (error) {
+                console.error('Reading the push subscription failed:', error);
+                return null;
+            }
+        };
+
         // Subscribes to push notifications using the VAPID public key.
         // Returns an object with endpoint, p256dh, and auth, or null on failure.
         happie.subscribePush = async function (vapidPublicKey) {

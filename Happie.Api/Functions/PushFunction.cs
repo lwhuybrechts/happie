@@ -102,6 +102,6 @@ public class PushFunction
                 "Invalid nudge request: provide either a predefined message key or a custom message (max 20 chars), and ensure all recipients have Unknown status.",
                 ApiErrorCodes.ValidationError));
 
-        return new OkObjectResult(new NudgeResponse(nudgeResult.Failures));
+        return new OkObjectResult(new NudgeResponse(nudgeResult.Failures, nudgeResult.Skipped));
     }
 }
