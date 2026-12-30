@@ -40,8 +40,9 @@
 
 .release-notes__toggle {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
+    line-height: 1.4;
     max-width: 100%;
     margin: 0;
     padding: 0;
@@ -62,6 +63,8 @@
 
 .release-notes__chevron {
     flex-shrink: 0;
+    /* Centers the 16px icon on the first text line, whose height is 1.4em. */
+    margin-top: calc((1.4em - 16px) / 2);
     color: var(--color-text-muted);
     transition: transform 0.15s ease;
 }
