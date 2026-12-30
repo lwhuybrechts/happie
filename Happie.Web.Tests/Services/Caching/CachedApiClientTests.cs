@@ -235,7 +235,7 @@ public class CachedApiClientTests
             .Returns(Task.CompletedTask);
 
         // Act.
-        var result = await _sut.SaveDishAsync(TestDate, null, null, null, 0,
+        var result = await _sut.SaveDishAsync(TestDate, null, null, null,
             savedDishIds: new List<Guid> { savedDishId1, savedDishId2 },
             resolvedDescription: "Pasta & Salad");
 
@@ -283,7 +283,7 @@ public class CachedApiClientTests
             .Returns(Task.CompletedTask);
 
         // Act.
-        var result = await _sut.SaveDishAsync(TestDate, null, null, null, 0,
+        var result = await _sut.SaveDishAsync(TestDate, null, null, null,
             savedDishIds: new List<Guid> { savedDishId1, savedDishId2 },
             resolvedDescription: "Pasta & Salad");
 
@@ -328,7 +328,7 @@ public class CachedApiClientTests
             .Returns(Task.CompletedTask);
 
         // Act.
-        await _sut.SaveDishAsync(TestDate, null, null, null, 0,
+        await _sut.SaveDishAsync(TestDate, null, null, null,
             savedDishIds: new List<Guid> { savedDishId1, savedDishId2 },
             resolvedDescription: "Pasta & Salad");
 

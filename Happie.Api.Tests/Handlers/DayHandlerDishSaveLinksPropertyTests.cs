@@ -71,7 +71,6 @@ public class DayHandlerDishSaveLinksPropertyTests
                     null,
                     scenario.SavedDishIds,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -141,7 +140,6 @@ public class DayHandlerDishSaveLinksPropertyTests
                     scenario.Description,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -203,7 +201,6 @@ public class DayHandlerDishSaveLinksPropertyTests
                     null,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.

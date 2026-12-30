@@ -74,7 +74,7 @@ public sealed class HappieApiClient : IDisposable
     /// <summary>Links saved dishes to a day. The dish description stays empty, because a day holds either saved dishes or a free text.</summary>
     public async Task LinkDishesAsync(string date, IReadOnlyList<Guid> savedDishIds)
     {
-        var request = new UpdateDishRequest(null, null, null, 0, savedDishIds);
+        var request = new UpdateDishRequest(null, null, null, savedDishIds);
         var response = await _httpClient.PutAsJsonAsync($"days/{date}/dish", request);
         response.EnsureSuccessStatusCode();
     }

@@ -10,6 +10,7 @@ using Happie.Api.Infrastructure;
 using Happie.Api.Infrastructure.Mappers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.IntegrationTests.Infrastructure;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Microsoft.AspNetCore.Http;
@@ -75,7 +76,7 @@ public class GuestChefPropertyTests
             {
                 // Arrange.
                 var householdId = Guid.NewGuid();
-                var date = DateOnly.FromDateTime(DateTime.UtcNow);
+                var date = HouseholdClock.GetToday();
                 var guest = await CreateGuestAsync(householdId, 0);
                 await _dayHandler.AddGuestToDayAsync(householdId, date, guest.Id, guest.Id);
                 var context = GuestSessionFunctionContext.CreateGuest(householdId, guest.Id);
@@ -110,7 +111,7 @@ public class GuestChefPropertyTests
             {
                 // Arrange.
                 var householdId = Guid.NewGuid();
-                var date = DateOnly.FromDateTime(DateTime.UtcNow);
+                var date = HouseholdClock.GetToday();
                 var guest = await CreateGuestAsync(householdId, 0);
                 var housemate = new Housemate(Guid.NewGuid(), householdId, "Housemate", HousemateColors.Palette[1], false, 1);
                 await _housemateRepository.UpsertAsync(housemate);

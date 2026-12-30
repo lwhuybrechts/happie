@@ -49,7 +49,7 @@ public class DaysFunctionTests
                 var householdId = Guid.NewGuid();
                 var actingHousemateId = Guid.NewGuid();
                 var context = CreateFunctionContext(householdId, actingHousemateId);
-                var request = HttpRequestFactory.Create(new UpdateDishRequest(description, null, null, 0, null));
+                var request = HttpRequestFactory.Create(new UpdateDishRequest(description, null, null, null));
 
                 // Act.
                 var result = await _sut.PutDishAsync(request, "2025-07-15", context, CancellationToken.None);
@@ -79,10 +79,10 @@ public class DaysFunctionTests
                 var householdId = Guid.NewGuid();
                 var actingHousemateId = Guid.NewGuid();
                 var context = CreateFunctionContext(householdId, actingHousemateId);
-                var request = HttpRequestFactory.Create(new UpdateDishRequest(description, null, null, 0, null));
+                var request = HttpRequestFactory.Create(new UpdateDishRequest(description, null, null, null));
 
                 _dayHandlerMock
-                    .Setup(x => x.UpsertDishAsync(householdId, It.IsAny<DateOnly>(), It.IsAny<string?>(), It.IsAny<IReadOnlyList<Guid>?>(), It.IsAny<TimeOnly?>(), It.IsAny<int>(), actingHousemateId, It.IsAny<CancellationToken>()))
+                    .Setup(x => x.UpsertDishAsync(householdId, It.IsAny<DateOnly>(), It.IsAny<string?>(), It.IsAny<IReadOnlyList<Guid>?>(), It.IsAny<TimeOnly?>(), actingHousemateId, It.IsAny<CancellationToken>()))
                     .ReturnsAsync(Happie.Api.Results.DishUpsertResult.Success);
 
                 // Act.
@@ -132,6 +132,39 @@ public class DaysFunctionTests
         Assert.IsType<NoContentResult>(result);
         _dayHandlerMock.Verify(
             x => x.DeleteDishAsync(householdId, new DateOnly(2025, 7, 15), actingHousemateId, It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>
+    /// A body from an older cached client still carries the removed timezoneOffsetMinutes field. It is ignored and the save succeeds.
+    /// </summary>
+    [Fact]
+    public async Task PutDishAsync_BodyWithRemovedTimezoneOffsetField_SavesDish()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var actingHousemateId = Guid.NewGuid();
+        var context = CreateFunctionContext(householdId, actingHousemateId);
+        var request = HttpRequestFactory.Create(new
+        {
+            description = "Pizza",
+            dinnerTimeHour = 18,
+            dinnerTimeMinute = 30,
+            timezoneOffsetMinutes = 60,
+            savedDishIds = (IReadOnlyList<Guid>?)null,
+        });
+
+        _dayHandlerMock
+            .Setup(x => x.UpsertDishAsync(householdId, It.IsAny<DateOnly>(), It.IsAny<string?>(), It.IsAny<IReadOnlyList<Guid>?>(), It.IsAny<TimeOnly?>(), actingHousemateId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Happie.Api.Results.DishUpsertResult.Success);
+
+        // Act.
+        var result = await _sut.PutDishAsync(request, "2025-07-15", context, CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<NoContentResult>(result);
+        _dayHandlerMock.Verify(
+            x => x.UpsertDishAsync(householdId, new DateOnly(2025, 7, 15), "Pizza", null, new TimeOnly(18, 30), actingHousemateId, It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

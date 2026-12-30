@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Api.Domain;
 using Happie.Shared.Domain;
@@ -194,7 +195,7 @@ public class DayHandler : IDayHandler
     }
 
     /// <inheritdoc/>
-    public async Task<DishUpsertResult> UpsertDishAsync(Guid householdId, DateOnly date, string? description, IReadOnlyList<Guid>? savedDishIds, TimeOnly? dinnerTime, int timezoneOffsetMinutes, Guid actingHousemateId, CancellationToken ct = default)
+    public async Task<DishUpsertResult> UpsertDishAsync(Guid householdId, DateOnly date, string? description, IReadOnlyList<Guid>? savedDishIds, TimeOnly? dinnerTime, Guid actingHousemateId, CancellationToken ct = default)
     {
         // Mutual exclusion: both savedDishIds (non-empty) and description (non-empty) → 422.
         if (savedDishIds is { Count: > 0 } && !string.IsNullOrEmpty(description))
@@ -202,17 +203,17 @@ public class DayHandler : IDayHandler
 
         // Both null/empty → delete dish + links.
         if ((savedDishIds is null or { Count: 0 }) && string.IsNullOrEmpty(description))
-            return await HandleEmptySaveAsync(householdId, date, dinnerTime, timezoneOffsetMinutes, actingHousemateId, ct);
+            return await HandleEmptySaveAsync(householdId, date, dinnerTime, actingHousemateId, ct);
 
         // Saved-mode save.
         if (savedDishIds is { Count: > 0 })
-            return await HandleSavedModeSaveAsync(householdId, date, savedDishIds, dinnerTime, timezoneOffsetMinutes, actingHousemateId, ct);
+            return await HandleSavedModeSaveAsync(householdId, date, savedDishIds, dinnerTime, actingHousemateId, ct);
 
         // Custom-mode save: apply Auto_Match logic.
-        return await HandleCustomModeSaveAsync(householdId, date, description!, dinnerTime, timezoneOffsetMinutes, actingHousemateId, ct);
+        return await HandleCustomModeSaveAsync(householdId, date, description!, dinnerTime, actingHousemateId, ct);
     }
 
-    private async Task<DishUpsertResult> HandleEmptySaveAsync(Guid householdId, DateOnly date, TimeOnly? dinnerTime, int timezoneOffsetMinutes, Guid actingHousemateId, CancellationToken ct)
+    private async Task<DishUpsertResult> HandleEmptySaveAsync(Guid householdId, DateOnly date, TimeOnly? dinnerTime, Guid actingHousemateId, CancellationToken ct)
     {
         await _dayPlanDishLinkRepository.DeleteAllAsync(householdId, date, ct);
 
@@ -257,8 +258,7 @@ public class DayHandler : IDayHandler
 
             var dinnerTimeCleared = dinnerTimeChanged && resolvedDinnerTime is null;
             var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
-            var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
-                && IsDinnerTimeWithinWindow(date, resolvedDinnerTime!.Value, timezoneOffsetMinutes);
+            var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared && IsTodayOrLater(date);
 
             if (shouldNotifyDish || shouldNotifyDinnerTime)
                 await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
@@ -267,7 +267,7 @@ public class DayHandler : IDayHandler
         return DishUpsertResult.Deleted;
     }
 
-    private async Task<DishUpsertResult> HandleSavedModeSaveAsync(Guid householdId, DateOnly date, IReadOnlyList<Guid> savedDishIds, TimeOnly? dinnerTime, int timezoneOffsetMinutes, Guid actingHousemateId, CancellationToken ct)
+    private async Task<DishUpsertResult> HandleSavedModeSaveAsync(Guid householdId, DateOnly date, IReadOnlyList<Guid> savedDishIds, TimeOnly? dinnerTime, Guid actingHousemateId, CancellationToken ct)
     {
         // Validate: max 10, no duplicates, all exist in household.
         if (savedDishIds.Count > 10)
@@ -317,8 +317,7 @@ public class DayHandler : IDayHandler
 
             var dinnerTimeCleared = dinnerTimeChanged && resolvedDinnerTime is null;
             var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
-            var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
-                && IsDinnerTimeWithinWindow(date, resolvedDinnerTime!.Value, timezoneOffsetMinutes);
+            var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared && IsTodayOrLater(date);
 
             if (shouldNotifyDish || shouldNotifyDinnerTime)
                 await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
@@ -327,7 +326,7 @@ public class DayHandler : IDayHandler
         return DishUpsertResult.Success;
     }
 
-    private async Task<DishUpsertResult> HandleCustomModeSaveAsync(Guid householdId, DateOnly date, string description, TimeOnly? dinnerTime, int timezoneOffsetMinutes, Guid actingHousemateId, CancellationToken ct)
+    private async Task<DishUpsertResult> HandleCustomModeSaveAsync(Guid householdId, DateOnly date, string description, TimeOnly? dinnerTime, Guid actingHousemateId, CancellationToken ct)
     {
         var trimmedDescription = description.Trim();
 
@@ -336,7 +335,7 @@ public class DayHandler : IDayHandler
         var matchedDishes = TryMatchAllWithSavedDishes(trimmedDescription, allSavedDishes);
 
         if (matchedDishes is not null)
-            return await SaveAsLinkedDishesAsync(householdId, date, matchedDishes, dinnerTime, timezoneOffsetMinutes, actingHousemateId, ct);
+            return await SaveAsLinkedDishesAsync(householdId, date, matchedDishes, dinnerTime, actingHousemateId, ct);
 
         // No Auto_Match: delete existing links, standard custom save.
         await _dayPlanDishLinkRepository.DeleteAllAsync(householdId, date, ct);
@@ -347,7 +346,7 @@ public class DayHandler : IDayHandler
 
         var customDishChanged = existingForCustom is null || existingForCustom.Description.Trim() != trimmedDescription;
         var customDinnerTimeChanged = existingForCustom?.DinnerTime != dinnerTime;
-        await WriteHistoryAndNotifyAsync(householdId, date, actingHousemateId, trimmedDescription, dinnerTime, timezoneOffsetMinutes, customDishChanged, customDinnerTimeChanged, ct);
+        await WriteHistoryAndNotifyAsync(householdId, date, actingHousemateId, trimmedDescription, dinnerTime, customDishChanged, customDinnerTimeChanged, ct);
 
         return DishUpsertResult.Success;
     }
@@ -364,7 +363,7 @@ public class DayHandler : IDayHandler
     /// Saves matched saved dishes as linked dishes: reactivates soft-deleted ones, creates links,
     /// clears the DishRecord description, and writes history/notifications.
     /// </summary>
-    private async Task<DishUpsertResult> SaveAsLinkedDishesAsync(Guid householdId, DateOnly date, List<SavedDish> matchedDishes, TimeOnly? dinnerTime, int timezoneOffsetMinutes, Guid actingHousemateId, CancellationToken ct)
+    private async Task<DishUpsertResult> SaveAsLinkedDishesAsync(Guid householdId, DateOnly date, List<SavedDish> matchedDishes, TimeOnly? dinnerTime, Guid actingHousemateId, CancellationToken ct)
     {
         // Reactivate any soft-deleted matches.
         foreach (var matched in matchedDishes.Where(x => x.IsDeleted))
@@ -387,13 +386,13 @@ public class DayHandler : IDayHandler
         var combinedDescription = string.Join(" & ", matchedDishes.Select(x => x.Description));
         var dishChanged = existingDish is null || existingDish.Description != combinedDescription;
         var dinnerTimeChanged = existingDish?.DinnerTime != resolvedDinnerTime;
-        await WriteHistoryAndNotifyAsync(householdId, date, actingHousemateId, combinedDescription, resolvedDinnerTime, timezoneOffsetMinutes, dishChanged, dinnerTimeChanged, ct);
+        await WriteHistoryAndNotifyAsync(householdId, date, actingHousemateId, combinedDescription, resolvedDinnerTime, dishChanged, dinnerTimeChanged, ct);
 
         return DishUpsertResult.Success;
     }
 
     /// <summary>Writes a dish history entry and sends push notifications if applicable.</summary>
-    private async Task WriteHistoryAndNotifyAsync(Guid householdId, DateOnly date, Guid actingHousemateId, string description, TimeOnly? dinnerTime, int timezoneOffsetMinutes, bool dishChanged, bool dinnerTimeChanged, CancellationToken ct)
+    private async Task WriteHistoryAndNotifyAsync(Guid householdId, DateOnly date, Guid actingHousemateId, string description, TimeOnly? dinnerTime, bool dishChanged, bool dinnerTimeChanged, CancellationToken ct)
     {
         if (!dishChanged && !dinnerTimeChanged)
             return;
@@ -405,8 +404,7 @@ public class DayHandler : IDayHandler
 
         var dinnerTimeCleared = dinnerTimeChanged && dinnerTime is null;
         var shouldNotifyDish = dishChanged && IsTodayOrLater(date);
-        var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared
-            && IsDinnerTimeWithinWindow(date, dinnerTime!.Value, timezoneOffsetMinutes);
+        var shouldNotifyDinnerTime = dinnerTimeChanged && !dinnerTimeCleared && IsTodayOrLater(date);
 
         if (shouldNotifyDish || shouldNotifyDinnerTime)
             await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
@@ -516,44 +514,10 @@ public class DayHandler : IDayHandler
         {
             // History entry write failure must not roll back the dish delete.
         }
-    }
 
-    /// <summary>
-    /// Returns true when the new dinner time is less than 6 hours away from the setter's local time.
-    /// The setter's local time is computed as UTC now + the client-provided timezone offset.
-    /// </summary>
-    private static bool IsDinnerTimeWithinWindow(DateOnly date, TimeOnly dinnerTime, int timezoneOffsetMinutes)
-    {
-        return IsDinnerTimeWithinWindow(date, dinnerTime, timezoneOffsetMinutes, DateTimeOffset.UtcNow);
-    }
-
-    /// <summary>
-    /// Testable overload that accepts the current UTC time as a parameter.
-    /// Returns true when the new dinner time is less than 6 hours away from the setter's local time.
-    /// </summary>
-    internal static bool IsDinnerTimeWithinWindow(DateOnly date, TimeOnly dinnerTime, int timezoneOffsetMinutes, DateTimeOffset currentUtcTime)
-    {
-        var setterLocalNow = currentUtcTime.AddMinutes(timezoneOffsetMinutes);
-        var todayAtDinnerTime = new DateTime(date.Year, date.Month, date.Day, dinnerTime.Hour, dinnerTime.Minute, 0);
-        var difference = todayAtDinnerTime - setterLocalNow.DateTime;
-
-        return difference > TimeSpan.Zero && difference < TimeSpan.FromHours(6);
-    }
-
-    /// <summary>
-    /// Determines whether a dinner time change should trigger a push notification.
-    /// Returns true if and only if: (a) newDinnerTime is not null, AND (b) newDinnerTime differs
-    /// from previousDinnerTime, AND (c) the naive dinner DateTime is within the 6-hour notification window.
-    /// </summary>
-    internal static bool ShouldNotifyDinnerTimeChange(TimeOnly? previousDinnerTime, TimeOnly? newDinnerTime, DateTimeOffset currentUtcTime, int timezoneOffsetMinutes, DateOnly date)
-    {
-        if (newDinnerTime is null)
-            return false;
-
-        if (newDinnerTime == previousDinnerTime)
-            return false;
-
-        return IsDinnerTimeWithinWindow(date, newDinnerTime.Value, timezoneOffsetMinutes, currentUtcTime);
+        // Send auto-notifications for today and later; failures must not interrupt the delete.
+        if (IsTodayOrLater(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, ct);
     }
 
     /// <inheritdoc/>
@@ -657,6 +621,10 @@ public class DayHandler : IDayHandler
             _attendanceRepository.UpsertChefStatusAsync(householdId, date, housemateId, isChef, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
 
+        // Send auto-notifications for today and later; failures must not interrupt the save.
+        if (IsTodayOrLater(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingHousemateId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
+
         return true;
     }
 
@@ -751,6 +719,10 @@ public class DayHandler : IDayHandler
             _attendanceRepository.UpsertChefStatusAsync(householdId, date, guestId, isChef, cancellationToken),
             _dayHistoryRepository.AddAsync(historyEntry, cancellationToken));
 
+        // Send auto-notifications for today and later, like the chef status of a housemate.
+        if (IsTodayOrLater(date))
+            await _pushHandler.SendAutoNotificationsAsync(householdId, actingPersonId, date, historyEntry.TranslationKey, historyEntry.Parameters, cancellationToken);
+
         return true;
     }
 
@@ -812,14 +784,10 @@ public class DayHandler : IDayHandler
     }
 
     /// <summary>
-    /// Returns true when the given date is today or later (UTC). The notification preferences of each recipient
+    /// Returns true when the given date is today or later in the household time zone. The notification preferences of each recipient
     /// decide in <see cref="IPushHandler.SendAutoNotificationsAsync"/> how far ahead a notification is sent.
     /// </summary>
-    private static bool IsTodayOrLater(DateOnly date)
-    {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        return date >= today;
-    }
+    private static bool IsTodayOrLater(DateOnly date) => date >= HouseholdClock.GetToday();
 
     /// <inheritdoc/>
     public async Task<CalendarResponse> GetCalendarAsync(Guid householdId, DateOnly from, DateOnly to, CancellationToken ct = default)

@@ -683,17 +683,15 @@
                 dinnerTimeMinute = int.Parse(timeParts[1]);
             }
 
-            var timezoneOffsetMinutes = (int)DateTimeOffset.Now.Offset.TotalMinutes;
-
             if (_isSavedMode)
             {
                 // Saved mode: send savedDishIds with null description.
-                success = await CachedApi.SaveDishAsync(Date, null, dinnerTimeHour, dinnerTimeMinute, timezoneOffsetMinutes, _selectedSavedDishIds, _selectedSavedDishDescription);
+                success = await CachedApi.SaveDishAsync(Date, null, dinnerTimeHour, dinnerTimeMinute, _selectedSavedDishIds, _selectedSavedDishDescription);
             }
             else
             {
                 // Custom mode: send description with null savedDishIds (existing behavior).
-                success = await CachedApi.SaveDishAsync(Date, trimmed, dinnerTimeHour, dinnerTimeMinute, timezoneOffsetMinutes);
+                success = await CachedApi.SaveDishAsync(Date, trimmed, dinnerTimeHour, dinnerTimeMinute);
             }
         }
 

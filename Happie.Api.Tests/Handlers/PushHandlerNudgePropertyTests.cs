@@ -58,7 +58,7 @@ public class PushHandlerNudgePropertyTests
                 // Arrange.
                 var householdId = Guid.NewGuid();
                 var senderId = Guid.NewGuid();
-                var date = DateOnly.FromDateTime(DateTime.UtcNow);
+                var date = HouseholdClock.GetToday();
                 var notificationType = isCustom ? NotificationType.NudgeCustom : NotificationType.NudgeStandard;
                 var otherType = isCustom ? NotificationType.NudgeStandard : NotificationType.NudgeCustom;
                 var recipients = recipientCodes.Select(x => (Id: Guid.NewGuid(), Code: x)).ToList();

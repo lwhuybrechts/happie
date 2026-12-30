@@ -8,6 +8,7 @@ using Happie.Api.Infrastructure;
 using Happie.Api.Infrastructure.Mappers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.IntegrationTests.Infrastructure;
+using Happie.Api.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -55,7 +56,7 @@ public class GuestPastDatePropertyTests
 
     // Feature: happie, Property 5 (guest-attendance): Past-date guard
     /// <summary>
-    /// For any date before the earliest allowed guest date (yesterday in UTC), a guest day-plan request is forbidden.
+    /// For any date before the earliest allowed guest date (today in the household time zone), a guest day-plan request is forbidden.
     /// Today and later dates are allowed, and a housemate session may request any date.
     /// Validates: Requirements 4.1, 4.12
     /// </summary>
@@ -77,13 +78,9 @@ public class GuestPastDatePropertyTests
                 var housemateResult = await _sut.GetAsync(CreateRequest(), date.ToString("yyyy-MM-dd"), housemateContext, CancellationToken.None);
 
                 // Assert.
-                // Yesterday (UTC) is the time zone grace day, so it may be allowed.
-                var guestAsExpected = offsetDays switch
-                {
-                    < -1 => GetStatusCode(guestResult) == 403,
-                    -1 => GetStatusCode(guestResult) is 200 or 403,
-                    _ => GetStatusCode(guestResult) == 200,
-                };
+                var guestAsExpected = offsetDays < 0
+                    ? GetStatusCode(guestResult) == 403
+                    : GetStatusCode(guestResult) == 200;
 
                 return (guestAsExpected && GetStatusCode(housemateResult) == 200)
                     .Label($"Offset {offsetDays}: guest status {GetStatusCode(guestResult)}, housemate status {GetStatusCode(housemateResult)}");
@@ -116,20 +113,16 @@ public class GuestPastDatePropertyTests
                 var housemateResult = await _sut.GetCalendarAsync(CreateRequest(from, to), housemateContext, CancellationToken.None);
 
                 // Assert.
-                // Yesterday (UTC) is the time zone grace day, so a range ending there may be allowed.
-                var guestAsExpected = endOffset switch
-                {
-                    < -1 => GetStatusCode(guestResult) == 403,
-                    -1 => GetStatusCode(guestResult) is 200 or 403,
-                    _ => GetStatusCode(guestResult) == 200,
-                };
+                var guestAsExpected = endOffset < 0
+                    ? GetStatusCode(guestResult) == 403
+                    : GetStatusCode(guestResult) == 200;
 
                 return (guestAsExpected && GetStatusCode(housemateResult) == 200)
                     .Label($"Range offset {range.StartOffset} length {range.Length}: guest status {GetStatusCode(guestResult)}, housemate status {GetStatusCode(housemateResult)}");
             });
     }
 
-    private static DateOnly GetToday() => DateOnly.FromDateTime(DateTime.UtcNow);
+    private static DateOnly GetToday() => HouseholdClock.GetToday();
 
     private static int? GetStatusCode(IActionResult result) => (result as ObjectResult)?.StatusCode;
 

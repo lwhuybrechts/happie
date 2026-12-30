@@ -78,7 +78,6 @@ public class DayHandlerDishSaveMutualExclusionPropertyTests
                     scenario.Description,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -132,7 +131,6 @@ public class DayHandlerDishSaveMutualExclusionPropertyTests
                     scenario.Description,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.

@@ -78,7 +78,6 @@ public class DayHandlerAutoMatchPropertyTests
                     scenario.InputDescription,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -151,7 +150,6 @@ public class DayHandlerAutoMatchPropertyTests
                     scenario.InputDescription,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -211,7 +209,6 @@ public class DayHandlerAutoMatchPropertyTests
                     scenario.InputDescription,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -273,7 +270,6 @@ public class DayHandlerAutoMatchPropertyTests
                     scenario.InputDescription,
                     null,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.

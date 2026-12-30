@@ -160,7 +160,7 @@ public class PushHandler : IPushHandler
     private async Task SendAutoNotificationsCoreAsync(Guid householdId, Guid actorHousemateId, DateOnly date, string translationKey, string parameters, CancellationToken cancellationToken)
     {
         var types = NotificationTypeResolver.Resolve(translationKey);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
 
         // Load the subscriptions and preferences of the household once.
         var subscriptionsByPerson = (await _pushSubscriptionRepository.GetAllAsync(householdId, cancellationToken))

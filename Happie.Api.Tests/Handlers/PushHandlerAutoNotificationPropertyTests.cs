@@ -70,7 +70,7 @@ public class PushHandlerAutoNotificationPropertyTests
             {
                 // Arrange.
                 var householdId = Guid.NewGuid();
-                var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                var today = HouseholdClock.GetToday();
                 var date = today.AddDays(scenario.DayOffset);
                 var translationKey = TranslationKeyOptions[scenario.KeyIndex];
                 var types = NotificationTypeResolver.Resolve(translationKey);

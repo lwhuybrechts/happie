@@ -93,7 +93,7 @@ public class SavedDishIntegrationTests
 
         // Act.
         var savedDishIds = new List<Guid> { pastaResult.SavedDish!.Id, saladResult.SavedDish!.Id };
-        var result = await _dayHandler.UpsertDishAsync(householdId, date, null, savedDishIds, null, 0, housemateId);
+        var result = await _dayHandler.UpsertDishAsync(householdId, date, null, savedDishIds, null, housemateId);
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, date);
 
         // Assert.
@@ -120,11 +120,11 @@ public class SavedDishIntegrationTests
         var dish3 = await _savedDishHandler.CreateAsync(householdId, "Groente");
 
         // Save initial selection.
-        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { dish1.SavedDish!.Id, dish2.SavedDish!.Id, dish3.SavedDish!.Id }, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { dish1.SavedDish!.Id, dish2.SavedDish!.Id, dish3.SavedDish!.Id }, null, housemateId);
 
         // Act — replace with different selection.
         var newIds = new List<Guid> { dish2.SavedDish!.Id, dish3.SavedDish!.Id };
-        await _dayHandler.UpsertDishAsync(householdId, date, null, newIds, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, newIds, null, housemateId);
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, date);
 
         // Assert.
@@ -145,7 +145,7 @@ public class SavedDishIntegrationTests
         var savedDish = await _savedDishHandler.CreateAsync(householdId, "Stamppot");
 
         // Act — save custom description matching the saved dish (case-insensitive).
-        var result = await _dayHandler.UpsertDishAsync(householdId, date, "  STAMPPOT  ", null, null, 0, housemateId);
+        var result = await _dayHandler.UpsertDishAsync(householdId, date, "  STAMPPOT  ", null, null, housemateId);
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, date);
 
         // Assert.
@@ -170,7 +170,7 @@ public class SavedDishIntegrationTests
         await _savedDishHandler.DeleteAsync(householdId, created.SavedDish!.Id);
 
         // Act — save custom description matching the soft-deleted dish.
-        var result = await _dayHandler.UpsertDishAsync(householdId, date, "pannenkoeken", null, null, 0, housemateId);
+        var result = await _dayHandler.UpsertDishAsync(householdId, date, "pannenkoeken", null, null, housemateId);
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, date);
         var reactivated = await _savedDishRepository.GetAsync(householdId, created.SavedDish.Id);
 
@@ -193,7 +193,7 @@ public class SavedDishIntegrationTests
         await _housemateRepository.UpsertAsync(new Housemate(housemateId, householdId, "Alice", HousemateColors.Palette[0], false));
 
         // Create a custom dish record.
-        await _dayHandler.UpsertDishAsync(householdId, date, "Lasagne", null, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, "Lasagne", null, null, housemateId);
 
         // Act — create a saved dish with the same name.
         var savedResult = await _savedDishHandler.CreateAsync(householdId, "Lasagne");
@@ -218,7 +218,7 @@ public class SavedDishIntegrationTests
         await _housemateRepository.UpsertAsync(new Housemate(housemateId, householdId, "Alice", HousemateColors.Palette[0], false));
 
         // Create a custom dish record with a multi-part description.
-        await _dayHandler.UpsertDishAsync(householdId, date, "Worst & Kaas", null, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, "Worst & Kaas", null, null, housemateId);
 
         // Create the first saved dish — "Worst" alone is not enough for multi-part conversion.
         var worstResult = await _savedDishHandler.CreateAsync(householdId, "Worst");
@@ -253,7 +253,7 @@ public class SavedDishIntegrationTests
 
         // Create a linked dish first (so the date already has links).
         var existingSaved = await _savedDishHandler.CreateAsync(householdId, "Soep");
-        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { existingSaved.SavedDish!.Id }, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { existingSaved.SavedDish!.Id }, null, housemateId);
 
         // Manually update the DishRecord description to "Soep" (simulating a scenario where description matches but links exist).
         var existingDish = await _dishRepository.GetAsync(householdId, date);
@@ -280,7 +280,7 @@ public class SavedDishIntegrationTests
 
         await _housemateRepository.UpsertAsync(new Housemate(housemateId, householdId, "Alice", HousemateColors.Palette[0], false));
         var created = await _savedDishHandler.CreateAsync(householdId, "Hutspot");
-        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { created.SavedDish!.Id }, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { created.SavedDish!.Id }, null, housemateId);
 
         // Act — soft-delete the saved dish.
         await _savedDishHandler.DeleteAsync(householdId, created.SavedDish.Id);
@@ -303,7 +303,7 @@ public class SavedDishIntegrationTests
 
         await _housemateRepository.UpsertAsync(new Housemate(housemateId, householdId, "Alice", HousemateColors.Palette[0], false));
         var created = await _savedDishHandler.CreateAsync(householdId, "Spagetti");
-        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { created.SavedDish!.Id }, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, new List<Guid> { created.SavedDish!.Id }, null, housemateId);
 
         // Act — rename the saved dish.
         await _savedDishHandler.UpdateAsync(householdId, created.SavedDish.Id, "Spaghetti");
@@ -332,7 +332,7 @@ public class SavedDishIntegrationTests
         }
 
         // Act.
-        var saveResult = await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, 0, housemateId);
+        var saveResult = await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, housemateId);
 
         // Assert.
         Assert.Equal(DishUpsertResult.ValidationError, saveResult);
@@ -350,7 +350,7 @@ public class SavedDishIntegrationTests
         var created = await _savedDishHandler.CreateAsync(householdId, "Risotto");
 
         // Act.
-        var result = await _dayHandler.UpsertDishAsync(householdId, date, "Custom dish", new List<Guid> { created.SavedDish!.Id }, null, 0, housemateId);
+        var result = await _dayHandler.UpsertDishAsync(householdId, date, "Custom dish", new List<Guid> { created.SavedDish!.Id }, null, housemateId);
 
         // Assert.
         Assert.Equal(DishUpsertResult.ValidationError, result);
@@ -367,10 +367,10 @@ public class SavedDishIntegrationTests
         await _housemateRepository.UpsertAsync(new Housemate(housemateId, householdId, "Alice", HousemateColors.Palette[0], false));
 
         // Save a dish with dinner time first.
-        await _dayHandler.UpsertDishAsync(householdId, date, "Dinner", null, new TimeOnly(18, 30), 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, "Dinner", null, new TimeOnly(18, 30), housemateId);
 
         // Act — clear the dish text but keep dinner time.
-        await _dayHandler.UpsertDishAsync(householdId, date, null, null, new TimeOnly(18, 30), 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, null, new TimeOnly(18, 30), housemateId);
         var dayPlan = await _dayHandler.GetDayPlanAsync(householdId, date);
 
         // Assert — dish record preserved with dinner time but empty description.
@@ -395,14 +395,14 @@ public class SavedDishIntegrationTests
         var ids = new List<Guid> { dish1.SavedDish!.Id, dish2.SavedDish!.Id };
 
         // Save the first time.
-        await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, housemateId);
 
         // Check history count after first save.
         var historyAfterFirst = await _dayHistoryRepository.GetByDateAsync(householdId, date);
         var dishHistoryCountAfterFirst = historyAfterFirst.Count(x => x.ChangeType == ChangeType.Dish || x.ChangeType == ChangeType.DishAndDinnerTime);
 
         // Act — save the same IDs again.
-        await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, 0, housemateId);
+        await _dayHandler.UpsertDishAsync(householdId, date, null, ids, null, housemateId);
 
         // Assert — no new dish history entry added.
         var historyAfterSecond = await _dayHistoryRepository.GetByDateAsync(householdId, date);

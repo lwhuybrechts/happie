@@ -12,7 +12,5 @@ public record UpdateDishRequest(
     int? DinnerTimeHour,
     [property: JsonPropertyName("dinnerTimeMinute")]
     int? DinnerTimeMinute,
-    [property: JsonPropertyName("timezoneOffsetMinutes")]
-    int TimezoneOffsetMinutes,
     [property: JsonPropertyName("savedDishIds")]
     IReadOnlyList<Guid>? SavedDishIds);

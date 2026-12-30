@@ -63,7 +63,6 @@ public class DayHandlerInputValidationPropertyTests
                     null,
                     scenario.SavedDishIds,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -96,7 +95,6 @@ public class DayHandlerInputValidationPropertyTests
                     null,
                     scenario.SavedDishIds,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -129,7 +127,6 @@ public class DayHandlerInputValidationPropertyTests
                     null,
                     scenario.SavedDishIds,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.
@@ -160,7 +157,6 @@ public class DayHandlerInputValidationPropertyTests
                     scenario.Description,
                     scenario.SavedDishIds,
                     null,
-                    0,
                     scenario.ActingHousemateId);
 
                 // Assert.

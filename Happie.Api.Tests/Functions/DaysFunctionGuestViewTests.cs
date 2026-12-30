@@ -4,6 +4,7 @@ using Happie.Api.Domain;
 using Happie.Api.Functions;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Microsoft.AspNetCore.Mvc;
@@ -117,7 +118,7 @@ public class DaysFunctionGuestViewTests
         // Assert.
         var response = Assert.IsType<CalendarResponse>(Assert.IsType<OkObjectResult>(result).Value);
         Assert.Equal(
-            new[] { Today.AddDays(-2), Today.AddDays(-1), Today, Today.AddDays(1) },
+            new[] { Today.AddDays(-2), Today, Today.AddDays(1) },
             response.Days.Select(x => x.Date).ToArray());
     }
 
@@ -139,7 +140,7 @@ public class DaysFunctionGuestViewTests
         Assert.Equal((403, ApiErrorCodes.Forbidden), GetStatusAndCode(result));
     }
 
-    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+    private static DateOnly Today => HouseholdClock.GetToday();
 
     private static DateOnly PastDate => Today.AddDays(-3);
 

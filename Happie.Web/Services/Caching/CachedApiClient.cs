@@ -241,7 +241,7 @@ public class CachedApiClient : ICachedApiClient
         return true;
     }
 
-    public async Task<bool> SaveDishAsync(string date, string? description, int? dinnerTimeHour, int? dinnerTimeMinute, int timezoneOffsetMinutes, IReadOnlyList<Guid>? savedDishIds = null, string? resolvedDescription = null)
+    public async Task<bool> SaveDishAsync(string date, string? description, int? dinnerTimeHour, int? dinnerTimeMinute, IReadOnlyList<Guid>? savedDishIds = null, string? resolvedDescription = null)
     {
         var householdId = await GetHouseholdIdAsync();
         if (householdId is null)
@@ -252,7 +252,7 @@ public class CachedApiClient : ICachedApiClient
         // When savedDishIds is provided, send null description; otherwise send the description.
         var requestDescription = savedDishIds is not null && savedDishIds.Count > 0 ? null : description;
         var requestSavedDishIds = savedDishIds is not null && savedDishIds.Count > 0 ? savedDishIds : null;
-        var request = new UpdateDishRequest(requestDescription, dinnerTimeHour, dinnerTimeMinute, timezoneOffsetMinutes, requestSavedDishIds);
+        var request = new UpdateDishRequest(requestDescription, dinnerTimeHour, dinnerTimeMinute, requestSavedDishIds);
 
         // Determine the display description for optimistic cache update.
         var cacheDescription = savedDishIds is not null && savedDishIds.Count > 0

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 using Moq;
 
@@ -82,7 +83,7 @@ public class DayHandlerGuestTests
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         SetupPerson(guest);
         SetupAttendance(guest.Id, today, new AttendanceRecord(HouseholdId, guest.Id, today, AttendanceStatus.EatingIn, true, null));
 
@@ -139,7 +140,7 @@ public class DayHandlerGuestTests
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
         var actingId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(daysFromToday);
+        var date = HouseholdClock.GetToday().AddDays(daysFromToday);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, null);
 
@@ -162,7 +163,7 @@ public class DayHandlerGuestTests
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var date = HouseholdClock.GetToday().AddDays(-1);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, null);
 
@@ -202,7 +203,7 @@ public class DayHandlerGuestTests
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         SetupPerson(guest);
         SetupAttendance(guest.Id, today, null);
         SetupComment(guest.Id, today, null);
@@ -245,7 +246,7 @@ public class DayHandlerGuestTests
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
         var actingId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(daysFromToday);
+        var date = HouseholdClock.GetToday().AddDays(daysFromToday);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, new AttendanceRecord(HouseholdId, guest.Id, date, AttendanceStatus.EatingIn, false, null));
         SetupComment(guest.Id, date, null);
@@ -269,7 +270,7 @@ public class DayHandlerGuestTests
     {
         // Arrange.
         var guest = CreatePerson(PersonKind.Guest);
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var date = HouseholdClock.GetToday().AddDays(-1);
         SetupPerson(guest);
         SetupAttendance(guest.Id, date, new AttendanceRecord(HouseholdId, guest.Id, date, AttendanceStatus.EatingIn, false, null));
         SetupComment(guest.Id, date, null);
@@ -303,6 +304,49 @@ public class DayHandlerGuestTests
                 && y.TranslationKey == TranslationKeys.HistoryChefStatusChangedSelf
                 && JsonSerializer.Deserialize<Dictionary<string, string>>(y.Parameters)!["enabled"] == expectedEnabled),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>The chef toggle on an attending guest for today or a later day sends auto-notifications with the history entry.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public async Task UpsertGuestChefStatusAsync_TodayOrLater_SendsNotifications(int daysFromToday)
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        var actingId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(daysFromToday);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, date, new AttendanceRecord(HouseholdId, guest.Id, date, AttendanceStatus.EatingIn, false, null));
+
+        // Act.
+        await _sut.UpsertGuestChefStatusAsync(HouseholdId, date, guest.Id, true, actingId);
+
+        // Assert.
+        _pushHandlerMock.Verify(x => x.SendAutoNotificationsAsync(
+            HouseholdId,
+            actingId,
+            date,
+            TranslationKeys.HistoryChefStatusChanged,
+            It.IsAny<string>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>The chef toggle on an attending guest for a day in the past sends no notifications.</summary>
+    [Fact]
+    public async Task UpsertGuestChefStatusAsync_Yesterday_SendsNoNotifications()
+    {
+        // Arrange.
+        var guest = CreatePerson(PersonKind.Guest);
+        var date = HouseholdClock.GetToday().AddDays(-1);
+        SetupPerson(guest);
+        SetupAttendance(guest.Id, date, new AttendanceRecord(HouseholdId, guest.Id, date, AttendanceStatus.EatingIn, false, null));
+
+        // Act.
+        await _sut.UpsertGuestChefStatusAsync(HouseholdId, date, guest.Id, true, guest.Id);
+
+        // Assert.
+        VerifyNotificationsSent(Times.Never());
     }
 
     /// <summary>The chef toggle is rejected for a guest that does not attend.</summary>

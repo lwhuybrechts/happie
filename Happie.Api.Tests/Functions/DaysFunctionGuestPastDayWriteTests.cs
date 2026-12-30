@@ -4,6 +4,7 @@ using Happie.Api.Domain;
 using Happie.Api.Functions;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Microsoft.AspNetCore.Mvc;
@@ -170,7 +171,7 @@ public class DaysFunctionGuestPastDayWriteTests
         AssertForbidden(result);
     }
 
-    private static string PastDate => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5).ToString("yyyy-MM-dd");
+    private static string PastDate => HouseholdClock.GetToday().AddDays(-5).ToString("yyyy-MM-dd");
 
     private static void AssertForbidden(IActionResult result)
     {
@@ -210,7 +211,7 @@ public class DaysFunctionGuestPastDayWriteTests
     }
 
     private static AttendanceRecord CreateAttendanceRecord(Guid guestId) =>
-        new(Guid.NewGuid(), guestId, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5), AttendanceStatus.EatingIn, false, null);
+        new(Guid.NewGuid(), guestId, HouseholdClock.GetToday().AddDays(-5), AttendanceStatus.EatingIn, false, null);
 
     private static FunctionContext CreateGuestContext(Guid guestId) =>
         CreateContext(new Dictionary<object, object>

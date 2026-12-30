@@ -1,6 +1,7 @@
 using Happie.Api.Domain;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 using Moq;
 
@@ -31,7 +32,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var pastDate = today.AddDays(-5);
         var futureDate = today.AddDays(1);
 
@@ -56,7 +57,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var pastDate = today.AddDays(-5);
         var futureDate = today.AddDays(1);
 
@@ -81,7 +82,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var pastDate = today.AddDays(-3);
         var futureDate = today.AddDays(1);
 
@@ -107,7 +108,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
 
         SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>
         {
@@ -130,7 +131,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var futureDate1 = today.AddDays(1);
         var futureDate2 = today.AddDays(3);
 
@@ -158,7 +159,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var guest = CreatePerson(householdId, "Harry", PersonKind.Guest);
         SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>
         {
@@ -183,7 +184,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var guest = CreatePerson(householdId, "Harry", PersonKind.Guest);
         SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>
         {
@@ -208,7 +209,7 @@ public class DishStatisticsHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var savedDishId = Guid.NewGuid();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
         var housemate = CreatePerson(householdId, "Alice", PersonKind.Housemate);
         SetupRepositories(householdId, savedDishId, new List<DayPlanDishLink>());
         SetupPersons(householdId, new List<Housemate> { housemate }, new List<AttendanceRecord>());

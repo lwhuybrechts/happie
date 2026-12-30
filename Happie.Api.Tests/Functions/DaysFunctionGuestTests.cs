@@ -4,6 +4,7 @@ using Happie.Api.Domain;
 using Happie.Api.Functions;
 using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Happie.Shared.Domain;
 using Microsoft.AspNetCore.Mvc;
@@ -46,20 +47,35 @@ public class DaysFunctionGuestTests
         _dayHandlerMock.Verify(x => x.GetDayPlanAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>A guest can request yesterday (UTC), so guests in time zones behind UTC keep their own today.</summary>
+    /// <summary>A guest can request today in the household time zone.</summary>
     [Fact]
-    public async Task GetAsync_GuestYesterdayUtc_CallsHandler()
+    public async Task GetAsync_GuestToday_CallsHandler()
     {
         // Arrange.
         var context = CreateGuestContext(Guid.NewGuid());
-        var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1).ToString("yyyy-MM-dd");
+        var today = HouseholdClock.GetToday().ToString("yyyy-MM-dd");
         SetupGetDayPlan();
+
+        // Act.
+        var result = await _sut.GetAsync(HttpRequestFactory.Create<object?>(null), today, context, CancellationToken.None);
+
+        // Assert.
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    /// <summary>A guest that did not attend yesterday cannot request it: the earliest guest date is today, without a grace day.</summary>
+    [Fact]
+    public async Task GetAsync_GuestYesterdayNotAttended_ReturnsForbidden()
+    {
+        // Arrange.
+        var context = CreateGuestContext(Guid.NewGuid());
+        var yesterday = HouseholdClock.GetToday().AddDays(-1).ToString("yyyy-MM-dd");
 
         // Act.
         var result = await _sut.GetAsync(HttpRequestFactory.Create<object?>(null), yesterday, context, CancellationToken.None);
 
         // Assert.
-        Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(403, Assert.IsType<ObjectResult>(result).StatusCode);
     }
 
     /// <summary>A housemate can still request a past day plan.</summary>
@@ -134,7 +150,7 @@ public class DaysFunctionGuestTests
         var guestId = Guid.NewGuid();
         var context = CreateGuestContext(guestId);
         var request = HttpRequestFactory.Create(new UpdateCommentRequest("hi"));
-        SetupGetAttendance(guestId, new AttendanceRecord(Guid.NewGuid(), guestId, DateOnly.FromDateTime(DateTime.UtcNow), AttendanceStatus.EatingIn, false, null));
+        SetupGetAttendance(guestId, new AttendanceRecord(Guid.NewGuid(), guestId, HouseholdClock.GetToday(), AttendanceStatus.EatingIn, false, null));
         SetupUpsertComment(guestId, "hi");
 
         // Act.
@@ -403,7 +419,7 @@ public class DaysFunctionGuestTests
         var guestId = Guid.NewGuid();
         var context = CreateGuestContext(guestId);
         var request = HttpRequestFactory.Create(new UpdateCommentRequest("Hello"));
-        SetupGetAttendance(guestId, new AttendanceRecord(Guid.NewGuid(), guestId, DateOnly.FromDateTime(DateTime.UtcNow), AttendanceStatus.Unknown, false, null));
+        SetupGetAttendance(guestId, new AttendanceRecord(Guid.NewGuid(), guestId, HouseholdClock.GetToday(), AttendanceStatus.Unknown, false, null));
         SetupUpsertComment(guestId, "Hello");
 
         // Act.
@@ -413,9 +429,9 @@ public class DaysFunctionGuestTests
         Assert.IsType<NoContentResult>(result);
     }
 
-    private static string PastDate => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2).ToString("yyyy-MM-dd");
+    private static string PastDate => HouseholdClock.GetToday().AddDays(-2).ToString("yyyy-MM-dd");
 
-    private static string FutureDate => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1).ToString("yyyy-MM-dd");
+    private static string FutureDate => HouseholdClock.GetToday().AddDays(1).ToString("yyyy-MM-dd");
 
     private void SetupGetDayPlan()
     {

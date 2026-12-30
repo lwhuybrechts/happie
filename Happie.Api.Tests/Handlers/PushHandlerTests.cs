@@ -122,7 +122,7 @@ public class PushHandlerTests
         var householdId = Guid.NewGuid();
         var actorId = Guid.NewGuid();
         var otherHousemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         SetupActorAndOtherHousemateSubscriptions(householdId, actorId, otherHousemateId);
 
         // Act.
@@ -140,7 +140,7 @@ public class PushHandlerTests
         var householdId = Guid.NewGuid();
         var actorId = Guid.NewGuid();
         var otherHousemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         SetupActorAndOtherHousemateSubscriptions(householdId, actorId, otherHousemateId);
 
         // Act.
@@ -158,7 +158,7 @@ public class PushHandlerTests
         var householdId = Guid.NewGuid();
         var actorId = Guid.NewGuid();
         var recipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
 
         var recipientSubscription = CreateSubscription(householdId, recipientId);
 
@@ -192,7 +192,7 @@ public class PushHandlerTests
         var actorId = Guid.NewGuid();
         var dutchRecipientId = Guid.NewGuid();
         var englishRecipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryAttendanceSet;
         var parameters = """{"name":"Alice","status":"EatingIn"}""";
         SetupTwoRecipientsWithLocales(householdId, actorId, dutchRecipientId, englishRecipientId);
@@ -214,7 +214,7 @@ public class PushHandlerTests
         var actorId = Guid.NewGuid();
         var dutchRecipientId = Guid.NewGuid();
         var englishRecipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryAttendanceSet;
         var parameters = """{"name":"Alice","status":"EatingIn"}""";
         SetupTwoRecipientsWithLocales(householdId, actorId, dutchRecipientId, englishRecipientId);
@@ -236,7 +236,7 @@ public class PushHandlerTests
         var actorId = Guid.NewGuid();
         var subjectHousemateId = Guid.NewGuid();
         var recipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryAttendanceSet;
         var parameters = JsonSerializer.Serialize(new Dictionary<string, string>
         {
@@ -263,7 +263,7 @@ public class PushHandlerTests
         var actorId = Guid.NewGuid();
         var subjectHousemateId = Guid.NewGuid();
         var recipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryAttendanceSet;
         var parameters = JsonSerializer.Serialize(new Dictionary<string, string>
         {
@@ -288,7 +288,7 @@ public class PushHandlerTests
         var householdId = Guid.NewGuid();
         var actorId = Guid.NewGuid();
         var recipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryDishSet;
         var parameters = """{"description":"Pizza"}""";
         SetupActorAndOtherHousemateSubscriptions(householdId, actorId, recipientId);
@@ -308,7 +308,7 @@ public class PushHandlerTests
         var householdId = Guid.NewGuid();
         var actorId = Guid.NewGuid();
         var recipientId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        var date = HouseholdClock.GetToday();
         var translationKey = TranslationKeys.HistoryDishSet;
         var parameters = """{"description":"Pizza"}""";
         SetupActorAndOtherHousemateSubscriptions(householdId, actorId, recipientId);
@@ -616,7 +616,7 @@ public class PushHandlerTests
         SetupDisabledAndEnabledRecipients(householdId, actorId, disabledRecipientId, enabledRecipientId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(disabledRecipientId, Times.Never());
@@ -634,7 +634,7 @@ public class PushHandlerTests
         SetupDisabledAndEnabledRecipients(householdId, actorId, disabledRecipientId, enabledRecipientId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(enabledRecipientId, Times.Once());
@@ -658,7 +658,7 @@ public class PushHandlerTests
         SetupPushSend();
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryDishAndDinnerTimeSet, """{"description":"Pizza","time":"18:00"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryDishAndDinnerTimeSet, """{"description":"Pizza","time":"18:00"}""");
 
         // Assert.
         VerifySentTo(recipientId, Times.Once());
@@ -676,7 +676,7 @@ public class PushHandlerTests
         SetupDefaultAndFutureScopeRecipients(householdId, actorId, defaultScopeRecipientId, futureScopeRecipientId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday().AddDays(10), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(defaultScopeRecipientId, Times.Never());
@@ -694,7 +694,7 @@ public class PushHandlerTests
         SetupDefaultAndFutureScopeRecipients(householdId, actorId, defaultScopeRecipientId, futureScopeRecipientId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday().AddDays(10), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(futureScopeRecipientId, Times.Once());
@@ -718,7 +718,7 @@ public class PushHandlerTests
         SetupPushSend();
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday().AddDays(-1), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(recipientId, Times.Never());
@@ -747,7 +747,7 @@ public class PushHandlerTests
             .Returns(Task.CompletedTask);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         Assert.True(
@@ -765,7 +765,7 @@ public class PushHandlerTests
         SetupTwoRecipientsWithoutPreferences(householdId, actorId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()), Times.Once);
@@ -781,7 +781,7 @@ public class PushHandlerTests
         SetupTwoRecipientsWithoutPreferences(householdId, actorId);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         _notificationPreferencesRepositoryMock.Verify(x => x.GetAllAsync(householdId, It.IsAny<CancellationToken>()), Times.Once);
@@ -800,7 +800,7 @@ public class PushHandlerTests
 
         // Act.
         var exception = await Record.ExceptionAsync(() =>
-            _sut.SendAutoNotificationsAsync(householdId, Guid.NewGuid(), DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, string.Empty));
+            _sut.SendAutoNotificationsAsync(householdId, Guid.NewGuid(), HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, string.Empty));
 
         // Assert.
         Assert.Null(exception);
@@ -819,7 +819,7 @@ public class PushHandlerTests
         SetupGoneAndWorkingDevice(householdId, actorId, goneDevice, workingDevice);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(
@@ -840,7 +840,7 @@ public class PushHandlerTests
         SetupGoneAndWorkingDevice(householdId, actorId, goneDevice, workingDevice);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         _pushSubscriptionRepositoryMock.Verify(
@@ -915,7 +915,7 @@ public class PushHandlerTests
         SetupPushSend(workingDevice);
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(workingRecipientId, Times.Once());
@@ -935,7 +935,7 @@ public class PushHandlerTests
 
         // Act.
         var exception = await Record.ExceptionAsync(() =>
-            _sut.SendAutoNotificationsAsync(householdId, Guid.NewGuid(), DateOnly.FromDateTime(DateTime.UtcNow), TranslationKeys.HistoryAttendanceSet, string.Empty, cancellationTokenSource.Token));
+            _sut.SendAutoNotificationsAsync(householdId, Guid.NewGuid(), HouseholdClock.GetToday(), TranslationKeys.HistoryAttendanceSet, string.Empty, cancellationTokenSource.Token));
 
         // Assert.
         Assert.IsAssignableFrom<OperationCanceledException>(exception);
@@ -956,7 +956,7 @@ public class PushHandlerTests
         SetupPushSend();
 
         // Act.
-        await _sut.SendAutoNotificationsAsync(householdId, actorId, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
+        await _sut.SendAutoNotificationsAsync(householdId, actorId, HouseholdClock.GetToday().AddDays(1), TranslationKeys.HistoryAttendanceSet, """{"name":"Alice","status":"EatingIn"}""");
 
         // Assert.
         VerifySentTo(recipientId, Times.Once());

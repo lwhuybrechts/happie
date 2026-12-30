@@ -4,6 +4,7 @@ using Happie.Api.Handlers;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Shared.Contracts;
 using Happie.Api.Domain;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 using Moq;
 
@@ -62,7 +63,7 @@ public class DayHandlerTests
         SetupHistoryAdd();
 
         // Act.
-        await _sut.UpsertDishAsync(householdId, date, description, null, null, 0, actingHousemateId);
+        await _sut.UpsertDishAsync(householdId, date, description, null, null, actingHousemateId);
 
         // Assert.
         _dishRepositoryMock.Verify(
@@ -277,6 +278,48 @@ public class DayHandlerTests
         Assert.Equal(actingHousemateId, capturedEntry.ChangedByHousemateId);
     }
 
+    /// <summary>Deleting the dish of today or a later date sends automatic notifications with the dish deleted key.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public async Task DeleteDishAsync_TodayOrLater_SendsAutoNotifications(int daysFromToday)
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var actingHousemateId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(daysFromToday);
+        SetupGetDish(householdId, date, new DishRecord(householdId, date, "Pasta", actingHousemateId, DateTimeOffset.UtcNow, null, DateTimeOffset.UtcNow));
+        SetupDishDelete();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.DeleteDishAsync(householdId, date, actingHousemateId);
+
+        // Assert.
+        _pushHandlerMock.Verify(
+            x => x.SendAutoNotificationsAsync(householdId, actingHousemateId, date, TranslationKeys.HistoryDishDeleted, "{}", It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    /// <summary>Deleting the dish of a date in the past sends no automatic notification.</summary>
+    [Fact]
+    public async Task DeleteDishAsync_DateInPast_SendsNoAutoNotifications()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var actingHousemateId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(-1);
+        SetupGetDish(householdId, date, new DishRecord(householdId, date, "Pasta", actingHousemateId, DateTimeOffset.UtcNow, null, DateTimeOffset.UtcNow));
+        SetupDishDelete();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.DeleteDishAsync(householdId, date, actingHousemateId);
+
+        // Assert.
+        VerifyAutoNotificationsSent(householdId, null, date, Times.Never());
+    }
+
     /// <summary>UpsertAttendanceAsync stores the correct TranslationKey and Parameters.</summary>
     [Fact]
     public async Task UpsertAttendanceAsync_ValidInput_StoresCorrectTranslationKeyAndParameters()
@@ -324,7 +367,7 @@ public class DayHandlerTests
         SetupHistoryAddWithCapture(entry => capturedEntry = entry);
 
         // Act.
-        await _sut.UpsertDishAsync(householdId, date, description, null, null, 0, actingHousemateId);
+        await _sut.UpsertDishAsync(householdId, date, description, null, null, actingHousemateId);
 
         // Assert.
         Assert.NotNull(capturedEntry);
@@ -453,6 +496,47 @@ public class DayHandlerTests
             .ShouldEqual(parameters);
     }
 
+    /// <summary>A chef change for today or a later date sends automatic notifications for that date.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    public async Task UpsertChefStatusAsync_TodayOrLater_SendsAutoNotificationsForThatDate(int daysFromToday)
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        var actingHousemateId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(daysFromToday);
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupChefStatusUpsert();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.UpsertChefStatusAsync(householdId, date, housemateId, true, actingHousemateId);
+
+        // Assert.
+        VerifyAutoNotificationsSent(householdId, actingHousemateId, date, Times.Once());
+    }
+
+    /// <summary>A chef change for a date in the past sends no automatic notification.</summary>
+    [Fact]
+    public async Task UpsertChefStatusAsync_DateInPast_SendsNoAutoNotifications()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var housemateId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(-1);
+        SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
+        SetupChefStatusUpsert();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.UpsertChefStatusAsync(householdId, date, housemateId, true, Guid.NewGuid());
+
+        // Assert.
+        VerifyAutoNotificationsSent(householdId, null, date, Times.Never());
+    }
+
     /// <summary>GetDayPlanAsync returns raw TranslationKey and Parameters in HistoryEntryDto without resolution.</summary>
     [Fact]
     public async Task GetDayPlanAsync_HistoryEntries_ReturnsRawTranslationKeyAndParameters()
@@ -536,7 +620,7 @@ public class DayHandlerTests
         var householdId = Guid.NewGuid();
         var housemateId = Guid.NewGuid();
         var actingHousemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
+        var date = HouseholdClock.GetToday().AddDays(30);
 
         SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
         SetupGetAttendance(householdId, date, housemateId, null);
@@ -557,7 +641,7 @@ public class DayHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var housemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var date = HouseholdClock.GetToday().AddDays(-1);
 
         SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
         SetupGetAttendance(householdId, date, housemateId, null);
@@ -579,7 +663,7 @@ public class DayHandlerTests
         var householdId = Guid.NewGuid();
         var housemateId = Guid.NewGuid();
         var actingHousemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
+        var date = HouseholdClock.GetToday().AddDays(30);
 
         SetupGetHousemate(householdId, housemateId, CreateHousemate(householdId, housemateId));
         SetupCommentUpsert();
@@ -599,13 +683,13 @@ public class DayHandlerTests
         // Arrange.
         var householdId = Guid.NewGuid();
         var actingHousemateId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(30);
+        var date = HouseholdClock.GetToday().AddDays(30);
 
         SetupDishUpsert();
         SetupHistoryAdd();
 
         // Act.
-        await _sut.UpsertDishAsync(householdId, date, "Pizza", null, null, 0, actingHousemateId);
+        await _sut.UpsertDishAsync(householdId, date, "Pizza", null, null, actingHousemateId);
 
         // Assert.
         VerifyAutoNotificationsSent(householdId, actingHousemateId, date, Times.Once());
@@ -617,13 +701,48 @@ public class DayHandlerTests
     {
         // Arrange.
         var householdId = Guid.NewGuid();
-        var date = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        var date = HouseholdClock.GetToday().AddDays(-1);
 
         SetupDishUpsert();
         SetupHistoryAdd();
 
         // Act.
-        await _sut.UpsertDishAsync(householdId, date, "Pizza", null, null, 0, Guid.NewGuid());
+        await _sut.UpsertDishAsync(householdId, date, "Pizza", null, null, Guid.NewGuid());
+
+        // Assert.
+        VerifyAutoNotificationsSent(householdId, null, date, Times.Never());
+    }
+
+    /// <summary>A dinner time change for a date far ahead sends automatic notifications, because only the recipients' date scope limits them.</summary>
+    [Fact]
+    public async Task UpsertDishAsync_DinnerTimeChangedOnDateFarInFuture_SendsAutoNotificationsForThatDate()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var actingHousemateId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(30);
+        SetupDishUpsert();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.UpsertDishAsync(householdId, date, null, null, new TimeOnly(18, 30), actingHousemateId);
+
+        // Assert.
+        VerifyAutoNotificationsSent(householdId, actingHousemateId, date, Times.Once());
+    }
+
+    /// <summary>A dinner time change for a date in the past sends no automatic notification.</summary>
+    [Fact]
+    public async Task UpsertDishAsync_DinnerTimeChangedOnDateInPast_SendsNoAutoNotifications()
+    {
+        // Arrange.
+        var householdId = Guid.NewGuid();
+        var date = HouseholdClock.GetToday().AddDays(-1);
+        SetupDishUpsert();
+        SetupHistoryAdd();
+
+        // Act.
+        await _sut.UpsertDishAsync(householdId, date, null, null, new TimeOnly(18, 30), Guid.NewGuid());
 
         // Assert.
         VerifyAutoNotificationsSent(householdId, null, date, Times.Never());

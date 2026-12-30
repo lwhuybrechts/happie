@@ -1,0 +1,1 @@
+The 6-hour notification window and the `timezoneOffsetMinutes` request field described in these documents were removed. A dinner time change now notifies like every other automatic type: `DayHandler` gates on "today or later" and `PushHandler` applies each recipient's date scope. The text in `requirements.md`, `design.md` and `tasks.md` is kept as the original design.

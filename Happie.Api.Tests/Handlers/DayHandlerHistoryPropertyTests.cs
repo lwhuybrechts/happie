@@ -36,7 +36,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, description, null, dinnerTime, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, description, null, dinnerTime, actingHousemateId);
 
                 // Assert.
                 return (capturedEntries().Count == 0)
@@ -67,7 +67,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, newDescription, null, dinnerTime, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, newDescription, null, dinnerTime, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();
@@ -106,7 +106,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, description, null, newDinnerTime, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, description, null, newDinnerTime, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();
@@ -144,7 +144,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, description, null, null, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, description, null, null, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();
@@ -183,7 +183,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, newDescription, null, newDinnerTime, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, newDescription, null, newDinnerTime, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();
@@ -223,7 +223,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, newDescription, null, null, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, newDescription, null, null, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();
@@ -259,7 +259,7 @@ public class DayHandlerHistoryPropertyTests
                 var (sut, capturedEntries) = CreateSutWithDishCapture(existingDish);
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, input.NewDescription, null, input.NewDinnerTime, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, input.NewDescription, null, input.NewDinnerTime, actingHousemateId);
 
                 // Assert.
                 var entries = capturedEntries();

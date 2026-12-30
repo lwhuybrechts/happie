@@ -128,7 +128,9 @@ fileMatchPattern: "**/Handlers/**,**/Functions/**,**/Domain/**,**/*.razor,**/Con
 
 ## Automatic Push Notifications (on Day_Plan changes)
 
-- Triggered automatically when any Day_Plan field (attendance, dish, dinner time, comment, chef, guests) changes for today or a later date. `DayHandler` gates on "today or later"; `PushHandler` applies each recipient's date scope. The 6-hour window for dinner time changes stays in `DayHandler`
+- Triggered automatically when any Day_Plan field (attendance, dish, dinner time, comment, chef, guests) changes for today or a later date. `DayHandler` gates on "today or later"; `PushHandler` applies each recipient's date scope. Dinner time changes follow the same rule, with no time window and no client timezone offset. Removing the dish (`DELETE /dish`) and chef changes (housemate and guest) notify too
+- "Today" for these checks and for the Today/Tomorrow prefix is the date in the household time zone (`HouseholdClock.GetToday()`, Europe/Amsterdam), not the UTC date. Every server-side "today" uses it, also the earliest guest date (`GuestSessionGuard.GetEarliestGuestDate`, today without a grace day) and the "up to today" cap in dish statistics
+- Clearing only the dinner time never notifies. When the dish changes in the same save, the notification covers the dish only
 - `NotificationTypeResolver` maps the history translation key to its `NotificationType` list. `HistoryDishAndDinnerTimeSet` maps to `Dish` and `DinnerTime`. An unmapped key throws `InvalidOperationException`, so a new key needs a mapping
 - Recipients: every person with at least one subscription EXCEPT the one who made the change, who has at least one resolved type enabled with the date inside that type's `DateScope` (`DateScopeEvaluator.IsInScope`)
 - `DateScope.TodayAndTomorrow` (default) covers today and tomorrow; `TodayAndFuture` covers today and every later date. Past dates are never in scope

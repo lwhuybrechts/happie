@@ -2,7 +2,7 @@
 
 ## Overview
 
-Guest sessions are limited to the earliest guest date (yesterday in UTC, see `DaysFunction.GetEarliestGuestDate`) and later. This feature separates reading from writing for a guest:
+Guest sessions are limited to the earliest guest date (originally yesterday in UTC; now today in the household time zone, see `GuestSessionGuard.GetEarliestGuestDate` and `HouseholdClock`) and later. This feature separates reading from writing for a guest:
 
 - **Reading** a day plan or calendar day before the earliest guest date is allowed when the guest has an attendance record on that date that counts as attending (`AttendanceRecord.IsGuestAttending`).
 - **Writing** to a day before the earliest guest date stays forbidden for guests, whether or not they attended.

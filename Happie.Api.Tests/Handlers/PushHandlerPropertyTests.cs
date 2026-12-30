@@ -98,7 +98,7 @@ public class PushHandlerPropertyTests
                 // Arrange.
                 var householdId = Guid.NewGuid();
                 var actorId = Guid.NewGuid();
-                var date = DateOnly.FromDateTime(DateTime.UtcNow);
+                var date = HouseholdClock.GetToday();
 
                 var otherIds = Enumerable.Range(0, housemateCount).Select(_ => Guid.NewGuid()).ToList();
                 var allSubscriptions = otherIds
@@ -193,7 +193,7 @@ public class PushHandlerPropertyTests
                 var householdId = Guid.NewGuid();
                 var actorId = Guid.NewGuid();
                 var recipientId = Guid.NewGuid();
-                var date = DateOnly.FromDateTime(DateTime.UtcNow);
+                var date = HouseholdClock.GetToday();
 
                 SetupGetAllSubscriptions(householdId, new List<Domain.PushSubscription> { CreateSubscription(householdId, recipientId) });
                 SetupGetAllPreferences(householdId, new List<NotificationPreferences>());
@@ -288,7 +288,7 @@ public class PushHandlerPropertyTests
     private static Arbitrary<DateOnly> DateOnlyArb()
     {
         // Dates from today up to a year ahead, because automatic notifications are only sent for today or later.
-        var minDay = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber;
+        var minDay = HouseholdClock.GetToday().DayNumber;
         var maxDay = minDay + 365;
 
         var gen = Gen.Choose(minDay, maxDay).Select(DateOnly.FromDayNumber);

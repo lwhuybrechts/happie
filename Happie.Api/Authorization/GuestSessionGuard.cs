@@ -1,5 +1,6 @@
 using Happie.Api.Constants;
 using Happie.Api.Infrastructure.Repositories;
+using Happie.Api.Services;
 using Happie.Shared.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -19,12 +20,8 @@ public static class GuestSessionGuard
         context.Items.TryGetValue(FunctionContextKeys.Role, out var role)
         && role as string == SessionClaims.GuestRoleValue;
 
-    /// <summary>
-    /// Returns the earliest date a guest session may access: yesterday in UTC. Local today is never
-    /// earlier than that in any time zone, so no guest is locked out of its own today, at the cost
-    /// of sometimes showing one extra past day.
-    /// </summary>
-    public static DateOnly GetEarliestGuestDate() => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+    /// <summary>Returns the earliest date a guest session may access: today in the household time zone.</summary>
+    public static DateOnly GetEarliestGuestDate() => HouseholdClock.GetToday();
 
     /// <summary>
     /// Returns a 403 result when a guest session requests a date before <paramref name="earliestDate"/>,

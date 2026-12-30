@@ -85,7 +85,7 @@ public class DayPropertyTests
                 await _housemateRepository.UpsertAsync(housemate);
 
                 // Act.
-                await _sut.UpsertDishAsync(householdId, date, description, null, null, 0, housemateId);
+                await _sut.UpsertDishAsync(householdId, date, description, null, null, housemateId);
                 var fetched = await _dishRepository.GetAsync(householdId, date);
 
                 // Clean up.
@@ -118,7 +118,7 @@ public class DayPropertyTests
                 await _housemateRepository.UpsertAsync(housemate);
 
                 // Act.
-                await _sut.UpsertDishAsync(householdId, date, description, null, null, 0, housemateId);
+                await _sut.UpsertDishAsync(householdId, date, description, null, null, housemateId);
                 await _sut.DeleteDishAsync(householdId, date, housemateId);
 
                 var dayPlan = await _sut.GetDayPlanAsync(householdId, date);

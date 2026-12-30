@@ -82,7 +82,7 @@ public class DayHandlerPropertyTests
                 var (sut, capturedEntry) = CreateSutForDish();
 
                 // Act.
-                await sut.UpsertDishAsync(householdId, date, description, null, null, 0, actingHousemateId);
+                await sut.UpsertDishAsync(householdId, date, description, null, null, actingHousemateId);
 
                 // Assert.
                 var entry = capturedEntry();

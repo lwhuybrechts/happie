@@ -1,6 +1,7 @@
 using Happie.Api.Domain;
 using Happie.Api.Infrastructure.Repositories;
 using Happie.Api.Results;
+using Happie.Api.Services;
 using Happie.Shared.Domain;
 
 namespace Happie.Api.Handlers;
@@ -59,7 +60,7 @@ public class DishStatisticsHandler : IDishStatisticsHandler
             .ToList();
 
         // Only consider days up to today (exclude future-planned dates).
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = HouseholdClock.GetToday();
 
         // All cooking days for this dish (distinct dates, up to today).
         var allCookingDays = dishLinks
