@@ -71,7 +71,7 @@ public class CalendarPageGuestTests : BunitContext
         var navigationManager = (BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
 
         // Act.
-        cut.Find("button.calendar-grid__cell").Click();
+        await cut.Find("button.calendar-grid__cell").ClickAsync();
 
         // Assert.
         Assert.EndsWith("/day/2020-03-10", navigationManager.History.Last().Uri);

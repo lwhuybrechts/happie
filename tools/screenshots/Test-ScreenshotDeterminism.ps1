@@ -7,8 +7,8 @@
     Capture the two sets on the same code first, for example with mode focused and a few states, using two labels:
 
         $env:HAPPIE_SCREENSHOT_MODE = "focused"; $env:HAPPIE_SCREENSHOT_STATES = "confirm-modal-housemate,donut-chart-info-open,day-plan-history,cook-ratio-ring"
-        $env:HAPPIE_SCREENSHOT_LABEL = "determinism-a"; dotnet test Happie.E2ETests --filter "Category=Screenshots"
-        $env:HAPPIE_SCREENSHOT_LABEL = "determinism-b"; dotnet test Happie.E2ETests --filter "Category=Screenshots"
+        $env:HAPPIE_SCREENSHOT_LABEL = "determinism-a"; dotnet test --project Happie.E2ETests --filter-trait "Category=Screenshots"
+        $env:HAPPIE_SCREENSHOT_LABEL = "determinism-b"; dotnet test --project Happie.E2ETests --filter-trait "Category=Screenshots"
         ./tools/screenshots/Test-ScreenshotDeterminism.ps1 -Feature dark-mode -LabelA determinism-a -LabelB determinism-b
 #>
 [CmdletBinding()]

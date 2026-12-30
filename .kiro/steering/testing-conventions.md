@@ -12,6 +12,15 @@ fileMatchPattern: "**/*Tests*/**,**/*Test*/**"
 - Each property test must be tagged: `// Feature: happie, Property {N}: {property_text}`
 - Both client-side and server-side validation must be enforced for all field length rules
 
+## Running tests
+
+All test projects use xUnit v3 (`xunit.v3`, property tests through `FsCheck.Xunit.v3`) on Microsoft Testing Platform (MTP). `global.json` turns on the MTP mode of `dotnet test`, so every test project must support MTP; a VSTest-only project makes `dotnet test` fail. The projects have no `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio` or `coverlet.collector`: Visual Studio runs xUnit v3 projects through MTP, and the Kiro IDE has no .NET test explorer.
+
+- Run a project with `dotnet test --project Happie.Web.Tests` (not `dotnet test Happie.Web.Tests`).
+- Filter with the xUnit options instead of `--filter`: `--filter-class`, `--filter-method`, `--filter-namespace`, `--filter-trait "Category=Screenshots"` or `--filter-query`. Several values can follow one option: `--filter-class Namespace.ClassA Namespace.ClassB`.
+- VSTest options such as `--logger` and `--verbosity normal` do not apply. `--output Detailed` also lists passed tests.
+- A run with a failed test exits with code 2.
+
 ## Shared test helpers
 
 Helpers shared across multiple test classes MUST live in their own file, not be duplicated. For example, `HttpRequestFactory` in `Happie.Api.Tests/Functions/` provides `HttpRequestFactory.Create<T>(body)` for all function tests that need to build an `HttpRequest` with a JSON body.
@@ -244,7 +253,7 @@ When port 10202 is already in use, the run fails at once with a message: a run t
 
 **When to run them (MUST follow):** Run `Happie.Api.IntegrationTests` in addition to the unit tests whenever a change touches repositories, entities, mappers, handlers, statistics, the calendar or day plan, `Program.cs` registrations, or a task that lists integration or property tests. Do this before reporting the task as done, not only when the task text explicitly says "integration tests". Mention in the final report which test projects ran and their results.
 
-**Progress:** every test project sets `VSTestLogger` to `console;verbosity=normal`, so `dotnet test` prints a line for every finished test. Keep that setting in new test projects.
+**Progress:** in a terminal, `dotnet test` shows a live counter per test project (`[✓293/x0/↓0] Happie.Web.Tests.dll (23s)`), and every failed test with its name, error and stack trace. No project setting is needed for this; do not add `VSTestLogger` or other VSTest settings, because the projects run on Microsoft Testing Platform (see "Running tests").
 
 ## Integration tests — disable parallel execution (MUST follow)
 
@@ -268,14 +277,14 @@ This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any n
 
 `Happie.E2ETests` runs the real app in headless Chromium, at a phone and a desktop viewport. Use it for behavior that bUnit cannot see because bUnit has no browser: layout and scrolling, touch gestures and swiping, body scroll lock, and anything that depends on JavaScript in `wwwroot`.
 
-**When to run them (MUST follow):** run `dotnet test Happie.E2ETests` before reporting a task as done whenever a change touches modals (`ModalShell` and everything built on it), swipe or touch handling, scroll behavior, `wwwroot/index.html` or `wwwroot/js/`, or the CSS layout of a page. Do not ask the user to check these by hand when an end-to-end test can check them; add a test instead. Mention the result in the final report.
+**When to run them (MUST follow):** run `dotnet test --project Happie.E2ETests` before reporting a task as done whenever a change touches modals (`ModalShell` and everything built on it), swipe or touch handling, scroll behavior, `wwwroot/index.html` or `wwwroot/js/`, or the CSS layout of a page. Do not ask the user to check these by hand when an end-to-end test can check them; add a test instead. Mention the result in the final report.
 
 **How it runs:** `HappieAppFixture` starts a private copy of the app for every run and never reuses a server it did not start, so a developer can keep the app running on the usual ports (API 7071, dev server 5195, Azurite 10000-10002) while the tests run, and the local data stays untouched:
 - It builds the current `Happie.Api` and `Happie.Web` code into `bin/<configuration>/net10.0/app-under-test/` of the test project (`dotnet build --artifacts-path`), so the build never touches the `bin` folders of a running app. The build sets `WasmApplicationEnvironmentName=E2E`, so the Blazor app loads `wwwroot/appsettings.E2E.json` and calls the test API. That file is not published.
 - It starts Azurite with an empty data folder on ports 10100-10102 (`HappieAppFixture.StorageConnectionString`), the API on port 7171 (`HappieAppFixture.ApiUrl`; storage settings and CORS come from environment variables and command line options, which take precedence over `local.settings.json`) and the dev server on port 5295 (`HappieAppFixture.WebUrl`). It stops them afterwards, also when the start fails.
 - When one of these ports is already in use, the run fails at once: a run that was stopped halfway may have left a server running. Stop that process and run the tests again.
 - It opens the app once in the browser and fails the run within 10 seconds when Blazor does not start or does not load `appsettings.E2E.json`, with the failed requests and browser errors in the message.
-- It reports every start-up step with the elapsed seconds (`[E2E 8.0 s] Build done ...`, through `diagnosticMessages` in `xunit.runner.json`), and the console logger prints every finished test.
+- It writes every start-up step with the elapsed seconds to the console (`[E2E 8.0 s] Build done ...`), which `dotnet test` shows live above the progress counter. Do not use xUnit diagnostic messages (`IMessageSink`, `diagnosticMessages`) for this: `dotnet test` in MTP mode does not show them.
 
 It seeds the test household (password `happie`) and long lists of saved dishes and guests through the API, then puts the login state in `localStorage`, so tests start logged in as Alice. Code that reads or writes test data directly uses `HappieAppFixture.StorageConnectionString` and `HappieAppFixture.ApiUrl`, never the default ports. One-time setup on a new machine: build the project, then run `bin/Debug/net10.0/playwright.ps1 install chromium`.
 
@@ -291,7 +300,7 @@ It seeds the test household (password `happie`) and long lists of saved dishes a
 - Tests create their own throwaway data when they change or delete it, so they never depend on each other.
 - A dialog that a layout component (`Sidebar`, `MobileHeader`, `MobileBottomNav`) can open needs a layout switch test: open the dialog, resize the viewport across 641px (desktop to phone size and back) and assert that the dialog stays visible and keeps its state. The matching bUnit test (state in a service or host, no dialog inside the layout components) is described in `bunit-testing.md`.
 
-**Parallel execution:** the project uses xUnit v3 (`xunit.v3.mtp-off`, so it keeps the VSTest runner like the other test projects) and runs up to 4 tests at the same time, also within a class. Booting the Blazor app takes about 2 seconds of every test, so more parallel tests barely help. Every test has its own browser context, so tests must not depend on shared page state, and they must cope with slower responses under load: wait for loading to finish (as `ModalScenarios.OpenAsync` does for the add guest dialog) before measuring. A test that depends on timing, such as `GuestSelectionModalOpenTests`, uses `DisableParallelization = true` so it runs alone after the others.
+**Parallel execution:** the project runs up to 4 tests at the same time, also within a class. Booting the Blazor app takes about 2 seconds of every test, so more parallel tests barely help. Every test has its own browser context, so tests must not depend on shared page state, and they must cope with slower responses under load: wait for loading to finish (as `ModalScenarios.OpenAsync` does for the add guest dialog) before measuring. A test that depends on timing, such as `GuestSelectionModalOpenTests`, uses `DisableParallelization = true` so it runs alone after the others.
 
 **Devices:** every test that does not depend on touch runs on both `DeviceType.Phone` (390×844, touch, mobile header and bottom nav) and `DeviceType.Desktop` (1280×800, mouse, sidebar). The app switches layout at 641 pixels, so a dialog can break in one layout only. Swipe tests run on the phone only, because swiping is touch-only.
 

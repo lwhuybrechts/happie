@@ -6,7 +6,7 @@ namespace Happie.E2ETests;
 
 // Captures a screenshot set for a visual review (see .kiro/steering/screenshot-comparison.md). The pipeline never runs these tests: they are skipped unless the
 // environment variable HAPPIE_SCREENSHOT_LABEL is set to a set label. For example:
-//   $env:HAPPIE_SCREENSHOT_LABEL = "before"; dotnet test Happie.E2ETests --filter "Category=Screenshots"
+//   $env:HAPPIE_SCREENSHOT_LABEL = "before"; dotnet test --project Happie.E2ETests --filter-trait "Category=Screenshots"
 // HAPPIE_SCREENSHOT_MODE selects the mode (see ScreenshotModes), which decides the manifest in the Screenshots folder, so every set of a mode contains the same files.
 [Trait("Category", "Screenshots")]
 public class ScreenshotCaptureTests

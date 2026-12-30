@@ -40,7 +40,7 @@ $env:HAPPIE_SCREENSHOT_MODE = "focused"
 $env:HAPPIE_SCREENSHOT_FEATURE = "my-feature"
 $env:HAPPIE_SCREENSHOT_STATES = "settings-modal-default,dish-stats-populated"
 $env:HAPPIE_SCREENSHOT_VIEWPORTS = "desktop"
-dotnet test Happie.E2ETests --filter "Category=Screenshots"
+dotnet test --project Happie.E2ETests --filter-trait "Category=Screenshots"
 ./tools/screenshots/New-ScreenshotIndex.ps1 -Feature my-feature -Labels before,after -Mode focused -StatePrefix settings-modal-default,dish-stats-populated
 ```
 
@@ -104,7 +104,7 @@ The capture runs through `dotnet test` and is skipped unless `HAPPIE_SCREENSHOT_
 $env:HAPPIE_SCREENSHOT_LABEL = "before"
 $env:HAPPIE_SCREENSHOT_MODE = "design"
 $env:HAPPIE_SCREENSHOT_FEATURE = "my-feature"
-dotnet test Happie.E2ETests --filter "Category=Screenshots"
+dotnet test --project Happie.E2ETests --filter-trait "Category=Screenshots"
 ```
 
 | Variable | Meaning | Default |

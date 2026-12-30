@@ -35,20 +35,20 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Run API tests
-        run: dotnet test Happie.Api.Tests --configuration Release --no-build --verbosity normal
+        run: dotnet test --project Happie.Api.Tests --configuration Release --no-build
 
       - name: Run Shared tests
-        run: dotnet test Happie.Shared.Tests --configuration Release --no-build --verbosity normal
+        run: dotnet test --project Happie.Shared.Tests --configuration Release --no-build
 
       - name: Run Web tests
-        run: dotnet test Happie.Web.Tests --configuration Release --no-build --verbosity normal
+        run: dotnet test --project Happie.Web.Tests --configuration Release --no-build
 
       # The integration tests start their own Azurite on test ports (IntegrationStorage), so it only has to be installed.
       - name: Install Azurite
         run: npm install -g azurite
 
       - name: Run Integration tests
-        run: dotnet test Happie.Api.IntegrationTests --configuration Release --no-build --verbosity normal
+        run: dotnet test --project Happie.Api.IntegrationTests --configuration Release --no-build
 
       - name: Compute version
         id: version
@@ -156,7 +156,7 @@ jobs:
         run: pwsh Happie.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Run end-to-end tests
-        run: dotnet test Happie.E2ETests --configuration Release --no-build --verbosity normal
+        run: dotnet test --project Happie.E2ETests --configuration Release --no-build
 
   deploy-swa:
     runs-on: ubuntu-latest

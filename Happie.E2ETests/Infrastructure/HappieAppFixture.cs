@@ -4,8 +4,6 @@ using System.Text.Json;
 using Azure.Data.Tables;
 using Happie.Shared.Contracts;
 using Microsoft.Playwright;
-using Xunit.Sdk;
-using Xunit.v3;
 
 namespace Happie.E2ETests.Infrastructure;
 
@@ -68,18 +66,11 @@ public sealed class HappieAppFixture : IAsyncLifetime
     private static readonly TimeSpan AppBootTimeout = TimeSpan.FromSeconds(10);
 
     private readonly List<ManagedProcess> _startedProcesses = [];
-    private readonly IMessageSink _messageSink;
     private readonly Stopwatch _startStopwatch = new();
     private IPlaywright? _playwright;
     private IBrowser? _browser;
     private string _repositoryRoot = string.Empty;
     private string _appDirectory = string.Empty;
-
-    /// <summary>Initializes a new instance of <see cref="HappieAppFixture"/> that reports its start-up steps to the test output.</summary>
-    public HappieAppFixture(IMessageSink messageSink)
-    {
-        _messageSink = messageSink;
-    }
 
     /// <summary>The folder that holds Happie.slnx.</summary>
     public string RepositoryRoot => _repositoryRoot;
@@ -191,9 +182,10 @@ public sealed class HappieAppFixture : IAsyncLifetime
         return string.Join(Environment.NewLine, statements) + Environment.NewLine + LocaleScript;
     }
 
-    // Writes a start-up step to the test output, with the seconds since the start, so a long start shows where it is.
+    // Writes a start-up step to the console, with the seconds since the start, so a long start shows where it is. dotnet test
+    // shows the console output of the test process live, but does not show xUnit diagnostic messages.
     private void Report(string message) =>
-        _messageSink.OnMessage(new DiagnosticMessage(string.Create(CultureInfo.InvariantCulture, $"[E2E {_startStopwatch.Elapsed.TotalSeconds,5:0.0} s] {message}")));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[E2E {_startStopwatch.Elapsed.TotalSeconds,5:0.0} s] {message}"));
 
     // The test run never reuses a server it did not start, because that server can run other code or other data.
     private static async Task EnsurePortsFreeAsync(params int[] ports)
