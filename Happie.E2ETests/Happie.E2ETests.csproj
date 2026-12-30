@@ -7,6 +7,8 @@
     <IsPackable>false</IsPackable>
     <!-- xUnit v3 test projects are executables. This project uses v3 for its assembly fixture, which shares one app across test classes that run in parallel. -->
     <OutputType>Exe</OutputType>
+    <!-- Prints every finished test and the start-up steps of the fixture, so a long run shows how far it is. -->
+    <VSTestLogger>console%3Bverbosity=normal</VSTestLogger>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,6 +35,7 @@
     <None Update="Screenshots\screenshot-manifest*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

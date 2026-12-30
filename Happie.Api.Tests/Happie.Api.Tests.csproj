@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- Prints every finished test, so a long run shows how far it is. -->
+    <VSTestLogger>console%3Bverbosity=normal</VSTestLogger>
   </PropertyGroup>
 
   <ItemGroup>

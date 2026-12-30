@@ -32,8 +32,7 @@ internal sealed class PublicDishTestServices
     /// <summary>Initializes the services and truncates every table they use.</summary>
     public PublicDishTestServices()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         TableServiceClient = new TableServiceClient(connectionString);
 

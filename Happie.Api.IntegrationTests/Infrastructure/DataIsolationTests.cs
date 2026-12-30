@@ -24,8 +24,7 @@ public class DataIsolationTests
     /// <summary>Initializes a new instance of <see cref="DataIsolationTests"/> and truncates all relevant tables.</summary>
     public DataIsolationTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         _tableServiceClient = new TableServiceClient(connectionString);
 

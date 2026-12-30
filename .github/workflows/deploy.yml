@@ -43,12 +43,9 @@ jobs:
       - name: Run Web tests
         run: dotnet test Happie.Web.Tests --configuration Release --no-build --verbosity normal
 
+      # The integration tests start their own Azurite on test ports (IntegrationStorage), so it only has to be installed.
       - name: Install Azurite
         run: npm install -g azurite
-
-      - name: Start Azurite
-        run: azurite --silent &
-        shell: bash
 
       - name: Run Integration tests
         run: dotnet test Happie.Api.IntegrationTests --configuration Release --no-build --verbosity normal
@@ -111,7 +108,7 @@ jobs:
           if-no-files-found: error
 
   # Runs the Playwright end-to-end tests against the full local stack, in parallel with build-and-test.
-  # The test fixture starts Azurite, the Functions API and the Blazor dev server itself.
+  # The test fixture builds the API and the Blazor app and starts them with its own Azurite on test ports.
   e2e-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -129,6 +126,7 @@ jobs:
         run: npm install -g azurite azure-functions-core-tools@4 --unsafe-perm true
 
       # local.settings.json is not in source control. These values are throwaway test values for this run only.
+      # The fixture overrides the storage settings and CORS with the values of its test ports.
       - name: Create local API settings
         shell: bash
         run: |

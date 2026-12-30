@@ -22,8 +22,7 @@ public class GuestPastDatePropertyTests
     /// <summary>Initializes a new instance of <see cref="GuestPastDatePropertyTests"/> and truncates all relevant tables.</summary>
     public GuestPastDatePropertyTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         var tableServiceClient = new TableServiceClient(connectionString);
 

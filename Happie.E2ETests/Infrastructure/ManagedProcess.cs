@@ -49,6 +49,26 @@ public sealed class ManagedProcess : IDisposable
         return managedProcess;
     }
 
+    /// <summary>
+    /// Waits until the process exits and returns its exit code. Throws a <see cref="TimeoutException"/> when it runs longer than the timeout.
+    /// Checks <see cref="Process.HasExited"/> instead of <see cref="Process.WaitForExitAsync(CancellationToken)"/>, which also waits until the
+    /// redirected output closes: build servers that dotnet build leaves running keep that output open.
+    /// </summary>
+    public async Task<int> WaitForExitAsync(TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+
+        while (!_process.HasExited)
+        {
+            if (DateTime.UtcNow >= deadline)
+                throw new TimeoutException($"The process did not exit within {timeout.TotalSeconds:0} seconds.{Environment.NewLine}{RecentOutput}");
+
+            await Task.Delay(200);
+        }
+
+        return _process.ExitCode;
+    }
+
     public void Dispose()
     {
         try

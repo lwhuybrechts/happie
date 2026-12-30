@@ -26,8 +26,7 @@ public class GuestDeletePropertyTests
     /// <summary>Initializes a new instance of <see cref="GuestDeletePropertyTests"/> and truncates all relevant tables.</summary>
     public GuestDeletePropertyTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         var tableServiceClient = new TableServiceClient(connectionString);
 

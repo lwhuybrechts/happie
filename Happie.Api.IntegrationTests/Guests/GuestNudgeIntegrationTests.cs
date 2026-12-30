@@ -27,8 +27,7 @@ public class GuestNudgeIntegrationTests
     /// <summary>Initializes a new instance of <see cref="GuestNudgeIntegrationTests"/> and truncates all relevant tables.</summary>
     public GuestNudgeIntegrationTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         var tableServiceClient = new TableServiceClient(connectionString);
 

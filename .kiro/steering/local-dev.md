@@ -63,14 +63,6 @@ The seed script also fills the public dishes feature. It references the built `H
 - **Compare flow**: use the test household's **Lasagne** (`00000000-0000-0000-0000-000000000013`, with a recipe). Alpha and Beta hold a public Lasagne with different content from it and from each other, so Compare shows the variant picker with two versions. The test household's Lasagne is **public**, so it is also part of the index (3 households).
 - Other data in the local database (for example leftovers of the screenshot seed) also shows up on the public dishes page.
 
-## Re-seed After Integration Tests
+## Tests and the Local App
 
-Integration tests truncate Azure Table Storage tables as part of their setup. This leaves the local database empty after a test run, which breaks manual testing (login fails because no household exists).
-
-**After running integration tests, ALWAYS re-seed the database:**
-
-```bash
-dotnet-script Happie.Api.IntegrationTests/Scripts/seed-local.csx
-```
-
-When asked to run integration tests (e.g., `dotnet test` on the integration test project), always follow up with the seed script so the local environment remains usable for manual testing.
+The integration tests and the end-to-end tests start their own Azurite (and for the end-to-end tests their own API and dev server) on test ports, built from the current code. They never use or change the app on ports 7071 and 5195 or the local database on the default Azurite ports, so the app can keep running while tests run, and the database needs no re-seeding afterwards. See `testing-conventions.md` for the ports.

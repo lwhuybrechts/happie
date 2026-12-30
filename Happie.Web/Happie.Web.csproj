@@ -28,6 +28,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Only the end-to-end test run uses the E2E environment, so the published app does not ship its settings. -->
+    <Content Update="wwwroot\appsettings.E2E.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Happie.Shared\Happie.Shared.csproj" />
   </ItemGroup>
 

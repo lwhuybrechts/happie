@@ -14,8 +14,7 @@ public class TableStorageClientRowKeyRangeIntegrationTests
 
     public TableStorageClientRowKeyRangeIntegrationTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         _tableServiceClient = new TableServiceClient(connectionString);
 

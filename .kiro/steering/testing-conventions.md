@@ -217,8 +217,7 @@ public class MyRepositoryTests
 
     public MyRepositoryTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         _tableServiceClient = new TableServiceClient(connectionString);
 
@@ -237,15 +236,15 @@ public class MyRepositoryTests
 }
 ```
 
-## Integration tests — Azurite prerequisite (MUST follow)
+## Integration tests — own Azurite (MUST follow)
 
-Integration tests that hit Azure Table Storage use the local Azurite emulator. **Azurite must be running before executing `dotnet test`**, otherwise all integration tests will fail with a connection error.
+Integration tests that hit Azure Table Storage get their connection string from `IntegrationStorage.ConnectionString` (`Happie.Api.IntegrationTests/Infrastructure/`). Never use `UseDevelopmentStorage=true` in a test. The first use starts a private Azurite with an empty data folder on ports 10200-10202 and stops it when the test process exits. Azurite only needs to be installed (`npm install -g azurite`); do not start it yourself. The tests never touch the Azurite on the default ports (10000-10002) that the local app uses, so the local database needs no re-seeding afterwards. Setting `AZURE_STORAGE_CONNECTION_STRING` points the tests at another storage instead.
 
-**CRITICAL: When you need to run integration tests, you MUST start Azurite as a background process BEFORE running `dotnet test`.** Do NOT skip integration tests because Azurite is not running — start it yourself. Refer to `.kiro/steering/local-dev.md` for the full startup procedure and ports.
+When port 10202 is already in use, the run fails at once with a message: a run that was stopped halfway may have left its Azurite running. Stop that process and run the tests again.
 
-**When to run them (MUST follow):** Run `Happie.Api.IntegrationTests` in addition to the unit tests whenever a change touches repositories, entities, mappers, handlers, statistics, the calendar or day plan, `Program.cs` registrations, or a task that lists integration or property tests. Do this before reporting the task as done, not only when the task text explicitly says "integration tests". Never report that you "did not run" integration tests because they need Azurite: start Azurite (`azurite --silent` as a background process), run the tests, stop Azurite afterwards, and then re-seed the local database as described in `local-dev.md`. Mention in the final report which test projects ran and their results.
+**When to run them (MUST follow):** Run `Happie.Api.IntegrationTests` in addition to the unit tests whenever a change touches repositories, entities, mappers, handlers, statistics, the calendar or day plan, `Program.cs` registrations, or a task that lists integration or property tests. Do this before reporting the task as done, not only when the task text explicitly says "integration tests". Mention in the final report which test projects ran and their results.
 
-The connection string used by integration tests defaults to `"UseDevelopmentStorage=true"` when the `AZURE_STORAGE_CONNECTION_STRING` environment variable is not set — this points to the local Azurite instance on the default ports (Blob: 10000, Queue: 10001, Table: 10002).
+**Progress:** every test project sets `VSTestLogger` to `console;verbosity=normal`, so `dotnet test` prints a line for every finished test. Keep that setting in new test projects.
 
 ## Integration tests — disable parallel execution (MUST follow)
 
@@ -270,7 +269,14 @@ This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any n
 
 **When to run them (MUST follow):** run `dotnet test Happie.E2ETests` before reporting a task as done whenever a change touches modals (`ModalShell` and everything built on it), swipe or touch handling, scroll behavior, `wwwroot/index.html` or `wwwroot/js/`, or the CSS layout of a page. Do not ask the user to check these by hand when an end-to-end test can check them; add a test instead. Mention the result in the final report.
 
-**How it runs:** `HappieAppFixture` starts Azurite, the Functions API (`func start`) and the Blazor dev server on their usual ports when they are not already running, and stops the processes it started afterwards. It seeds the test household (password `happie`) and long lists of saved dishes and guests through the API, then puts the login state in `localStorage`, so tests start logged in as Alice. One-time setup on a new machine: build the project, then run `bin/Debug/net10.0/playwright.ps1 install chromium`.
+**How it runs:** `HappieAppFixture` starts a private copy of the app for every run and never reuses a server it did not start, so a developer can keep the app running on the usual ports (API 7071, dev server 5195, Azurite 10000-10002) while the tests run, and the local data stays untouched:
+- It builds the current `Happie.Api` and `Happie.Web` code into `bin/<configuration>/net10.0/app-under-test/` of the test project (`dotnet build --artifacts-path`), so the build never touches the `bin` folders of a running app. The build sets `WasmApplicationEnvironmentName=E2E`, so the Blazor app loads `wwwroot/appsettings.E2E.json` and calls the test API. That file is not published.
+- It starts Azurite with an empty data folder on ports 10100-10102 (`HappieAppFixture.StorageConnectionString`), the API on port 7171 (`HappieAppFixture.ApiUrl`; storage settings and CORS come from environment variables and command line options, which take precedence over `local.settings.json`) and the dev server on port 5295 (`HappieAppFixture.WebUrl`). It stops them afterwards, also when the start fails.
+- When one of these ports is already in use, the run fails at once: a run that was stopped halfway may have left a server running. Stop that process and run the tests again.
+- It opens the app once in the browser and fails the run within 10 seconds when Blazor does not start or does not load `appsettings.E2E.json`, with the failed requests and browser errors in the message.
+- It reports every start-up step with the elapsed seconds (`[E2E 8.0 s] Build done ...`, through `diagnosticMessages` in `xunit.runner.json`), and the console logger prints every finished test.
+
+It seeds the test household (password `happie`) and long lists of saved dishes and guests through the API, then puts the login state in `localStorage`, so tests start logged in as Alice. Code that reads or writes test data directly uses `HappieAppFixture.StorageConnectionString` and `HappieAppFixture.ApiUrl`, never the default ports. One-time setup on a new machine: build the project, then run `bin/Debug/net10.0/playwright.ps1 install chromium`.
 
 **Writing tests:**
 - Inherit from `E2ETestBase`. Do not add a `[Collection]` attribute: the app is an assembly fixture (`AssemblyInfo.cs`), shared by every test.

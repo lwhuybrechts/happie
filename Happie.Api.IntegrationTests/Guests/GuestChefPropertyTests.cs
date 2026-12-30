@@ -29,8 +29,7 @@ public class GuestChefPropertyTests
     /// <summary>Initializes a new instance of <see cref="GuestChefPropertyTests"/> and truncates all relevant tables.</summary>
     public GuestChefPropertyTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         var tableServiceClient = new TableServiceClient(connectionString);
 

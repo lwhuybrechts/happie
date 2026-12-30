@@ -25,8 +25,7 @@ public class GuestDayPropertyTests
     /// <summary>Initializes a new instance of <see cref="GuestDayPropertyTests"/> and truncates all relevant tables.</summary>
     public GuestDayPropertyTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         var tableServiceClient = new TableServiceClient(connectionString);
 

@@ -39,7 +39,7 @@ public static class ScreenshotPublicDishSeed
     private const string SecondHousemateId = "00000000-0000-0000-0000-000000000021";
     private const string FirstPassword = "public-dishes-one-e2e";
     private const string SecondPassword = "public-dishes-two-e2e";
-    private const string ApiUrl = "http://localhost:7071/api/";
+    private const string ApiUrl = HappieAppFixture.ApiUrl;
     private const string SpaghettiName = ScreenshotStatsSeed.SpaghettiName;
 
     // The descriptions in the order of their fixed dates. A family earlier in the list changed more recently, so it is listed first among equals.

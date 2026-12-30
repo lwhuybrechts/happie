@@ -28,8 +28,7 @@ public class DayPropertyTests
     /// <summary>Initializes a new instance of <see cref="DayPropertyTests"/> and truncates all relevant tables.</summary>
     public DayPropertyTests()
     {
-        var connectionString = Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING")
-            ?? "UseDevelopmentStorage=true";
+        var connectionString = IntegrationStorage.ConnectionString;
 
         _tableServiceClient = new TableServiceClient(connectionString);
 
