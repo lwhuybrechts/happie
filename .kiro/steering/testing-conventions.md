@@ -250,15 +250,16 @@ When port 10202 is already in use, the run fails at once with a message: a run t
 
 Any integration test project that shares Azure Table Storage tables across test classes MUST disable xUnit's parallel test execution. Without this, multiple test class constructors truncate the same tables simultaneously, causing cross-test contamination.
 
-Add an `AssemblyInfo.cs` file to the integration test project with the following content:
+Add an `AssemblyInfo.cs` file to the integration test project with the following content (xUnit v3 marks `CollectionBehavior(DisableTestParallelization = true)` as obsolete):
 
 ```csharp
-using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // Disable parallel test execution for integration tests because they share Azure Table Storage tables.
 // Running tests in parallel causes cross-test contamination when multiple test class constructors
 // truncate and write to the same tables simultaneously.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]
 ```
 
 This file already exists in `Happie.Api.IntegrationTests/AssemblyInfo.cs`. Any new integration test project that uses shared tables MUST include the same file.

@@ -8,10 +8,11 @@ fileMatchPattern: "**/Happie.Web.Tests/**"
 ## Test Project Setup
 
 The bUnit test project is `Happie.Web.Tests`. It already has:
-- `bunit` 2.0.33-preview
+- `bunit` 2.7.2
+- xUnit v3 (`xunit.v3`)
 - `Moq` for mocking
 - `RichardSzalay.MockHttp` for HTTP mocking
-- `FsCheck.Xunit` for property-based tests
+- `FsCheck.Xunit.v3` for property-based tests (the `using FsCheck.Xunit;` namespace stays the same)
 - `ProjectReference` to `Happie.Web`
 
 No additional packages or references are needed for new component tests.
